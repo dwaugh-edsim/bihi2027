@@ -550,26 +550,38 @@ An area is a path or a short label (`Student_System/Class_Startup.html`,
 
 ### 5. Rules that hold for every session, every agent
 
-1. **Only committed and pushed work travels.** A file reaches the school machine
+1. **Update the AgentLog at every project write — not at session end.** `AgentLog` is the
+   cross-machine memory of this workspace and **Dave rates it VERY important**: the other
+   machine's agent reads it to know what state the work is in, so a write that reached the
+   repos but not the log leaves the next session guessing. At each milestone: `git pull
+   --rebase --autostash`, rewrite the project card in `projects/`, append one
+   `journal/YYYY-MM-DD.md` block (`HH:MM · MACHINE · agent`), update `INDEX.md` if the project
+   list moved, then commit and push. The clone is **machine-local and outside this workspace**:
+   `C:\IDE Agent Notes` (SURFACELG2-1), `Z:\simroom\Github Repos\AgentLog` (THINKPAD),
+   `E:\IDE Agent Notes` (BIC-0008-T), `C:\Users\dwaug\AgentLog` (Aspire14). No clone on the
+   machine? Clone it from `dwaugh-edsim/AgentLog` — with `-c credential.interactive=false` so
+   it fails fast instead of hanging on a credential popup. Do not batch a morning into one
+   entry; the point of the log is that it is current.
+2. **Only committed and pushed work travels.** A file reaches the school machine
    only if it is in a canonical clone, not ignored by that repo's `.gitignore`,
    and committed **and** pushed. `sync_check.py` is the authority on this; run it
    before you close a session.
-2. **Check the other machine's work before you start.** `git pull` first. The
+3. **Check the other machine's work before you start.** `git pull` first. The
    other harness may have moved since the last session.
-3. **Never write student PII into the public repo** — no pins, IDs, usernames,
+4. **Never write student PII into the public repo** — no pins, IDs, usernames,
    full legal first names, or teacher notes. Names plus class only. Private
    roster data stays in `bihipri-27/Private_Student_Data-priv/` and server-side.
-4. **Do not put planning docs, answer keys, audits, or tooling in the public
+5. **Do not put planning docs, answer keys, audits, or tooling in the public
    repo.** They belong in `bihipri-27/` (the public repo ignores `tools/`,
    `audit/`, `curriculum-planning/`, `system-maintenance/`, `data/sheets/` — a
    file dropped there is never published *and* never travels).
-5. **Leave the workspace cleaner than you found it.** Commit your work, update
+6. **Leave the workspace cleaner than you found it.** Commit your work, update
    the board, release your claim.
-6. **Do not re-read a scan sheet twice** — repeat passes hallucinate. One
+7. **Do not re-read a scan sheet twice** — repeat passes hallucinate. One
    machine pass per sheet, `[?]` on uncertain readings.
-7. **When the live system contradicts the repo, suspect a hidden branch first**
+8. **When the live system contradicts the repo, suspect a hidden branch first**
    (demo routing, fail-closed gates, caching), not a human error.
-8. **Dave's word beats a planning document.** If a doc and Dave disagree, the
+9. **Dave's word beats a planning document.** If a doc and Dave disagree, the
    doc is stale — fix the doc.
 
 ### 6. Commands
@@ -585,4 +597,20 @@ An area is a path or a short label (`Student_System/Class_Startup.html`,
 
 Paths above are relative to the workspace root. From inside `bihi2027/` the
 private script is at `../bihipri-27/tools-priv/sync_shared_context.py`.
+
+### 7. School Google Drive — reading student hand-ins
+
+Student work does **not** live in these repos. It lives in Dave's school Google
+account (`dwaugh@gnspes.ca`) and is shared folder-by-folder (Viewer) to the agent's
+Drive connector (`dwaugh@gmail.com`). An agent can list those folders and read a
+Google Slides deck as text, which is how class progress is checked without opening
+a browser.
+
+- **What is shared, and the folder IDs:** `bihipri-27/Private_Student_Data-priv/DRIVE-SHARED-FOLDERS.md`
+  (class roots, assignment folders, owner, verification date, status). Start there.
+- **How it works, and every gotcha:** `bihipri-27/AGENTS.md` §8 — layout, the connector
+  calls, how to read progress from slide text, and the traps (an untouched Classroom
+  copy proves nothing; deck names are not roster names).
+- **Never** put a hand-in folder ID or a public link to student work in `bihi2027/`,
+  and never point a published page at one.
 <!-- END SHARED-CONTEXT -->
