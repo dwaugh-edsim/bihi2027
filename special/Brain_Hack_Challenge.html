@@ -880,6 +880,7 @@
     </div>
     <div class="hud-progress" id="progressDots"></div>
     <div class="hud-right" id="hudRight">
+      <button class="sound-btn" id="fsBtn" onclick="toggleFullscreen()" title="Toggle Fullscreen (F)">⛶</button>
       <button class="sound-btn" id="soundBtn" onclick="toggleSound()" title="Toggle sound effects">🔊</button>
       <div class="xp-pill" id="xpPill">★ <span id="xpCount">0</span> XP</div>
     </div>
@@ -1532,9 +1533,54 @@
     goToSlide(currentSlide - 1);
   }
 
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    const btn = document.getElementById('fsBtn');
+    if (btn) btn.textContent = document.fullscreenElement ? '🗗' : '⛶';
+  });
+
+  // Prevent mouse-clicked buttons from staying focused (so PPT clicker Space/Enter won't re-click them)
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest('button')) {
+      e.target.closest('button').blur();
+    }
+  });
+
+  function clickerNext() {
+    const active = slides[currentSlide];
+    // On Sensory Traps slide, clicker Next reveals Trap 2 -> Trap 3 -> then advances
+    if (active && active.querySelector('#sensoryCard1') && revealedTraps < 3) {
+      revealNextTrap();
+      return;
+    }
+    // On Spot the Liar slide, clicker Next calls Suspect A -> Suspect B -> then advances
+    if (active && active.querySelector('#caseStepBar') && caseStep < 2) {
+      advanceCaseStep();
+      return;
+    }
+    nextSlide();
+  }
+
+  // Full PPT clicker + keyboard support
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === 'PageDown') nextSlide();
-    if (e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+    if (e.key === 'f' || e.key === 'F') {
+      toggleFullscreen();
+      return;
+    }
+    if (['ArrowRight', 'PageDown', 'ArrowDown', ' ', 'Enter'].includes(e.key)) {
+      e.preventDefault();
+      clickerNext();
+    } else if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].includes(e.key)) {
+      e.preventDefault();
+      prevSlide();
+    }
   });
 
   // --- XP SYSTEM ---
