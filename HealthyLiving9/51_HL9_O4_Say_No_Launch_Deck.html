@@ -22,9 +22,18 @@
     .progress-container { height:4px; background:#1e293b; }
     .progress-bar-fill { height:100%; background:var(--accent); width:0; transition:width .18s ease; }
 
-    .stage { max-width:1280px; margin:26px auto 30px auto; padding:0 20px; }
-    .slide { background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 6px 22px rgba(15,23,42,.10); padding:64px 72px; display:none; min-height:620px; }
-    .slide.active { display:block; }
+    .stage { position:relative; max-width:1280px; margin:22px auto 26px auto; padding:0 20px; }
+    .slide {
+        position:absolute; left:20px; right:20px; top:0;
+        background:#fff; border:1px solid var(--line); border-radius:12px;
+        box-shadow:0 6px 22px rgba(15,23,42,.10); padding:46px 54px; min-height:610px;
+        opacity:0; pointer-events:none; transition:opacity .32s ease;
+    }
+    .slide.active { opacity:1; pointer-events:auto; position:relative; left:0; right:0; }
+    .slide-split { display:grid; grid-template-columns:1.38fr .62fr; gap:32px; align-items:center; }
+    .slide-art { width:100%; max-height:430px; object-fit:cover; border-radius:12px; border:2px solid var(--line); box-shadow:0 8px 22px rgba(15,23,42,.10); display:block; }
+    .blackout { display:none; position:fixed; inset:0; background:#000; z-index:200; cursor:pointer; }
+    .blackout.on { display:block; }
 
     .slide-num { font-family:'JetBrains Mono',monospace; font-size:.82rem; font-weight:800; letter-spacing:.1em; color:var(--text-muted); text-transform:uppercase; margin-bottom:26px; }
 
@@ -92,6 +101,7 @@
 <div class="progress-container"><div class="progress-bar-fill" id="prog"></div></div>
 
 <div class="stage" id="deck"></div>
+<div class="blackout" id="blackout" onclick="toggleBlackout(false)" title="Click or press B to resume"></div>
 
 <div class="nav-foot">
     <button class="nav-btn" id="prev">&larr; Back</button>
@@ -206,11 +216,46 @@ var DECK = [
   '<div class="big-sub">Marked out of 16 (2 marks per card: clear no + respectful + move circled). Shows up on your Term 2 report.</div></div>'
 ];
 
+var ART = [
+  'assets/o4_say_no/s01.jpg',
+  'assets/o4_say_no/s02.jpg',
+  'assets/o4_say_no/s03.jpg',
+  'assets/o4_say_no/s04.jpg',
+  'assets/o4_say_no/s05.jpg',
+  'assets/o4_say_no/s06.jpg',
+  'assets/o4_say_no/s07.jpg',
+  null,
+  'assets/o4_say_no/s09.jpg',
+  'assets/o4_say_no/s10.jpg',
+  'assets/o4_say_no/s11.jpg',
+  'assets/o4_say_no/s12.jpg'
+];
+
 var cur = 0;
 function render() {
   document.getElementById('deck').innerHTML = DECK.join('');
   var s = document.querySelectorAll('.slide');
-  for (var i = 0; i < s.length; i++) { s[i].classList.add('i' + i); }
+  for (var i = 0; i < s.length; i++) {
+    s[i].classList.add('i' + i);
+    if (ART[i]) {
+      var wrap = document.createElement('div');
+      wrap.className = 'slide-split';
+      var left = document.createElement('div');
+      while (s[i].firstChild) left.appendChild(s[i].firstChild);
+      var img = document.createElement('img');
+      img.className = 'slide-art';
+      img.src = ART[i];
+      img.alt = 'Slide ' + (i + 1) + ' illustration';
+      wrap.appendChild(left);
+      wrap.appendChild(img);
+      s[i].appendChild(wrap);
+    }
+  }
+}
+function toggleBlackout(force) {
+  var b = document.getElementById('blackout');
+  if (!b) return;
+  b.classList.toggle('on', typeof force === 'boolean' ? force : !b.classList.contains('on'));
 }
 function show(i) {
   var vids = document.querySelectorAll('video');
@@ -225,14 +270,27 @@ function show(i) {
   document.getElementById('count').textContent = (i + 1) + ' / ' + s.length;
   document.getElementById('prev').disabled = (i === 0);
   document.getElementById('next').disabled = (i === s.length - 1);
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
 function step(d) { show(cur + d); }
 document.getElementById('prev').onclick = function() { step(-1); };
 document.getElementById('next').onclick = function() { step(1); };
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); step(1); }
-  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+document.getElementById('deck').addEventListener('click', function(e) {
+  if (e.target.closest('button, a, video')) return;
+  step(1);
 });
+window.addEventListener('keydown', function(e) {
+  if (e.key === 'b' || e.key === 'B' || e.key === '.') { e.preventDefault(); toggleBlackout(); return; }
+  if (document.getElementById('blackout').classList.contains('on')) {
+    if (e.key === 'Escape') { toggleBlackout(false); return; }
+  }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter' || e.key === 'MediaTrackNext') {
+    e.preventDefault(); step(1);
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'Backspace' || e.key === 'MediaTrackPrevious') {
+    e.preventDefault(); step(-1);
+  } else if (e.key === 'Home') { e.preventDefault(); show(0); }
+  else if (e.key === 'End') { e.preventDefault(); show(999); }
+}, true);
 render();
 show(0);
 </script>
