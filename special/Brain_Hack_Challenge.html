@@ -1,0 +1,2270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Brain Hack Lab — 5-Level Reading Challenge</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --bg-card: #ffffff;
+    --bg-card-2: #f8fafc;
+    --ink: #111827;
+    --border: #111827;
+    --text: #111827;
+    --muted: #475569;
+    --cyan: #0284c7;
+    --green: #059669;
+    --yellow: #f59e0b;
+    --orange: #ea580c;
+    --red: #dc2626;
+    --purple: #0f766e;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(rgba(17, 24, 39, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(17, 24, 39, 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99;
+  }
+
+  /* Top HUD Bar */
+  .hud {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 68px;
+    background: #ffffff;
+    border-bottom: 3px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    z-index: 20;
+  }
+
+  .hud-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 900;
+    font-size: 1.15rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .hud-badge {
+    background: #fef3c7;
+    border: 2px solid var(--ink);
+    padding: 3px 12px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .hud-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    border: 2px solid var(--ink);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .dot:hover { transform: scale(1.2); }
+  .dot.done { background: var(--green); }
+  .dot.active {
+    background: var(--yellow);
+    width: 26px;
+    border-radius: 999px;
+  }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+  }
+
+  .sound-btn {
+    background: #f1f5f9;
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 1.15rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: transform 0.12s ease;
+  }
+  .sound-btn:hover { transform: translate(-1px, -1px); }
+
+  .xp-pill {
+    background: #fef3c7;
+    border: 2.5px solid var(--ink);
+    color: var(--ink);
+    font-weight: 900;
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+    padding: 6px 18px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .xp-pill.bump { transform: scale(1.15); background: #fde68a; }
+
+  .xp-float {
+    position: absolute;
+    right: 12px;
+    top: 48px;
+    font-weight: 950;
+    font-size: 1.2rem;
+    color: var(--orange);
+    pointer-events: none;
+    animation: floatUp 1.1s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translateY(8px) scale(0.85); }
+    20% { opacity: 1; transform: translateY(0) scale(1.1); }
+    100% { opacity: 0; transform: translateY(-28px) scale(1); }
+  }
+
+  /* Main Slide Stage */
+  .stage {
+    position: fixed;
+    top: 68px;
+    bottom: 76px;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 40px;
+    overflow-y: auto;
+  }
+
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 1080px;
+    animation: fadeIn 0.28s ease;
+  }
+  .slide.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Typography */
+  .eyebrow {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 10px;
+  }
+  .eyebrow.green { color: var(--green); }
+  .eyebrow.yellow { color: var(--yellow); }
+  .eyebrow.purple { color: var(--purple); }
+  .eyebrow.orange { color: var(--orange); }
+
+  h1 {
+    font-size: clamp(2.4rem, 4.4vw, 3.6rem);
+    margin: 0 0 14px 0;
+    line-height: 1.08;
+    font-weight: 950;
+    color: var(--ink);
+  }
+
+  h2 {
+    font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+    margin: 0 0 14px 0;
+    line-height: 1.14;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .hero-split {
+    display: grid;
+    grid-template-columns: 1.35fr 0.85fr;
+    gap: 24px;
+    align-items: center;
+  }
+  @media (max-width: 820px) {
+    .hero-split { grid-template-columns: 1fr; }
+  }
+
+  .hero-art {
+    background: #ffffff;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    padding: 12px;
+    box-shadow: 6px 6px 0 var(--ink);
+    overflow: hidden;
+  }
+  .hero-art img {
+    width: 100%;
+    height: auto;
+    max-height: 310px;
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;
+  }
+
+  .lead {
+    font-size: clamp(1.22rem, 1.9vw, 1.55rem);
+    color: var(--muted);
+    line-height: 1.45;
+    margin: 0 0 20px 0;
+    max-width: 900px;
+  }
+
+  /* Cards & Boxes */
+  .card {
+    background: var(--bg-card);
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    padding: 24px 28px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  .how-to-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  .how-to-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: clamp(1.18rem, 1.75vw, 1.45rem);
+    line-height: 1.42;
+    background: #f8fafc;
+    padding: 13px 18px;
+    border-radius: 14px;
+    border: 2px solid var(--ink);
+  }
+
+  .step-num {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--yellow);
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    font-weight: 950;
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Buttons */
+  .btn {
+    appearance: none;
+    border: 2.5px solid var(--ink);
+    border-radius: 12px;
+    padding: 13px 24px;
+    font-size: 1.15rem;
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  .btn-primary { background: #38bdf8; color: var(--ink); }
+  .btn-green { background: #34d399; color: var(--ink); }
+  .btn-yellow { background: #fbbf24; color: var(--ink); }
+  .btn-red { background: #fca5a5; color: var(--ink); }
+  .btn-purple { background: #5eead4; color: var(--ink); }
+  .btn-ghost {
+    background: #ffffff;
+    color: var(--ink);
+  }
+  .btn-ghost.active-tab {
+    background: #fef3c7;
+    color: var(--ink);
+  }
+
+  /* Countdown Progress Bar */
+  .timer-track {
+    width: 100%;
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    border: 2px solid var(--ink);
+  }
+  .timer-fill {
+    height: 100%;
+    width: 100%;
+    background: #38bdf8;
+    transition: width 0.1s linear;
+  }
+  .timer-fill.warn { background: #ef4444; }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 22px;
+    align-items: center;
+  }
+
+  /* Bottom Nav */
+  .nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 76px;
+    background: #ffffff;
+    border-top: 3px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    z-index: 20;
+  }
+
+  .slide-counter {
+    color: var(--muted);
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+
+  /* Level 1: Stroop (Keep dark inner arena so bright ink colors pop!) */
+  .stroop-arena {
+    text-align: center;
+    padding: 24px 24px;
+    min-height: 235px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #0f172a;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  .stroop-word {
+    font-size: clamp(4.2rem, 9vw, 7.2rem);
+    font-weight: 950;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+    margin: 10px 0 20px 0;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .stats-bar span strong { color: var(--ink); }
+
+  /* Level 2: Glitch */
+  .glitch-box {
+    text-align: center;
+    background: #ffffff;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    padding: 24px 24px;
+    min-height: 215px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  .glitch-phrase {
+    font-size: clamp(2rem, 3.8vw, 3.2rem);
+    font-weight: 950;
+    line-height: 1.3;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .glitch-highlight {
+    background: #fde047;
+    color: var(--ink);
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 2px solid var(--ink);
+  }
+
+  /* Level 3: Sensory Cards */
+  .sensory-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  @media (max-width: 860px) {
+    .sensory-grid { grid-template-columns: 1fr; }
+  }
+
+  .sensory-card {
+    background: #ffffff;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 5px 5px 0 var(--ink);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+
+  .sensory-img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 2px solid var(--ink);
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .sensory-card.hidden-card {
+    opacity: 0;
+    transform: translateY(16px);
+    pointer-events: none;
+  }
+
+  .sensory-card h3 {
+    margin: 0 0 6px 0;
+    font-size: 1.15rem;
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 900;
+  }
+
+  .sensory-text {
+    font-size: 1.15rem;
+    line-height: 1.42;
+    color: var(--ink);
+    font-weight: 650;
+    margin: 0;
+  }
+
+  .sensory-q {
+    font-size: 1rem;
+    color: var(--orange);
+    font-weight: 800;
+    margin-top: 8px;
+  }
+
+  .vote-row {
+    display: flex;
+    gap: 8px;
+  }
+  .vote-btn {
+    flex: 1;
+    padding: 9px 8px;
+    font-size: 0.95rem;
+    font-weight: 850;
+    border-radius: 10px;
+    border: 2px solid var(--ink);
+    background: #f1f5f9;
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .vote-btn.picked-yes { background: #34d399; color: var(--ink); }
+  .vote-btn.picked-no { background: #cbd5e1; color: var(--ink); }
+
+  /* Level 4: Scrambled */
+  .code-box {
+    background: #ffffff;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    padding: 28px 32px;
+    font-size: clamp(1.55rem, 2.6vw, 2.25rem);
+    line-height: 1.5;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  .code-box.decoded {
+    background: #ecfdf5;
+    border-color: var(--green);
+    color: #065f46;
+  }
+
+  /* Level 5: Detective */
+  .case-banner {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 18px;
+    align-items: center;
+    background: #fef3c7;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    padding: 12px 18px;
+    margin-bottom: 14px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .case-banner img {
+    width: 140px;
+    height: 88px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 2px solid var(--ink);
+    display: block;
+  }
+  .case-setup {
+    font-size: 1.22rem;
+    line-height: 1.42;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .suspects-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 820px) {
+    .suspects-grid { grid-template-columns: 1fr; }
+    .case-banner { grid-template-columns: 1fr; }
+  }
+
+  .suspect-card {
+    background: #ffffff;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: 5px 5px 0 var(--ink);
+    transition: border-color 0.2s ease, opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .suspect-card.hidden-card {
+    opacity: 0;
+    transform: translateY(16px);
+    pointer-events: none;
+  }
+
+  .suspect-card.correct { background: #ecfdf5; border-color: var(--green); }
+  .suspect-card.wrong { background: #fef2f2; border-color: var(--red); opacity: 0.78; }
+
+  .suspect-name {
+    font-size: 1.3rem;
+    font-weight: 950;
+    color: var(--cyan);
+    margin-bottom: 6px;
+  }
+
+  .suspect-quote {
+    font-size: 1.2rem;
+    line-height: 1.45;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .feedback-banner {
+    margin-top: 14px;
+    padding: 14px 20px;
+    border-radius: 14px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    line-height: 1.45;
+    display: none;
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .feedback-banner.show { display: block; }
+  .feedback-banner.ok { background: #d1fae5; color: #064e3b; }
+  .feedback-banner.nope { background: #fee2e2; color: #7f1d1d; }
+
+  /* Brain Science Debrief Box */
+  .science-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 16px;
+  }
+  @media (max-width: 820px) {
+    .science-grid { grid-template-columns: 1fr; }
+  }
+  .science-box {
+    background: #ffffff;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    padding: 22px 26px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .science-box h3 {
+    margin: 0 0 8px 0;
+    font-size: 1.15rem;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 950;
+  }
+  .science-box p {
+    margin: 0;
+    font-size: 1.28rem;
+    line-height: 1.48;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .xp-award-bar {
+    margin-top: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    background: #ecfdf5;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    padding: 14px 22px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .xp-award-text {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #065f46;
+  }
+
+  .rank-box {
+    text-align: center;
+    padding: 24px;
+    background: #fef3c7;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    margin-bottom: 18px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .rank-score {
+    font-size: clamp(2.6rem, 4.8vw, 4rem);
+    font-weight: 950;
+    color: var(--ink);
+    margin: 4px 0;
+  }
+  .rank-title {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--green);
+  }
+
+  .prompt-box {
+    background: #e0f2fe;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    padding: 18px 24px;
+    font-size: 1.22rem;
+    line-height: 1.48;
+    font-weight: 650;
+    color: var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  /* 2-Player Duel Bar */
+  .duel-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #ffffff;
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    padding: 10px 16px;
+    margin-bottom: 14px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .duel-score {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    font-size: 1.08rem;
+  }
+  .mini-btn {
+    padding: 6px 12px;
+    font-size: 0.92rem;
+    font-weight: 900;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: #fef3c7;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .mini-btn.active-runner {
+    background: #38bdf8;
+  }
+
+  /* Level 5: Impostor Word Grid */
+  .impostor-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .imp-cell {
+    position: relative;
+    background: #ffffff;
+    border: 2.5px solid var(--ink);
+    border-radius: 12px;
+    padding: 16px 10px 14px 10px;
+    text-align: center;
+    font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .imp-cell:hover { transform: translate(-1px, -1px); background: #f8fafc; }
+  .imp-coord {
+    position: absolute;
+    top: 4px;
+    left: 7px;
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .imp-cell.found { background: #34d399; }
+  .imp-cell.miss { background: #fca5a5; }
+
+  /* Level 6: Flash Memory Duel */
+  .mem-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .mem-card {
+    position: relative;
+    background: #ffffff;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    height: 108px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.45rem, 2.5vw, 2.1rem);
+    font-weight: 950;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .mem-card.facedown {
+    background: #1e293b;
+    color: #fbbf24;
+  }
+  .mem-card.empty-slot {
+    background: #e2e8f0;
+    color: #94a3b8;
+    border-style: dashed;
+    box-shadow: none;
+  }
+  .mem-card.hit { background: #34d399; color: var(--ink); }
+  .mem-card.wrong { background: #fca5a5; color: var(--ink); }
+  .mem-slot-num {
+    position: absolute;
+    top: 6px;
+    left: 10px;
+    font-size: 0.8rem;
+    font-weight: 900;
+    opacity: 0.65;
+  }
+
+  /* Level 7: Top-Half Skyline */
+  .skyline-stage {
+    position: relative;
+    background: #ffffff;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    padding: 38px 28px;
+    min-height: 195px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 5px 5px 0 var(--ink);
+    overflow: hidden;
+  }
+  .skyline-wrap {
+    position: relative;
+    display: inline-block;
+    text-align: center;
+  }
+  .skyline-text {
+    font-size: clamp(2rem, 3.8vw, 3.1rem);
+    font-weight: 900;
+    line-height: 1.25;
+    color: var(--ink);
+    letter-spacing: 0.015em;
+    clip-path: inset(0 0 var(--cut, 56%) 0);
+    transition: clip-path 0.22s ease;
+  }
+  .skyline-hint-caption {
+    margin-top: 14px;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- TOP HUD -->
+  <header class="hud">
+    <div class="hud-brand">
+      <span>⚡ BRAIN HACK LAB</span>
+      <span class="hud-badge" id="hudLevel">INTRO</span>
+    </div>
+    <div class="hud-progress" id="progressDots"></div>
+    <div class="hud-right" id="hudRight">
+      <button class="sound-btn" id="soundBtn" onclick="toggleSound()" title="Toggle sound effects">🔊</button>
+      <div class="xp-pill" id="xpPill">★ <span id="xpCount">0</span> XP</div>
+    </div>
+  </header>
+
+  <!-- MAIN STAGE -->
+  <main class="stage">
+
+    <!-- SLIDE 0: TITLE -->
+    <section class="slide active" data-level="INTRO">
+      <div class="hero-split">
+        <div>
+          <div class="eyebrow">LIVE BRAIN LAB EXPERIMENT</div>
+          <h1>Can You Outsmart Your Own Brain?</h1>
+          <p class="lead">
+            Let's run <strong>8 quick experiments</strong> to see how fast our eyes and brains decode patterns, spot glitches, and get tricked.
+          </p>
+        </div>
+        <div class="hero-art">
+          <img src="brain_hack_assets/hero_brain.jpg" alt="Brain wired with circuits and sparks" />
+        </div>
+      </div>
+      <div class="card">
+        <ul class="how-to-list">
+          <li><span class="step-num">1</span><div><strong>8 live brain tests:</strong> color traps, optical word grids, flash memory, sliced words, and a lie-detector case.</div></li>
+          <li><span class="step-num">2</span><div><strong>Both of us play:</strong> randomized rounds mean neither of us knows what's coming next.</div></li>
+          <li><span class="step-num">3</span><div><strong>Earn XP on every experiment</strong> and test what reading actually fires up inside your head.</div></li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="nextSlide()">Start Experiment 1 →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 1: LEVEL 1 BRIEFING -->
+    <section class="slide" data-level="LEVEL 1">
+      <div class="eyebrow">LEVEL 1 BRIEFING</div>
+      <h2>The Stroop Trap</h2>
+      <p class="lead">Your eyes and your reading brain are about to fight each other.</p>
+      <div class="card">
+        <ul class="how-to-list">
+          <li><span class="step-num">1</span><div>A color word will pop up—printed in the <strong>WRONG ink color</strong> (example: the word <strong>BLUE</strong> printed in <span style="color:#f87171;font-weight:900;">RED</span>).</div></li>
+          <li><span class="step-num">2</span><div><strong>Your job:</strong> Say the <strong>INK COLOR</strong> out loud — <strong>NOT</strong> the word!</div></li>
+          <li><span class="step-num">3</span><div>Clear all <strong>8 words</strong> as fast as you can without getting tricked.</div></li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="nextSlide()">Launch Stroop Trap →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: LEVEL 1 ACTION -->
+    <section class="slide" data-level="LEVEL 1">
+      <div class="eyebrow">LEVEL 1 — HEAD-TO-HEAD STROOP DUEL</div>
+      <div class="duel-bar">
+        <div class="duel-score">
+          <button class="mini-btn active-runner" id="stroopRunner1" onclick="setStroopRunner(1)">▶ Player 1 Turn</button>
+          <span id="stroopBest1">Best: —</span>
+        </div>
+        <div class="stats-bar" style="margin:0; font-size:1.1rem;">
+          <span>Word: <strong id="stroopIdx">0 / 8</strong></span>
+          <span>Hits: <strong id="stroopHits">0</strong></span>
+          <span>Time: <strong id="stroopTime">0.0s</strong></span>
+        </div>
+        <div class="duel-score">
+          <button class="mini-btn" id="stroopRunner2" onclick="setStroopRunner(2)">▶ Player 2 Turn</button>
+          <span id="stroopBest2">Best: —</span>
+        </div>
+      </div>
+      <div class="stroop-arena">
+        <div id="stroopPrompt" style="font-size:1.2rem; color:#cbd5e1; font-weight:700;">
+          Pick whose turn it is, hit Start, and say the INK COLOR out loud!
+        </div>
+        <div class="stroop-word" id="stroopWord" style="color:#ffffff;">READY?</div>
+        <div class="btn-row" id="stroopControls" style="margin-top:8px; justify-content:center;">
+          <button class="btn btn-primary" onclick="startStroop()">▶ Start 8-Word Run</button>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:space-between; margin-top:14px;">
+        <button class="btn btn-ghost" onclick="startStroop()">↻ Deal New 8-Word Run</button>
+        <button class="btn btn-green" onclick="nextSlide()">See What Happened →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: LEVEL 1 DEBRIEF -->
+    <section class="slide" data-level="LEVEL 1">
+      <div class="eyebrow green">LEVEL 1 COMPLETE — BRAIN SCIENCE</div>
+      <h2>Why Was That So Hard?</h2>
+      <div class="science-grid">
+        <div class="science-box">
+          <h3>What Just Happened</h3>
+          <p>Even when you <strong>tried</strong> not to read the word, your brain read it anyway—and jammed up your mouth.</p>
+        </div>
+        <div class="science-box">
+          <h3>The Brain Link</h3>
+          <p>Reading fires up your brain's language network in <strong>under 0.25 seconds</strong>. Your brain is so fast at reading that it literally overrides your eyes.</p>
+        </div>
+      </div>
+      <div class="xp-award-bar">
+        <div class="xp-award-text" id="xpMsg1">Level 1 Cleared! Claim your XP:</div>
+        <button class="btn btn-yellow" id="xpBtn1" onclick="claimXP(1, 100)">★ Claim +100 XP</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: LEVEL 2 BRIEFING -->
+    <section class="slide" data-level="LEVEL 2">
+      <div class="eyebrow">LEVEL 2 BRIEFING</div>
+      <h2>3 Brain Glitches</h2>
+      <p class="lead">Three totally different ways your brain takes shortcuts while you read.</p>
+      <div class="card">
+        <ul class="how-to-list">
+          <li><span class="step-num">1</span><div>Each round has a <strong>different quick task</strong> (read fast, count a letter, or answer a question).</div></li>
+          <li><span class="step-num">2</span><div>Go with your <strong>first fast answer</strong> before the timer hides it!</div></li>
+          <li><span class="step-num">3</span><div>Then hit <strong>Reveal Glitch</strong> to see how your brain tried to trick you.</div></li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="nextSlide()">Launch 3 Brain Glitches →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: LEVEL 2 ACTION -->
+    <section class="slide" data-level="LEVEL 2">
+      <div class="eyebrow">LEVEL 2 — 3 DIFFERENT BRAIN GLITCHES</div>
+      <div class="btn-row" style="margin-top:0; margin-bottom:14px;">
+        <button class="btn btn-ghost active-tab" id="gTab0" onclick="selectGlitch(0)">Glitch 1: Read Fast</button>
+        <button class="btn btn-ghost" id="gTab1" onclick="selectGlitch(1)">Glitch 2: Count the F's</button>
+        <button class="btn btn-ghost" id="gTab2" onclick="selectGlitch(2)">Glitch 3: Answer Fast</button>
+      </div>
+      <div class="glitch-box">
+        <div class="timer-track" style="max-width:560px;"><div class="timer-fill" id="glitchBar" style="width:100%;"></div></div>
+        <div id="glitchStatus" style="font-size:1.2rem; color:var(--yellow); margin-bottom:12px; font-weight:800;">
+          Press "Flash" when ready!
+        </div>
+        <div class="glitch-phrase" id="glitchDisplay">•••</div>
+      </div>
+      <div class="btn-row" style="justify-content:space-between; margin-top:16px;">
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="glitchFlashBtn" onclick="flashGlitch()">⚡ Flash (3 sec)</button>
+          <button class="btn btn-ghost" onclick="showGlitchStatic()">👁 Show Without Timer</button>
+          <button class="btn btn-yellow" onclick="revealGlitch()">🔍 Reveal Glitch</button>
+        </div>
+        <button class="btn btn-green" onclick="nextSlide()">See What Happened →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: LEVEL 2 DEBRIEF -->
+    <section class="slide" data-level="LEVEL 2">
+      <div class="eyebrow green">LEVEL 2 COMPLETE — BRAIN SCIENCE</div>
+      <h2>Your Brain Takes Shortcuts</h2>
+      <div class="science-grid">
+        <div class="science-box">
+          <h3>What Just Happened</h3>
+          <p>Your brain <strong>deleted a double word</strong>, <strong>skipped the F in "OF"</strong>, and <strong>filled in a trap question</strong> without checking every word.</p>
+        </div>
+        <div class="science-box">
+          <h3>The Brain Link</h3>
+          <p>Reading isn't passive. Your brain is constantly <strong>predicting ahead and filtering clues</strong>. When you slow down and actually catch those tricks, you're training focus.</p>
+        </div>
+      </div>
+      <div class="xp-award-bar">
+        <div class="xp-award-text" id="xpMsg2">Level 2 Cleared! Claim your XP:</div>
+        <button class="btn btn-yellow" id="xpBtn2" onclick="claimXP(2, 100)">★ Claim +100 XP</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: LEVEL 3 BRIEFING -->
+    <section class="slide" data-level="LEVEL 3">
+      <div class="eyebrow">LEVEL 3 BRIEFING</div>
+      <h2>The "Don't Picture It" Challenge</h2>
+      <p class="lead">Can you read 2 sentences without your brain building a movie in your head?</p>
+      <div class="card">
+        <ul class="how-to-list">
+          <li><span class="step-num">1</span><div>Read each 2-sentence card out loud (we can trade turns).</div></li>
+          <li><span class="step-num">2</span><div><strong>One rule:</strong> Try <strong>NOT</strong> to picture the scene or feel anything in your body.</div></li>
+          <li><span class="step-num">3</span><div>Tap whether your brain got tricked—or if you stayed a total robot.</div></li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="nextSlide()">Start Sensory Traps →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: LEVEL 3 ACTION -->
+    <section class="slide" data-level="LEVEL 3">
+      <div class="eyebrow">LEVEL 3 — TRY NOT TO PICTURE IT OR FEEL IT</div>
+      <div class="sensory-grid">
+        <div class="sensory-card" id="sensoryCard0">
+          <div>
+            <img class="sensory-img" src="brain_hack_assets/sensory_icecream.jpg" alt="Frosty ice cream cone" />
+            <h3>🍦 Trap 1: Taste &amp; Cold</h3>
+            <p class="sensory-text">You take a giant bite straight into a freezing cold ice cream cone with your front teeth. The icy chill hits your teeth and melts across your tongue.</p>
+            <div class="sensory-q">Did you feel the cold—or picture a flavor?</div>
+          </div>
+          <div class="vote-row">
+            <button class="vote-btn" onclick="voteSensory(this, 'yes', 0)">Brain Tricked Me!</button>
+            <button class="vote-btn" onclick="voteSensory(this, 'no', 0)">Total Robot</button>
+          </div>
+        </div>
+
+        <div class="sensory-card hidden-card" id="sensoryCard1">
+          <div>
+            <img class="sensory-img" src="brain_hack_assets/sensory_glassfloor.jpg" alt="Sneakers on cracked glass floor high above city" />
+            <h3>🏙️ Trap 2: Height</h3>
+            <p class="sensory-text">You step onto a clear glass floor 100 stories above the city. Looking down between your sneakers, you hear a sharp crack.</p>
+            <div class="sensory-q">Did you picture the drop?</div>
+          </div>
+          <div class="vote-row">
+            <button class="vote-btn" onclick="voteSensory(this, 'yes', 1)">Brain Tricked Me!</button>
+            <button class="vote-btn" onclick="voteSensory(this, 'no', 1)">Total Robot</button>
+          </div>
+        </div>
+
+        <div class="sensory-card hidden-card" id="sensoryCard2">
+          <div>
+            <img class="sensory-img" src="brain_hack_assets/sensory_footsteps.jpg" alt="Teen looking back on quiet evening sidewalk" />
+            <h3>👣 Trap 3: Tension</h3>
+            <p class="sensory-text">You're walking home alone on a dark, quiet street. Footsteps speed up behind you—and stop the exact second you stop.</p>
+            <div class="sensory-q">Did your brain build the scene?</div>
+          </div>
+          <div class="vote-row">
+            <button class="vote-btn" onclick="voteSensory(this, 'yes', 2)">Brain Tricked Me!</button>
+            <button class="vote-btn" onclick="voteSensory(this, 'no', 2)">Total Robot</button>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:space-between;">
+        <button class="btn btn-primary" id="nextTrapBtn" onclick="revealNextTrap()">Reveal Trap 2 →</button>
+        <button class="btn btn-green" onclick="nextSlide()">See What Happened →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: LEVEL 3 DEBRIEF -->
+    <section class="slide" data-level="LEVEL 3">
+      <div class="eyebrow green">LEVEL 3 COMPLETE — BRAIN SCIENCE</div>
+      <h2>Reading = A Flight Simulator in Your Skull</h2>
+      <div class="science-grid">
+        <div class="science-box">
+          <h3>Scrolling vs. Reading</h3>
+          <p>When you watch a video, the screen hands you the picture. When you <strong>read</strong>, your brain has to build the 3D movie from scratch.</p>
+        </div>
+        <div class="science-box">
+          <h3>What Brain Scans Show</h3>
+          <p>Reading vivid words fires the <strong>exact same taste, sight, and motion areas</strong> as actually doing it. It's free mental XP for your brain.</p>
+        </div>
+      </div>
+      <div class="xp-award-bar">
+        <div class="xp-award-text" id="xpMsg3">Level 3 Cleared! Claim your XP:</div>
+        <button class="btn btn-yellow" id="xpBtn3" onclick="claimXP(3, 100)">★ Claim +100 XP</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: LEVEL 4 BRIEFING -->
+    <section class="slide" data-level="LEVEL 4">
+      <div class="eyebrow">LEVEL 4 BRIEFING</div>
+      <h2>Scrambled Code Breaker</h2>
+      <p class="lead">The middle letters are scrambled—only the first and last letters are right.</p>
+      <div class="card">
+        <ul class="how-to-list">
+          <li><span class="step-num">1</span><div>Read the scrambled secret message out loud.</div></li>
+          <li><span class="step-num">2</span><div>Try to crack it before the <strong>20-second timer</strong> runs out.</div></li>
+          <li><span class="step-num">3</span><div>Don't stop on one word—keep moving and let your brain grab the pattern!</div></li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="nextSlide()">Launch Code Breaker →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: LEVEL 4 ACTION -->
+    <section class="slide" data-level="LEVEL 4">
+      <div class="eyebrow">LEVEL 4 — CRACK THE SCRAMBLED MESSAGE</div>
+      <div class="btn-row" style="margin-top:0; margin-bottom:16px; justify-content:space-between;">
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-ghost active-tab" id="cTab0" onclick="selectCode(0)">Code 1 (Warm-Up)</button>
+          <button class="btn btn-ghost" id="cTab1" onclick="selectCode(1)">Code 2 (Boss Code)</button>
+        </div>
+        <div style="font-size:1.5rem; font-weight:900; color:var(--yellow); font-variant-numeric:tabular-nums;">⏱ <span id="codeTimer">20.0s</span></div>
+      </div>
+      <div class="timer-track"><div class="timer-fill" id="codeBar" style="width:100%;"></div></div>
+
+      <div class="code-box" id="codeDisplay"></div>
+
+      <div class="btn-row" style="justify-content:space-between;">
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="startCodeTimer()">▶ Start 20s Timer</button>
+          <button class="btn btn-ghost" onclick="stopCodeTimer()">⏹ Stop Timer</button>
+          <button class="btn btn-yellow" onclick="toggleDecode()">🔓 Reveal Clean Text</button>
+        </div>
+        <button class="btn btn-green" onclick="claimXP(4, 100); nextSlide();">Claim +100 XP &amp; Next Level →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: LEVEL 5 BRIEFING (IMPOSTOR WORD GRID) -->
+    <section class="slide" data-level="LEVEL 5">
+      <div class="eyebrow">LEVEL 5 BRIEFING — 2-PLAYER RACE</div>
+      <h2>The Impostor Word Grid</h2>
+      <p class="lead">Like an optical illusion—your brain blurs look-alike words into one pattern.</p>
+      <div class="card">
+        <ul class="how-to-list">
+          <li><span class="step-num">1</span><div>A <strong>4×4 grid</strong> deals 15 identical words and <strong>1 sneaky look-alike impostor</strong> (like <strong>TRAIL</strong> hiding inside <strong>TRIAL</strong>).</div></li>
+          <li><span class="step-num">2</span><div><strong>Both of us race:</strong> Every click deals a random word pair in a random spot.</div></li>
+          <li><span class="step-num">3</span><div>First person to spot it calls out the coordinate (like <strong>"B3!"</strong>) and taps it!</div></li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="nextSlide()">Launch Impostor Grid →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: LEVEL 5 ACTION (IMPOSTOR WORD GRID) -->
+    <section class="slide" data-level="LEVEL 5">
+      <div class="eyebrow">LEVEL 5 — RACE TO CALL OUT THE 1 IMPOSTOR WORD!</div>
+      <div class="duel-bar">
+        <div class="duel-score">
+          <span>Player 1: <strong id="impScore1">0</strong></span>
+          <button class="mini-btn" onclick="bumpImpScore(1)">+1 Pt</button>
+        </div>
+        <div style="font-weight:900; font-size:1.2rem; font-variant-numeric:tabular-nums;" id="impStatus">
+          ⏱ <span id="impTimer">0.0s</span> — Hit "Deal New Grid"!
+        </div>
+        <div class="duel-score">
+          <span>Player 2: <strong id="impScore2">0</strong></span>
+          <button class="mini-btn" onclick="bumpImpScore(2)">+1 Pt</button>
+        </div>
+      </div>
+
+      <div class="impostor-grid" id="impostorGrid"></div>
+
+      <div class="btn-row" style="justify-content:space-between; margin-top:10px;">
+        <button class="btn btn-primary" onclick="dealImpostorGrid()">⚡ Deal New Random Grid</button>
+        <button class="btn btn-green" onclick="claimXP(5, 100); nextSlide();">Claim +100 XP &amp; Next Level →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: LEVEL 6 BRIEFING (FLASH MEMORY DUEL) -->
+    <section class="slide" data-level="LEVEL 6">
+      <div class="eyebrow">LEVEL 6 BRIEFING — WORKING MEMORY TEST</div>
+      <h2>Flash-Word Memory Duel</h2>
+      <p class="lead">Inspired by the famous Chimp Memory Test—can you lock words into space before they flip?</p>
+      <div class="card">
+        <ul class="how-to-list">
+          <li><span class="step-num">1</span><div><strong>4 to 6 random words</strong> flash in the boxes for <strong>3.5 seconds</strong>, then flip face-down.</div></li>
+          <li><span class="step-num">2</span><div>Read and picture them fast before they hide!</div></li>
+          <li><span class="step-num">3</span><div>The screen will pick <strong>2 random words</strong> from the flash and challenge us to find where they were hiding.</div></li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="nextSlide()">Launch Flash Memory →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 15: LEVEL 6 ACTION (FLASH MEMORY DUEL) -->
+    <section class="slide" data-level="LEVEL 6">
+      <div class="eyebrow">LEVEL 6 — LOCK THE WORDS INTO MEMORY BEFORE THEY FLIP!</div>
+      <div class="duel-bar">
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span style="font-weight:900;">Difficulty:</span>
+          <button class="mini-btn" id="memDiff4" onclick="setMemDiff(4)">4 Words</button>
+          <button class="mini-btn active-runner" id="memDiff5" onclick="setMemDiff(5)">5 Words</button>
+          <button class="mini-btn" id="memDiff6" onclick="setMemDiff(6)">6 Words</button>
+        </div>
+        <div style="font-weight:900; font-size:1.2rem; color:var(--orange);" id="memPrompt">
+          Hit "Flash Random Words" when both players are ready!
+        </div>
+      </div>
+
+      <div class="timer-track"><div class="timer-fill" id="memBar" style="width:100%;"></div></div>
+      <div class="mem-grid" id="memGrid"></div>
+
+      <div class="btn-row" style="justify-content:space-between; margin-top:10px;">
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-primary" onclick="startMemoryRound()">⚡ Flash Random Words (3.5s)</button>
+          <button class="btn btn-ghost" onclick="revealAllMemory()">👁 Peek All</button>
+        </div>
+        <button class="btn btn-green" onclick="claimXP(6, 150); nextSlide();">Claim +150 XP &amp; Next Level →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 16: LEVEL 7 BRIEFING (TOP-HALF SKYLINE) -->
+    <section class="slide" data-level="LEVEL 7">
+      <div class="eyebrow">LEVEL 7 BRIEFING — OPTICAL READING ILLUSION</div>
+      <h2>The Half-Sliced Skyline Trick</h2>
+      <p class="lead">What happens when you slice off the bottom half of every word?</p>
+      <div class="card">
+        <ul class="how-to-list">
+          <li><span class="step-num">1</span><div>A random hidden phrase appears with the <strong>bottom 56% sliced clean off</strong>.</div></li>
+          <li><span class="step-num">2</span><div><strong>Both of us guess:</strong> Race to read the whole phrase from just the top shapes!</div></li>
+          <li><span class="step-num">3</span><div>Stuck? Tap <strong>Nudge Slice Down</strong> to reveal a tiny bit more—because your brain reads the <strong>top skyline</strong> of words!</div></li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="nextSlide()">Launch Skyline Decoder →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 17: LEVEL 7 ACTION (TOP-HALF SKYLINE) -->
+    <section class="slide" data-level="LEVEL 7">
+      <div class="eyebrow">LEVEL 7 — READ THE PHRASE FROM JUST THE TOP TIPS!</div>
+      <div class="skyline-stage">
+        <div class="skyline-wrap">
+          <div class="skyline-text" id="skylineText"></div>
+        </div>
+        <div class="skyline-hint-caption" id="skylineCaption">Bottom 56% sliced off — can either of you read it?</div>
+      </div>
+
+      <div class="btn-row" style="justify-content:space-between;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="dealSkyline()">🔀 Deal Random Phrase</button>
+          <button class="btn btn-ghost" onclick="nudgeSkyline()">⬇ Nudge Slice Down (Hint)</button>
+          <button class="btn btn-yellow" onclick="revealSkyline()">🔓 Reveal Full Phrase</button>
+        </div>
+        <button class="btn btn-green" onclick="claimXP(7, 150); nextSlide();">Claim +150 XP &amp; Final Boss →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 18: LEVEL 8 BRIEFING -->
+    <section class="slide" data-level="BOSS LEVEL">
+      <div class="eyebrow orange">FINAL BOSS BRIEFING</div>
+      <h2>Spot the Liar</h2>
+      <p class="lead">Two suspects. Short alibis. One tiny detail proves who is lying.</p>
+      <div class="card">
+        <ul class="how-to-list">
+          <li><span class="step-num">1</span><div>Read the case setup and both suspects' statements.</div></li>
+          <li><span class="step-num">2</span><div>Look for the <strong>impossible detail</strong>—something that doesn't add up.</div></li>
+          <li><span class="step-num">3</span><div>Call out the liar and say <strong>what clue</strong> busted them!</div></li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="nextSlide()">Open Case File #1 →</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: LEVEL 5 ACTION -->
+    <section class="slide" data-level="BOSS LEVEL">
+      <div class="eyebrow orange">FINAL BOSS — CATCH THE IMPOSSIBLE CLUE</div>
+      <div class="btn-row" style="margin-top:0; margin-bottom:14px;">
+        <button class="btn btn-ghost active-tab" id="caseTab0" onclick="loadCase(0)">Case #1: The Missing Sneakers</button>
+        <button class="btn btn-ghost" id="caseTab1" onclick="loadCase(1)">Bonus Case #2: The Stolen Skateboard</button>
+      </div>
+
+      <div class="case-banner">
+        <img src="brain_hack_assets/detective_case.jpg" alt="Open locker lit by flashlight in dark hallway" />
+        <div class="case-setup" id="caseSetup"></div>
+      </div>
+
+      <div class="btn-row" id="caseStepBar" style="margin-top:0; margin-bottom:14px;">
+        <button class="btn btn-primary" id="caseStepBtn" onclick="advanceCaseStep()">Call In Suspect A →</button>
+      </div>
+
+      <div class="suspects-grid">
+        <div class="suspect-card hidden-card" id="suspectCardA">
+          <div>
+            <div class="suspect-name" id="suspectNameA"></div>
+            <div class="suspect-quote" id="suspectQuoteA"></div>
+          </div>
+          <button class="btn btn-primary" id="accuseBtnA" style="display:none;" onclick="pickSuspect('A')">Accuse <span id="accuseNameA"></span></button>
+        </div>
+
+        <div class="suspect-card hidden-card" id="suspectCardB">
+          <div>
+            <div class="suspect-name" id="suspectNameB"></div>
+            <div class="suspect-quote" id="suspectQuoteB"></div>
+          </div>
+          <button class="btn btn-primary" id="accuseBtnB" style="display:none;" onclick="pickSuspect('B')">Accuse <span id="accuseNameB"></span></button>
+        </div>
+      </div>
+
+      <div class="feedback-banner" id="caseFeedback"></div>
+    </section>
+
+    <!-- SLIDE 14: FINAL RESULTS -->
+    <section class="slide" data-level="COMPLETE">
+      <div class="eyebrow green">MISSION COMPLETE</div>
+      <div class="rank-box">
+        <div style="font-size:1.1rem; font-weight:800; letter-spacing:0.12em; color:var(--muted);">TOTAL BRAIN XP EARNED</div>
+        <div class="rank-score" id="finalXP">0 XP</div>
+        <div class="rank-title" id="finalRank">Neural Challenger</div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <ul class="how-to-list">
+          <li><span class="step-num">1</span><div><strong>Your brain is wired to read</strong>—it fires automatically (Stroop Trap).</div></li>
+          <li><span class="step-num">2</span><div><strong>Reading = active mental workout</strong>—your brain predicts, decodes, and builds 3D scenes instead of coasting.</div></li>
+          <li><span class="step-num">3</span><div><strong>Reading = leverage</strong>—spotting one small detail lets you catch lies and patterns other people miss.</div></li>
+        </ul>
+      </div>
+
+      <div class="prompt-box">
+        <strong style="color:var(--purple);">Final Question:</strong> Which challenge messed with your brain the most—and if you could read 5 minutes about <em>anything</em> you actually care about (games, sports, crime, survival, weird science), what topic would you pick?
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <footer class="nav">
+    <button class="btn btn-ghost" id="prevBtn" onclick="prevSlide()">← Back</button>
+    <div class="slide-counter" id="slideCounter">Slide 1 / 15</div>
+    <button class="btn btn-primary" id="nextBtn" onclick="nextSlide()">Next →</button>
+  </footer>
+
+<script>
+  // --- SOUND EFFECTS (Pure Web Audio, zero external files) ---
+  let soundOn = true;
+  let audioCtx = null;
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  }
+
+  function playTone(freq, duration = 0.12, type = 'sine', vol = 0.08, delay = 0) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    } catch (_) {}
+  }
+
+  function sfxHit() { playTone(660, 0.09, 'triangle', 0.08); playTone(880, 0.12, 'triangle', 0.07, 0.06); }
+  function sfxMiss() { playTone(210, 0.16, 'sawtooth', 0.05); }
+  function sfxWin() {
+    playTone(523.25, 0.12, 'triangle', 0.09, 0);
+    playTone(659.25, 0.12, 'triangle', 0.09, 0.09);
+    playTone(783.99, 0.14, 'triangle', 0.09, 0.18);
+    playTone(1046.5, 0.25, 'triangle', 0.1, 0.27);
+  }
+
+  // --- CONFETTI BURST ---
+  const confCanvas = document.getElementById('confettiCanvas');
+  const confCtx = confCanvas.getContext('2d');
+  let confettiPieces = [];
+  let confAnim = null;
+
+  function resizeConfetti() {
+    confCanvas.width = window.innerWidth;
+    confCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeConfetti);
+  resizeConfetti();
+
+  function launchConfetti(count = 55) {
+    const colors = ['#38bdf8', '#34d399', '#fbbf24', '#a78bfa', '#fb923c', '#f87171'];
+    for (let i = 0; i < count; i++) {
+      confettiPieces.push({
+        x: window.innerWidth * (0.25 + Math.random() * 0.5),
+        y: window.innerHeight * 0.38,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -Math.random() * 11 - 4,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 14,
+        life: 1
+      });
+    }
+    if (!confAnim) animateConfetti();
+  }
+
+  function animateConfetti() {
+    confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+    confettiPieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.38;
+      p.rot += p.vrot;
+      p.life -= 0.014;
+      confCtx.save();
+      confCtx.globalAlpha = Math.max(0, p.life);
+      confCtx.translate(p.x, p.y);
+      confCtx.rotate((p.rot * Math.PI) / 180);
+      confCtx.fillStyle = p.color;
+      confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      confCtx.restore();
+    });
+    confettiPieces = confettiPieces.filter(p => p.life > 0);
+    if (confettiPieces.length > 0) {
+      confAnim = requestAnimationFrame(animateConfetti);
+    } else {
+      confAnim = null;
+      confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+    }
+  }
+
+  // --- SLIDE NAVIGATION ---
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let currentSlide = 0;
+  let totalXP = 0;
+  const claimedLevels = {};
+
+  function buildDots() {
+    const container = document.getElementById('progressDots');
+    container.innerHTML = '';
+    slides.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.title = 'Slide ' + (i + 1);
+      d.onclick = () => goToSlide(i);
+      container.appendChild(d);
+    });
+  }
+
+  function updateUI() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+    const dots = document.querySelectorAll('.dot');
+    dots.forEach((d, i) => {
+      d.classList.remove('active', 'done');
+      if (i < currentSlide) d.classList.add('done');
+      if (i === currentSlide) d.classList.add('active');
+    });
+    document.getElementById('slideCounter').textContent = `Slide ${currentSlide + 1} / ${slides.length}`;
+    document.getElementById('hudLevel').textContent = slides[currentSlide].dataset.level || '';
+    document.getElementById('prevBtn').style.visibility = currentSlide === 0 ? 'hidden' : 'visible';
+    document.getElementById('nextBtn').textContent = currentSlide === slides.length - 1 ? 'Restart ↻' : 'Next →';
+
+    if (currentSlide === slides.length - 1) {
+      updateFinalRank();
+    }
+  }
+
+  function goToSlide(idx) {
+    stopCodeTimer();
+    clearInterval(impInterval);
+    clearTimeout(memFlashTimeout);
+    clearInterval(memBarInterval);
+    currentSlide = Math.max(0, Math.min(slides.length - 1, idx));
+    updateUI();
+  }
+
+  function nextSlide() {
+    if (currentSlide === slides.length - 1) {
+      goToSlide(0);
+    } else {
+      goToSlide(currentSlide + 1);
+    }
+  }
+
+  function prevSlide() {
+    goToSlide(currentSlide - 1);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') nextSlide();
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+  });
+
+  // --- XP SYSTEM ---
+  function addXP(amount) {
+    totalXP += amount;
+    document.getElementById('xpCount').textContent = totalXP;
+    const pill = document.getElementById('xpPill');
+    pill.classList.add('bump');
+    setTimeout(() => pill.classList.remove('bump'), 250);
+
+    const floatEl = document.createElement('div');
+    floatEl.className = 'xp-float';
+    floatEl.textContent = `+${amount} XP`;
+    document.getElementById('hudRight').appendChild(floatEl);
+    setTimeout(() => floatEl.remove(), 1100);
+
+    sfxWin();
+    launchConfetti(48);
+  }
+
+  function claimXP(levelId, amount) {
+    if (claimedLevels[levelId]) return;
+    claimedLevels[levelId] = true;
+    addXP(amount);
+    const btn = document.getElementById('xpBtn' + levelId);
+    const msg = document.getElementById('xpMsg' + levelId);
+    if (btn) {
+      btn.textContent = `✓ +${amount} XP Claimed!`;
+      btn.className = 'btn btn-green';
+    }
+    if (msg) {
+      msg.textContent = `Nice work — +${amount} XP locked in!`;
+    }
+  }
+
+  function updateFinalRank() {
+    document.getElementById('finalXP').textContent = totalXP + ' XP';
+    let rank = 'Brain Explorer';
+    if (totalXP >= 800) rank = '🏆 GRANDMASTER NEURAL HACKER';
+    else if (totalXP >= 550) rank = '⚡ ELITE PATTERN BREAKER';
+    else if (totalXP >= 300) rank = '🔥 LEVEL-UP BRAIN DECODER';
+    else if (totalXP >= 100) rank = '🧠 ACTIVE MIND CHALLENGER';
+    document.getElementById('finalRank').textContent = rank;
+  }
+
+  // --- LEVEL 1: STROOP TRAP (2-PLAYER DUEL) ---
+  const stroopPalette = [
+    { name: 'RED', hex: '#f87171' },
+    { name: 'BLUE', hex: '#38bdf8' },
+    { name: 'GREEN', hex: '#34d399' },
+    { name: 'YELLOW', hex: '#fbbf24' },
+    { name: 'PURPLE', hex: '#c084fc' },
+    { name: 'ORANGE', hex: '#fb923c' }
+  ];
+  let stroopDeck = [];
+  let stroopPos = 0;
+  let stroopHits = 0;
+  let stroopStart = 0;
+  let stroopInterval = null;
+  let stroopRunner = 1;
+  const stroopBest = { 1: null, 2: null };
+
+  function setStroopRunner(p) {
+    stroopRunner = p;
+    document.getElementById('stroopRunner1').classList.toggle('active-runner', p === 1);
+    document.getElementById('stroopRunner2').classList.toggle('active-runner', p === 2);
+  }
+
+  function startStroop() {
+    clearInterval(stroopInterval);
+    stroopDeck = [];
+    for (let i = 0; i < 8; i++) {
+      const wordItem = stroopPalette[Math.floor(Math.random() * stroopPalette.length)];
+      let colorItem;
+      do {
+        colorItem = stroopPalette[Math.floor(Math.random() * stroopPalette.length)];
+      } while (colorItem.name === wordItem.name);
+      stroopDeck.push({ word: wordItem.name, colorName: colorItem.name, hex: colorItem.hex });
+    }
+    stroopPos = 0;
+    stroopHits = 0;
+    stroopStart = performance.now();
+    document.getElementById('stroopHits').textContent = '0';
+    stroopInterval = setInterval(() => {
+      const sec = ((performance.now() - stroopStart) / 1000).toFixed(1);
+      document.getElementById('stroopTime').textContent = sec + 's';
+    }, 100);
+    renderStroopWord();
+  }
+
+  function renderStroopWord() {
+    const wordEl = document.getElementById('stroopWord');
+    const promptEl = document.getElementById('stroopPrompt');
+    const controls = document.getElementById('stroopControls');
+
+    if (stroopPos >= stroopDeck.length) {
+      clearInterval(stroopInterval);
+      const finalSecNum = (performance.now() - stroopStart) / 1000;
+      const finalSec = finalSecNum.toFixed(1);
+      document.getElementById('stroopTime').textContent = finalSec + 's';
+      document.getElementById('stroopIdx').textContent = '8 / 8';
+      promptEl.textContent = `Player ${stroopRunner} finished: ${stroopHits}/8 clean hits in ${finalSec}s!`;
+      wordEl.textContent = 'DONE!';
+      wordEl.style.color = '#34d399';
+      const prev = stroopBest[stroopRunner];
+      if (!prev || stroopHits > prev.hits || (stroopHits === prev.hits && finalSecNum < prev.sec)) {
+        stroopBest[stroopRunner] = { hits: stroopHits, sec: finalSecNum };
+        document.getElementById('stroopBest' + stroopRunner).textContent = `Best: ${stroopHits}/8 (${finalSec}s)`;
+      }
+      const other = stroopRunner === 1 ? 2 : 1;
+      controls.innerHTML = `
+        <button class="btn btn-primary" onclick="setStroopRunner(${other}); startStroop();">▶ Switch to Player ${other} &amp; Deal</button>
+        <button class="btn btn-ghost" onclick="startStroop()">↻ Re-Run Player ${stroopRunner}</button>
+      `;
+      sfxWin();
+      return;
+    }
+
+    const item = stroopDeck[stroopPos];
+    document.getElementById('stroopIdx').textContent = `${stroopPos + 1} / 8`;
+    promptEl.textContent = 'Say the INK COLOR out loud — NOT the word!';
+    wordEl.textContent = item.word;
+    wordEl.style.color = item.hex;
+    controls.innerHTML = `
+      <button class="btn btn-green" onclick="scoreStroop(true)">✓ Nailed It</button>
+      <button class="btn btn-red" onclick="scoreStroop(false)">✗ Brain Tricked Me!</button>
+    `;
+  }
+
+  function scoreStroop(hit) {
+    if (hit) { stroopHits++; sfxHit(); } else { sfxMiss(); }
+    document.getElementById('stroopHits').textContent = stroopHits;
+    stroopPos++;
+    renderStroopWord();
+  }
+
+  // --- LEVEL 2: 3 DIFFERENT BRAIN GLITCHES ---
+  const glitches = [
+    {
+      ms: 3000,
+      readyMsg: 'TASK: Read this out loud FAST — exactly as written!',
+      activeMsg: 'READ IT OUT LOUD FAST! (Hiding in 3 seconds...)',
+      hiddenMsg: 'Did you spot anything weird? Hit "Reveal Glitch"!',
+      revealMsg: 'DOUBLE-WORD GLITCH: Your brain auto-deleted the second "THE"!',
+      raw: 'A BIRD<br>IN THE<br>THE BUSH',
+      revealed: 'A BIRD<br>IN <span class="glitch-highlight">THE</span><br><span class="glitch-highlight">THE</span> BUSH'
+    },
+    {
+      ms: 6000,
+      readyMsg: 'TASK: Count how many letter F’s are in this sentence (you get 6 seconds)!',
+      activeMsg: 'COUNT EVERY LETTER "F" FAST! (Hiding in 6 seconds...)',
+      hiddenMsg: 'How many F’s did you count? Say your number, then hit "Reveal Glitch"!',
+      revealMsg: 'INVISIBLE-LETTER GLITCH: There are 5 F’s! Your brain skips "OF" because it sounds like "ov".',
+      raw: 'FINISHED FILES ARE THE<br>RESULT OF YEARS OF<br>SCIENTIFIC STUDY.',
+      revealed: '<span class="glitch-highlight">F</span>INISHED <span class="glitch-highlight">F</span>ILES ARE THE<br>RESULT O<span class="glitch-highlight">F</span> YEARS O<span class="glitch-highlight">F</span><br>SCIENTI<span class="glitch-highlight">F</span>IC STUDY.'
+    },
+    {
+      ms: 6000,
+      readyMsg: 'TASK: Read this quick riddle and answer out loud as fast as you can!',
+      activeMsg: 'ANSWER FAST! (Hiding in 6 seconds...)',
+      hiddenMsg: 'Lock in your answer — then hit "Reveal Glitch"!',
+      revealMsg: 'AUTOPILOT GLITCH: You don’t bury SURVIVORS! Your brain locked onto "crash" and skipped the twist.',
+      raw: 'A PLANE CRASHES ON THE BORDER<br>OF CANADA AND THE U.S.<br>WHERE DO YOU BURY THE SURVIVORS?',
+      revealed: 'A PLANE CRASHES ON THE BORDER<br>OF CANADA AND THE U.S.<br>WHERE DO YOU BURY THE <span class="glitch-highlight">SURVIVORS</span>?'
+    }
+  ];
+  let currentGlitch = 0;
+  let glitchTimer = null;
+  let glitchBarInterval = null;
+
+  function resetGlitchBar(pct = 100, warn = false) {
+    clearInterval(glitchBarInterval);
+    const bar = document.getElementById('glitchBar');
+    if (bar) {
+      bar.style.width = pct + '%';
+      bar.classList.toggle('warn', warn);
+    }
+  }
+
+  function selectGlitch(idx) {
+    clearTimeout(glitchTimer);
+    resetGlitchBar(100, false);
+    currentGlitch = idx;
+    [0, 1, 2].forEach(i => document.getElementById('gTab' + i).classList.toggle('active-tab', i === idx));
+    const g = glitches[idx];
+    document.getElementById('glitchDisplay').innerHTML = '•••';
+    document.getElementById('glitchStatus').textContent = g.readyMsg;
+    document.getElementById('glitchFlashBtn').textContent = `⚡ Flash (${g.ms / 1000} sec)`;
+  }
+
+  function flashGlitch() {
+    clearTimeout(glitchTimer);
+    resetGlitchBar(100, false);
+    const g = glitches[currentGlitch];
+    const start = performance.now();
+    document.getElementById('glitchDisplay').innerHTML = g.raw;
+    document.getElementById('glitchStatus').textContent = g.activeMsg;
+    playTone(540, 0.08, 'sine', 0.06);
+
+    glitchBarInterval = setInterval(() => {
+      const elapsed = performance.now() - start;
+      const pct = Math.max(0, 100 - (elapsed / g.ms) * 100);
+      const bar = document.getElementById('glitchBar');
+      if (bar) {
+        bar.style.width = pct + '%';
+        bar.classList.toggle('warn', pct < 30);
+      }
+      if (pct <= 0) clearInterval(glitchBarInterval);
+    }, 50);
+
+    glitchTimer = setTimeout(() => {
+      resetGlitchBar(0, true);
+      document.getElementById('glitchDisplay').innerHTML = 'HIDDEN!';
+      document.getElementById('glitchStatus').textContent = g.hiddenMsg;
+      playTone(320, 0.14, 'triangle', 0.06);
+    }, g.ms);
+  }
+
+  function showGlitchStatic() {
+    clearTimeout(glitchTimer);
+    resetGlitchBar(100, false);
+    document.getElementById('glitchDisplay').innerHTML = glitches[currentGlitch].raw;
+    document.getElementById('glitchStatus').textContent = 'Take a closer look... spot the glitch?';
+  }
+
+  function revealGlitch() {
+    clearTimeout(glitchTimer);
+    resetGlitchBar(100, false);
+    const g = glitches[currentGlitch];
+    document.getElementById('glitchDisplay').innerHTML = g.revealed;
+    document.getElementById('glitchStatus').textContent = g.revealMsg;
+    sfxHit();
+  }
+
+  // --- LEVEL 3: SENSORY CARDS (ONE AT A TIME) ---
+  let revealedTraps = 1;
+
+  function revealNextTrap() {
+    if (revealedTraps < 3) {
+      const card = document.getElementById('sensoryCard' + revealedTraps);
+      if (card) card.classList.remove('hidden-card');
+      revealedTraps++;
+    }
+    const btn = document.getElementById('nextTrapBtn');
+    if (btn) {
+      if (revealedTraps === 2) btn.textContent = 'Reveal Trap 3 →';
+      else if (revealedTraps >= 3) {
+        btn.textContent = '✓ All 3 Traps Revealed';
+        btn.className = 'btn btn-ghost';
+      }
+    }
+  }
+
+  function voteSensory(btn, type, idx) {
+    const row = btn.parentElement;
+    row.querySelectorAll('.vote-btn').forEach(b => b.classList.remove('picked-yes', 'picked-no'));
+    btn.classList.add(type === 'yes' ? 'picked-yes' : 'picked-no');
+    if (idx + 1 === revealedTraps && revealedTraps < 3) {
+      setTimeout(revealNextTrap, 350);
+    }
+  }
+
+  // --- LEVEL 4: SCRAMBLED CODE ---
+  const codes = [
+    {
+      scrambled: 'Yuor bairn is a pwoerful ptatern mhciane. It deos not need eevry lteetr in oedrr to raed a mssegae.',
+      clean: 'Your brain is a powerful pattern machine. It does not need every letter in order to read a message.'
+    },
+    {
+      scrambled: 'Pro gmaers and ahtletes tairn tiehr barins to spot cluse fsat. Raeding biulds the excat smae seepd sklil.',
+      clean: 'Pro gamers and athletes train their brains to spot clues fast. Reading builds the exact same speed skill.'
+    }
+  ];
+  let currentCode = 0;
+  let isDecoded = false;
+  let codeTimerInterval = null;
+  let codeTimeLeft = 20.0;
+
+  function selectCode(idx) {
+    stopCodeTimer();
+    currentCode = idx;
+    isDecoded = false;
+    [0, 1].forEach(i => document.getElementById('cTab' + i).classList.toggle('active-tab', i === idx));
+    const box = document.getElementById('codeDisplay');
+    box.classList.remove('decoded');
+    box.textContent = codes[idx].scrambled;
+    codeTimeLeft = 20.0;
+    document.getElementById('codeTimer').textContent = '20.0s';
+    const bar = document.getElementById('codeBar');
+    if (bar) { bar.style.width = '100%'; bar.classList.remove('warn'); }
+  }
+
+  function startCodeTimer() {
+    stopCodeTimer();
+    codeTimeLeft = 20.0;
+    document.getElementById('codeTimer').textContent = '20.0s';
+    const bar = document.getElementById('codeBar');
+    if (bar) { bar.style.width = '100%'; bar.classList.remove('warn'); }
+    playTone(540, 0.08, 'sine', 0.06);
+    codeTimerInterval = setInterval(() => {
+      codeTimeLeft = Math.max(0, codeTimeLeft - 0.1);
+      document.getElementById('codeTimer').textContent = codeTimeLeft.toFixed(1) + 's';
+      if (bar) {
+        const pct = (codeTimeLeft / 20.0) * 100;
+        bar.style.width = pct + '%';
+        bar.classList.toggle('warn', pct < 25);
+      }
+      if (codeTimeLeft <= 0) {
+        stopCodeTimer();
+        document.getElementById('codeTimer').textContent = "TIME'S UP!";
+        sfxMiss();
+      }
+    }, 100);
+  }
+
+  function stopCodeTimer() {
+    clearInterval(codeTimerInterval);
+    codeTimerInterval = null;
+  }
+
+  function toggleDecode() {
+    isDecoded = !isDecoded;
+    const box = document.getElementById('codeDisplay');
+    box.classList.toggle('decoded', isDecoded);
+    box.textContent = isDecoded ? codes[currentCode].clean : codes[currentCode].scrambled;
+  }
+
+  // --- LEVEL 5: SPOT THE LIAR (STEP-BY-STEP INTERROGATION) ---
+  const cases = [
+    {
+      setup: '<strong>THE CASE:</strong> Rare sneakers vanished from Locker #14 at <strong>3:15 PM</strong>—right when a power outage cut all the lights in the gym.',
+      nameA: 'Marcus',
+      quoteA: '“I was shooting hoops in the gym. When the lights died, it went pitch black, so I felt my way to the exit and left.”',
+      nameB: 'Devon',
+      quoteB: '“I was grabbing my bag in the locker room when the lights cut out. It was totally dark, so I ran out. On the way, I saw Marcus’s red jersey by the bench!”',
+      liar: 'B',
+      explanation: 'BUSTED! Devon says it was <strong>totally dark</strong> when the lights died—so there is NO way he could see a <strong>red</strong> jersey!',
+      xpKey: 'case0'
+    },
+    {
+      setup: '<strong>BONUS CASE:</strong> A skateboard was stolen from a front porch at <strong>2:00 PM</strong> on a freezing winter day.',
+      nameA: 'Sam',
+      quoteA: '“I was inside playing video games all afternoon. At 2:00, I wiped the ice off the outside of the window and saw Leo riding away!”',
+      nameB: 'Leo',
+      quoteB: '“I walked past the house at 2:10 on my way to the store. The porch was empty, with fresh boot prints heading toward the park.”',
+      liar: 'A',
+      explanation: 'BUSTED! If Sam was <strong>inside</strong> the house, how could he wipe ice off the <strong>outside</strong> of the window?!',
+      xpKey: 'case1'
+    }
+  ];
+  let currentCase = 0;
+  let caseStep = 0;
+
+  function loadCase(idx) {
+    currentCase = idx;
+    caseStep = 0;
+    [0, 1].forEach(i => document.getElementById('caseTab' + i).classList.toggle('active-tab', i === idx));
+    const c = cases[idx];
+    document.getElementById('caseSetup').innerHTML = c.setup;
+    document.getElementById('suspectNameA').textContent = 'Suspect A — ' + c.nameA;
+    document.getElementById('suspectQuoteA').textContent = c.quoteA;
+    document.getElementById('accuseNameA').textContent = c.nameA;
+    document.getElementById('suspectNameB').textContent = 'Suspect B — ' + c.nameB;
+    document.getElementById('suspectQuoteB').textContent = c.quoteB;
+    document.getElementById('accuseNameB').textContent = c.nameB;
+
+    const cardA = document.getElementById('suspectCardA');
+    const cardB = document.getElementById('suspectCardB');
+    cardA.classList.remove('correct', 'wrong');
+    cardB.classList.remove('correct', 'wrong');
+    cardA.classList.add('hidden-card');
+    cardB.classList.add('hidden-card');
+    document.getElementById('accuseBtnA').style.display = 'none';
+    document.getElementById('accuseBtnB').style.display = 'none';
+
+    const stepBar = document.getElementById('caseStepBar');
+    const stepBtn = document.getElementById('caseStepBtn');
+    stepBar.style.display = 'flex';
+    stepBtn.textContent = `Call In Suspect A (${c.nameA}) →`;
+
+    const fb = document.getElementById('caseFeedback');
+    fb.className = 'feedback-banner';
+    fb.innerHTML = '';
+  }
+
+  function advanceCaseStep() {
+    const c = cases[currentCase];
+    caseStep++;
+    if (caseStep === 1) {
+      document.getElementById('suspectCardA').classList.remove('hidden-card');
+      document.getElementById('caseStepBtn').textContent = `Call In Suspect B (${c.nameB}) →`;
+    } else if (caseStep === 2) {
+      document.getElementById('suspectCardB').classList.remove('hidden-card');
+      document.getElementById('accuseBtnA').style.display = 'inline-flex';
+      document.getElementById('accuseBtnB').style.display = 'inline-flex';
+      document.getElementById('caseStepBar').style.display = 'none';
+    }
+  }
+
+  function pickSuspect(choice) {
+    const c = cases[currentCase];
+    const fb = document.getElementById('caseFeedback');
+    document.getElementById('suspectCardA').classList.remove('correct', 'wrong');
+    document.getElementById('suspectCardB').classList.remove('correct', 'wrong');
+
+    if (choice === c.liar) {
+      document.getElementById('suspectCard' + choice).classList.add('correct');
+      let bonusText = '';
+      if (!claimedLevels[c.xpKey]) {
+        claimedLevels[c.xpKey] = true;
+        addXP(150);
+        bonusText = ' <strong>(+150 XP!)</strong>';
+      }
+      fb.className = 'feedback-banner show ok';
+      fb.innerHTML = '🎯 ' + c.explanation + bonusText;
+      if (!bonusText) { sfxWin(); launchConfetti(45); }
+    } else {
+      document.getElementById('suspectCard' + choice).classList.add('wrong');
+      fb.className = 'feedback-banner show nope';
+      fb.innerHTML = '🤔 Not quite! Re-read the other suspect’s statement—there is one impossible detail hiding in it.';
+      sfxMiss();
+    }
+  }
+
+  // --- LEVEL 5: IMPOSTOR WORD GRID (28 LOOK-ALIKE PAIRS) ---
+  const impostorPairs = [
+    ['TRAIL', 'TRIAL'], ['QUIET', 'QUITE'], ['BRAIN', 'BRIAN'], ['CLOUD', 'COULD'],
+    ['THROUGH', 'THOUGH'], ['BOARD', 'BROAD'], ['ANGEL', 'ANGLE'], ['DAIRY', 'DIARY'],
+    ['DESERT', 'DESSERT'], ['LOOSE', 'LOSE'], ['SPLIT', 'SPILT'], ['FLASH', 'FLESH'],
+    ['CROWN', 'CLOWN'], ['SHIRT', 'SHORT'], ['PLANT', 'PAINT'], ['HOUSE', 'HORSE'],
+    ['WATCH', 'WATER'], ['TRAIN', 'DRAIN'], ['SMART', 'START'], ['CLOCK', 'BLOCK'],
+    ['SMILE', 'SLIME'], ['SPACE', 'SPADE'], ['SNACK', 'SNAKE'], ['TOWER', 'TOWEL'],
+    ['FLAME', 'FRAME'], ['BRUSH', 'CRUSH'], ['TRACK', 'TRICK'], ['STORM', 'STORY']
+  ];
+  let impTargetIdx = -1;
+  let impStart = 0;
+  let impInterval = null;
+  let impActive = false;
+  const impScores = { 1: 0, 2: 0 };
+
+  function bumpImpScore(p) {
+    impScores[p]++;
+    document.getElementById('impScore' + p).textContent = impScores[p];
+    sfxHit();
+  }
+
+  function renderEmptyImpostorGrid() {
+    const grid = document.getElementById('impostorGrid');
+    const cols = ['A', 'B', 'C', 'D'];
+    grid.innerHTML = '';
+    for (let i = 0; i < 16; i++) {
+      const coord = cols[i % 4] + (Math.floor(i / 4) + 1);
+      const cell = document.createElement('div');
+      cell.className = 'imp-cell';
+      cell.innerHTML = `<span class="imp-coord">${coord}</span>•••`;
+      grid.appendChild(cell);
+    }
+  }
+
+  function dealImpostorGrid() {
+    clearInterval(impInterval);
+    const pair = impostorPairs[Math.floor(Math.random() * impostorPairs.length)];
+    const flip = Math.random() < 0.5;
+    const baseWord = flip ? pair[0] : pair[1];
+    const oddWord = flip ? pair[1] : pair[0];
+    impTargetIdx = Math.floor(Math.random() * 16);
+    impActive = true;
+
+    const cols = ['A', 'B', 'C', 'D'];
+    const grid = document.getElementById('impostorGrid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 16; i++) {
+      const coord = cols[i % 4] + (Math.floor(i / 4) + 1);
+      const cell = document.createElement('div');
+      cell.className = 'imp-cell';
+      cell.innerHTML = `<span class="imp-coord">${coord}</span>${i === impTargetIdx ? oddWord : baseWord}`;
+      cell.onclick = () => checkImpostorCell(i, cell, coord, oddWord, baseWord);
+      grid.appendChild(cell);
+    }
+
+    impStart = performance.now();
+    playTone(540, 0.08, 'sine', 0.06);
+    document.getElementById('impStatus').innerHTML = `⏱ <span id="impTimer">0.0s</span> — Spot the 1 impostor!`;
+    impInterval = setInterval(() => {
+      const s = ((performance.now() - impStart) / 1000).toFixed(1);
+      const t = document.getElementById('impTimer');
+      if (t) t.textContent = s + 's';
+    }, 100);
+  }
+
+  function checkImpostorCell(idx, cell, coord, oddWord, baseWord) {
+    if (!impActive) return;
+    if (idx === impTargetIdx) {
+      impActive = false;
+      clearInterval(impInterval);
+      const finalSec = ((performance.now() - impStart) / 1000).toFixed(1);
+      cell.classList.add('found');
+      document.getElementById('impStatus').innerHTML = `🎯 FOUND AT <strong>${coord}</strong> (${oddWord} vs ${baseWord}) in <strong>${finalSec}s</strong>!`;
+      sfxWin();
+      launchConfetti(35);
+    } else {
+      cell.classList.add('miss');
+      sfxMiss();
+    }
+  }
+
+  // --- LEVEL 6: FLASH-WORD MEMORY DUEL (80-WORD POOL) ---
+  const memoryBank = [
+    'SHARK', 'LASER', 'PIZZA', 'GHOST', 'ROBOT', 'SKATE', 'STORM', 'TIGER',
+    'FLAME', 'CROWN', 'RADAR', 'VAULT', 'DRONE', 'SNAKE', 'COMET', 'BLADE',
+    'TRUCK', 'FROST', 'EAGLE', 'SONIC', 'OCEAN', 'NINJA', 'KABOB', 'ORBIT',
+    'CABIN', 'TORCH', 'PRISM', 'BADGE', 'CABLE', 'CLIFF', 'ANCHOR', 'ROCKET',
+    'HELMET', 'JUNGLE', 'MAGNET', 'TUNNEL', 'CASTLE', 'FALCON', 'GUITAR', 'PLANET',
+    'TROPHY', 'DRAGON', 'SHIELD', 'BRIDGE', 'CANYON', 'VORTEX', 'METEOR', 'GLACIER',
+    'HOCKEY', 'LOCKER', 'BASKET', 'SPRINT', 'GOALIE', 'JERSEY', 'WHISTLE', 'STADIUM',
+    'ARCADE', 'BURGER', 'WAFFLE', 'DONUT', 'NACHOS', 'PRETZEL', 'POPCORN', 'COOKIE',
+    'SPIDER', 'COBRA', 'PANTHER', 'WOLF', 'HAWK', 'RAVEN', 'VIPER', 'BISON',
+    'COMPASS', 'LANTERN', 'GADGET', 'ENGINE', 'SWITCH', 'SIGNAL', 'PUZZLE', 'CIPHER'
+  ];
+  let memDiff = 5;
+  let memSlots = []; // length 6: word or null
+  let memQueue = []; // 2 words to ask in order
+  let memPhase = 'idle'; // 'flashing' | 'guessing' | 'done'
+  let memFlashTimeout = null;
+  let memBarInterval = null;
+
+  function setMemDiff(n) {
+    memDiff = n;
+    [4, 5, 6].forEach(k => document.getElementById('memDiff' + k).classList.toggle('active-runner', k === n));
+  }
+
+  function initMemoryGrid() {
+    const grid = document.getElementById('memGrid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const card = document.createElement('div');
+      card.className = 'mem-card empty-slot';
+      card.innerHTML = `<span class="mem-slot-num">#${i + 1}</span>—`;
+      grid.appendChild(card);
+    }
+  }
+
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startMemoryRound() {
+    clearTimeout(memFlashTimeout);
+    clearInterval(memBarInterval);
+    const chosenWords = shuffleArr(memoryBank).slice(0, memDiff);
+    const chosenIndices = shuffleArr([0, 1, 2, 3, 4, 5]).slice(0, memDiff);
+    memSlots = [null, null, null, null, null, null];
+    chosenIndices.forEach((slotIdx, k) => { memSlots[slotIdx] = chosenWords[k]; });
+    memQueue = shuffleArr(chosenWords).slice(0, 2);
+    memPhase = 'flashing';
+
+    const grid = document.getElementById('memGrid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const card = document.createElement('div');
+      if (memSlots[i]) {
+        card.className = 'mem-card';
+        card.innerHTML = `<span class="mem-slot-num">#${i + 1}</span>${memSlots[i]}`;
+      } else {
+        card.className = 'mem-card empty-slot';
+        card.innerHTML = `<span class="mem-slot-num">#${i + 1}</span>—`;
+      }
+      card.onclick = () => clickMemorySlot(i, card);
+      grid.appendChild(card);
+    }
+
+    document.getElementById('memPrompt').textContent = 'LOCK THEM IN! Flipping in 3.5 seconds...';
+    playTone(540, 0.08, 'sine', 0.06);
+    const start = performance.now();
+    const duration = 3500;
+    const bar = document.getElementById('memBar');
+    if (bar) { bar.style.width = '100%'; bar.classList.remove('warn'); }
+
+    memBarInterval = setInterval(() => {
+      const pct = Math.max(0, 100 - ((performance.now() - start) / duration) * 100);
+      if (bar) {
+        bar.style.width = pct + '%';
+        bar.classList.toggle('warn', pct < 30);
+      }
+      if (pct <= 0) clearInterval(memBarInterval);
+    }, 50);
+
+    memFlashTimeout = setTimeout(() => {
+      memPhase = 'guessing';
+      const cards = grid.querySelectorAll('.mem-card');
+      cards.forEach((c, idx) => {
+        if (memSlots[idx]) {
+          c.className = 'mem-card facedown';
+          c.innerHTML = `<span class="mem-slot-num">#${idx + 1}</span>?`;
+        }
+      });
+      playTone(340, 0.12, 'triangle', 0.06);
+      askNextMemoryTarget();
+    }, duration);
+  }
+
+  function askNextMemoryTarget() {
+    if (memQueue.length === 0) {
+      memPhase = 'done';
+      document.getElementById('memPrompt').textContent = '🏆 BOTH TARGETS NAILED! Hit Flash to deal a fresh set!';
+      sfxWin();
+      launchConfetti(40);
+      revealAllMemory(true);
+      return;
+    }
+    const target = memQueue[0];
+    const stepNum = 3 - memQueue.length;
+    document.getElementById('memPrompt').textContent = `TARGET ${stepNum} OF 2 — Where was "${target}" hiding?`;
+  }
+
+  function clickMemorySlot(idx, card) {
+    if (memPhase !== 'guessing' || !memSlots[idx]) return;
+    const target = memQueue[0];
+    if (memSlots[idx] === target) {
+      card.className = 'mem-card hit';
+      card.innerHTML = `<span class="mem-slot-num">#${idx + 1}</span>${memSlots[idx]}`;
+      sfxHit();
+      memQueue.shift();
+      setTimeout(askNextMemoryTarget, 450);
+    } else {
+      card.classList.add('wrong');
+      card.innerHTML = `<span class="mem-slot-num">#${idx + 1}</span>${memSlots[idx]}`;
+      sfxMiss();
+      setTimeout(() => {
+        if (memPhase === 'guessing') {
+          card.className = 'mem-card facedown';
+          card.innerHTML = `<span class="mem-slot-num">#${idx + 1}</span>?`;
+        }
+      }, 750);
+    }
+  }
+
+  function revealAllMemory(keepPrompt = false) {
+    clearTimeout(memFlashTimeout);
+    clearInterval(memBarInterval);
+    memPhase = 'done';
+    const cards = document.getElementById('memGrid').querySelectorAll('.mem-card');
+    cards.forEach((c, idx) => {
+      if (memSlots[idx]) {
+        c.className = 'mem-card hit';
+        c.innerHTML = `<span class="mem-slot-num">#${idx + 1}</span>${memSlots[idx]}`;
+      }
+    });
+    if (!keepPrompt) {
+      document.getElementById('memPrompt').textContent = 'All slots revealed! Hit Flash to play again.';
+    }
+  }
+
+  // --- LEVEL 7: HALF-SLICED SKYLINE DECODER (36 SHUFFLED PHRASES) ---
+  const skylineBank = [
+    'Your brain reads the top skyline of words.',
+    'Never trust a dog watching your pizza.',
+    'The power just went out in the gym.',
+    'Check under the bleachers for the keys.',
+    'Two seconds left on the game clock.',
+    'Sharks existed before trees were on Earth.',
+    'Your eyes jump four times every second.',
+    'Octopuses have three hearts and blue blood.',
+    'Keep moving and let your brain guess.',
+    'The secret door was behind the lockers.',
+    'Lightning strikes Earth every single second.',
+    'Bananas are berries but strawberries are not.',
+    'The goalie made an impossible glove save.',
+    'Somebody left footprints on the snowy porch.',
+    'Your brain uses twenty percent of your energy.',
+    'Sound travels four times faster in water.',
+    'Drop the controller and step away slowly.',
+    'Who ate the last slice of pepperoni pizza?',
+    'A cloud can weigh a million pounds.',
+    'Pro gamers blink less during boss fights.',
+    'Crows can remember human faces for years.',
+    'The elevator stopped between the tenth floors.',
+    'Always read the fine print before signing.',
+    'Icebergs hide ninety percent underwater.',
+    'The flashlight battery died in the hallway.',
+    'Your nose is always in your field of view.',
+    'Astronauts grow taller when floating in space.',
+    'The referee blew the whistle at buzzer time.',
+    'Hot water can freeze faster than cold water.',
+    'Nobody noticed the extra word in the sign.'
+  ];
+  let skylineDeck = [];
+  let skylineCut = 56;
+
+  function dealSkyline() {
+    if (skylineDeck.length === 0) skylineDeck = shuffleArr(skylineBank);
+    const phrase = skylineDeck.pop();
+    skylineCut = 56;
+    const el = document.getElementById('skylineText');
+    el.textContent = phrase;
+    el.style.setProperty('--cut', skylineCut + '%');
+    document.getElementById('skylineCaption').textContent = `Bottom ${skylineCut}% sliced off — race to read the phrase!`;
+    playTone(540, 0.08, 'sine', 0.05);
+  }
+
+  function nudgeSkyline() {
+    skylineCut = Math.max(0, skylineCut - 9);
+    document.getElementById('skylineText').style.setProperty('--cut', skylineCut + '%');
+    document.getElementById('skylineCaption').textContent = skylineCut > 0
+      ? `Bottom ${skylineCut}% sliced off — getting clearer!`
+      : 'Full phrase revealed!';
+    playTone(440, 0.06, 'sine', 0.05);
+  }
+
+  function revealSkyline() {
+    skylineCut = 0;
+    document.getElementById('skylineText').style.setProperty('--cut', '0%');
+    document.getElementById('skylineCaption').textContent = 'Full phrase unlocked! Notice how tall letters (t, h, b, d, k, l) gave it away.';
+    sfxHit();
+  }
+
+  // Init
+  buildDots();
+  selectGlitch(0);
+  selectCode(0);
+  renderEmptyImpostorGrid();
+  initMemoryGrid();
+  dealSkyline();
+  loadCase(0);
+  updateUI();
+</script>
+</body>
+</html>
