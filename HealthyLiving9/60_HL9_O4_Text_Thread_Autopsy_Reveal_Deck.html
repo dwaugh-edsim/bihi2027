@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HL9 O4: Text-Thread Autopsy - Reveal Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Roboto+Slab:wght@700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --text-main:#0f172a; --text-muted:#475569; --bg:#e2e8f0;
+        --accent:#2563eb; --amber:#b45309; --red:#b91c1c; --green:#15803d;
+        --line:#cbd5e1;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Inter',-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--text-main); background:var(--bg); line-height:1.45; }
+
+    .top-toolbar { position:sticky; top:0; z-index:50; background:#0f172a; color:#fff; padding:10px 18px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .tb-title { font-family:'Roboto Slab',serif; font-weight:800; font-size:1rem; }
+    .tb-count { font-family:'JetBrains Mono',monospace; font-size:.8rem; color:#94a3b8; margin-left:auto; }
+    .progress-container { height:4px; background:#1e293b; }
+    .progress-bar-fill { height:100%; background:var(--accent); width:0; transition:width .18s ease; }
+
+    .stage { max-width:1280px; margin:26px auto 30px auto; padding:0 20px; }
+    .slide { background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 6px 22px rgba(15,23,42,.10); padding:56px 60px; display:none; min-height:640px; }
+    .slide.active { display:block; }
+
+    .slide-num { font-family:'JetBrains Mono',monospace; font-size:.82rem; font-weight:800; letter-spacing:.1em; color:var(--text-muted); text-transform:uppercase; margin-bottom:16px; }
+    .scene-title { font-family:'Roboto Slab',serif; font-size:2.4rem; font-weight:900; margin-bottom:26px; }
+    .scene-sit { font-size:1.05rem; color:var(--text-muted); font-weight:600; margin:-20px 0 26px 0; }
+    .scene-sit::before { content:"The message: "; color:#64748b; }
+
+    .ver-row { display:grid; grid-template-columns:1fr; gap:14px; }
+    .ver-card { border:2px solid var(--line); border-radius:10px; padding:16px 22px; display:flex; align-items:center; gap:22px; }
+    .ver-badge { font-family:'Roboto Slab',serif; font-size:1.05rem; font-weight:900; color:#fff; padding:8px 16px; border-radius:8px; min-width:190px; text-align:center; letter-spacing:.03em; }
+    .vb-pass { background:var(--amber); }
+    .vb-agg  { background:var(--red); }
+    .vb-assert { background:var(--green); }
+    .vb-note { background:#475569; }
+    .ver-script { font-family:'Roboto Slab',serif; font-size:1.5rem; font-weight:700; font-style:italic; flex:1; }
+    .ver-move { font-family:'JetBrains Mono',monospace; font-size:.72rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; white-space:nowrap; }
+
+    .why-strip { margin-top:26px; border-top:1.5px solid var(--line); padding-top:16px; font-size:1.4rem; font-weight:600; }
+    .why-strip span { color:var(--green); font-weight:900; margin-right:10px; }
+
+    .big { font-family:'Roboto Slab',serif; font-size:4.2rem; font-weight:900; line-height:1.15; }
+    .big-sub { font-size:1.25rem; color:var(--text-muted); font-weight:600; margin-top:14px; }
+    .course-pill { font-family:'JetBrains Mono',monospace; font-size:.85rem; font-weight:800; background:#eff6ff; color:var(--accent); border:1.5px solid #bfdbfe; padding:4px 12px; border-radius:6px; letter-spacing:.08em; text-transform:uppercase; display:inline-block; margin-bottom:26px; }
+
+    .pill-row { display:flex; gap:14px; flex-wrap:wrap; margin-top:36px; }
+    .word-card { flex:1; min-width:220px; border:2px solid var(--line); border-radius:10px; padding:22px 24px; }
+    .word-card .w { font-family:'Roboto Slab',serif; font-size:1.9rem; font-weight:900; }
+    .word-card .d { font-size:1.1rem; color:var(--text-muted); margin-top:8px; font-weight:600; }
+    .word-card .x { font-size:1.15rem; font-weight:700; font-style:italic; margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
+    .wc-pass { border-top:8px solid var(--amber); }
+    .wc-agg  { border-top:8px solid var(--red); }
+    .wc-assert { border-top:8px solid var(--green); }
+
+    .tech-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:34px; }
+    .tech-card { border:2px solid var(--line); border-radius:10px; padding:24px 22px; }
+    .tech-card .n { font-family:'JetBrains Mono',monospace; font-size:.8rem; font-weight:800; color:var(--accent); letter-spacing:.08em; }
+    .tech-card .t { font-family:'Roboto Slab',serif; font-size:1.6rem; font-weight:800; margin:8px 0 10px 0; }
+    .tech-card .x { font-size:1.1rem; color:var(--text-muted); font-weight:600; }
+
+    .outcome-box { margin-top:36px; border-top:2px solid var(--line); padding-top:18px; }
+    .outcome-tag { font-family:'JetBrains Mono',monospace; font-size:.78rem; font-weight:800; letter-spacing:.08em; color:var(--accent); text-transform:uppercase; margin-bottom:8px; }
+    .outcome-text { font-size:1.02rem; color:var(--text-muted); font-weight:600; }
+    .outcome-focus { font-size:1.02rem; margin-top:6px; }
+
+    .nav-foot { max-width:1280px; margin:0 auto 40px auto; padding:0 20px; display:flex; justify-content:space-between; align-items:center; gap:14px; }
+    .nav-btn { background:#fff; border:1.5px solid var(--line); border-radius:8px; padding:11px 22px; cursor:pointer; font-weight:700; font-size:.9rem; color:var(--text-main); }
+    .nav-btn:hover:not(:disabled) { background:#f1f5f9; border-color:var(--text-main); }
+    .nav-btn:disabled { opacity:.4; cursor:default; }
+    .nav-outcome { font-size:.82rem; color:var(--text-muted); font-weight:600; display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line); padding:6px 14px; border-radius:6px; }
+    .nav-outcome-tag { font-family:'JetBrains Mono',monospace; font-size:.72rem; font-weight:800; background:#f1f5f9; color:var(--accent); border:1px solid #bfdbfe; padding:2px 6px; border-radius:3px; }
+
+    @media print { .top-toolbar,.nav-foot,.progress-container { display:none; } .slide { display:block !important; page-break-after:always; box-shadow:none; min-height:auto; } }
+</style>
+</head>
+<body>
+
+<div class="top-toolbar">
+    <div class="tb-title">HL9 &middot; Text-Thread Autopsy &middot; Reveal</div>
+    <div class="tb-count" id="count"></div>
+</div>
+<div class="progress-container"><div class="progress-bar-fill" id="prog"></div></div>
+
+<div class="stage" id="deck"></div>
+
+<div class="nav-foot">
+    <button class="nav-btn" id="prev">&larr; Back</button>
+    <div class="nav-outcome"><span class="nav-outcome-tag">O4</span> Reflect on language online vs offline &middot; Analyse conflict strategies</div>
+    <button class="nav-btn" id="next">Next &rarr;</button>
+</div>
+
+<script>
+var SLIDES = [
+
+  '<div class="slide"><div class="course-pill">HL9 &middot; O4 Reveal</div>' +
+  '<div class="big">Saying no<br>is hard.</div>' +
+  '<div class="big-sub">We practiced how. Sheets are in &mdash; now we look at what each text actually did.</div>' +
+  '<div class="outcome-box"><div class="outcome-tag">Outcome 4 &middot; Communication in Healthy Relationships</div>' +
+  '<div class="outcome-text">&ldquo;Learners will develop communication skills that support the growth and maintenance of healthy relationships.&rdquo;</div>' +
+  '<div class="outcome-focus">Focus: <b>Reflect on the impacts of language used online and offline</b> &middot; <b>Analyse the impact of various conflict resolution strategies.</b></div></div></div>',
+
+  // 1 THE K
+  '<div class="slide"><div class="slide-num">Chat 1 &middot; The &ldquo;K&rdquo;</div><div class="scene-title">Short texts get misread.</div>' +
+  '<div class="scene-sit">&ldquo;seriously. answer me properly.&rdquo;</div>' +
+  '<div class="ver-row">' +
+  '<div class="ver-card"><div class="ver-badge vb-agg">ON SCREEN IT READS AS</div><div class="ver-script">&ldquo;k&rdquo; = cold, rude, done with you</div><div class="ver-move">no voice, no face</div></div>' +
+  '<div class="ver-card"><div class="ver-badge vb-note">IT PROBABLY MEANT</div><div class="ver-script">&ldquo;cool &mdash; tell me more&rdquo;</div><div class="ver-move">sender heard their own tone in their head</div></div>' +
+  '<div class="ver-card"><div class="ver-badge vb-assert">CLEAR AND CALM REPLY</div><div class="ver-script">&ldquo;OMG congrats!! tell me everything at lunch&rdquo;</div><div class="ver-move">add the warmth the screen can&rsquo;t carry</div></div>' +
+  '</div>' +
+  '<div class="why-strip"><span>&#10003;</span>In a text, you supply the tone. Short and flat reads as angry &mdash; add the feeling.</div></div>',
+
+  // 2 MOVIE PLAN
+  '<div class="slide"><div class="slide-num">Chat 2 &middot; The Movie Plan</div><div class="scene-title">Group pressure lands harder.</div>' +
+  '<div class="scene-sit">&ldquo;priya?? say yes&rdquo; &mdash; in the group, everyone watching</div>' +
+  '<div class="ver-row">' +
+  '<div class="ver-card"><div class="ver-badge vb-agg">ON SCREEN IT READS AS</div><div class="ver-script">a pile-on &mdash; everyone ganging up in front of the group</div><div class="ver-move">public pressure</div></div>' +
+  '<div class="ver-card"><div class="ver-badge vb-note">IT PROBABLY MEANT</div><div class="ver-script">&ldquo;we miss you, come&rdquo;</div><div class="ver-move">still not a reason to cave</div></div>' +
+  '<div class="ver-card"><div class="ver-badge vb-assert">CLEAR AND CALM REPLY</div><div class="ver-script">&ldquo;can&rsquo;t friday &mdash; mom&rsquo;s firm on school nights. saturday??&rdquo;</div><div class="ver-move">real no + short reason + door open</div></div>' +
+  '</div>' +
+  '<div class="why-strip"><span>&#10003;</span>Say no to the ask, not to the person. The door-open line keeps the friendship yours.</div></div>',
+
+  // 3 PARTY TEXT
+  '<div class="slide"><div class="slide-num">Chat 3 &middot; The Party Text</div><div class="scene-title">A dare from someone older.</div>' +
+  '<div class="scene-sit">&ldquo;you coming or what&rdquo;</div>' +
+  '<div class="ver-row">' +
+  '<div class="ver-card"><div class="ver-badge vb-agg">ON SCREEN IT READS AS</div><div class="ver-script">a test &mdash; answer wrong and you&rsquo;re out</div><div class="ver-move">&ldquo;bring your own drinks&rdquo; = the real issue</div></div>' +
+  '<div class="ver-card"><div class="ver-badge vb-note">IT PROBABLY MEANT</div><div class="ver-script">an invite &mdash; they just don&rsquo;t get why it&rsquo;s a no</div><div class="ver-move">you don&rsquo;t owe them a lecture</div></div>' +
+  '<div class="ver-card"><div class="ver-badge vb-assert">CLEAR AND CALM REPLY</div><div class="ver-script">&ldquo;not coming. have fun though&rdquo;</div><div class="ver-move">one clean no &mdash; no lecture, no excuse</div></div>' +
+  '</div>' +
+  '<div class="why-strip"><span>&#10003;</span>You never have to explain a no to someone who was never entitled to a yes.</div></div>',
+
+  // 4 JOKE
+  '<div class="slide"><div class="slide-num">Chat 4 &middot; The Joke That Landed Wrong</div><div class="scene-title">One voice breaks a pile-on.</div>' +
+  '<div class="scene-sit">&ldquo;who said that??&rdquo; &mdash; Riley, in the group</div>' +
+  '<div class="ver-row">' +
+  '<div class="ver-card"><div class="ver-badge vb-pass">SILENCE READS AS</div><div class="ver-script">agreement &mdash; the joke keeps going</div><div class="ver-move">&ldquo;lol&rdquo; counts as joining</div></div>' +
+  '<div class="ver-card"><div class="ver-badge vb-agg">ATTACKING BACK READS AS</div><div class="ver-script">a fight in the group &mdash; Riley still hurt</div><div class="ver-move">torches everyone, helps no one</div></div>' +
+  '<div class="ver-card"><div class="ver-badge vb-assert">CLEAR AND CALM REPLY</div><div class="ver-script">&ldquo;not me &mdash; and that was mean, delete it&rdquo;</div><div class="ver-move">names it + calls for the delete</div></div>' +
+  '</div>' +
+  '<div class="why-strip"><span>&#10003;</span>If it keeps up: screenshot it, show an adult. That&rsquo;s not snitching &mdash; that&rsquo;s evidence.</div></div>',
+
+  // 5 FAMILY CHAT
+  '<div class="slide"><div class="slide-num">Chat 5 &middot; The Family Group Chat</div><div class="scene-title">Answer the real question.</div>' +
+  '<div class="scene-sit">&ldquo;answer your mother&rdquo;</div>' +
+  '<div class="ver-row">' +
+  '<div class="ver-card"><div class="ver-badge vb-agg">ON SCREEN IT READS AS</div><div class="ver-script">scolding &mdash; the uncle&rsquo;s line adds heat</div><div class="ver-move">group chat = audience</div></div>' +
+  '<div class="ver-card"><div class="ver-badge vb-note">IT PROBABLY MEANT</div><div class="ver-script">&ldquo;where are you, are you safe&rdquo;</div><div class="ver-move">short because they were worried</div></div>' +
+  '<div class="ver-card"><div class="ver-badge vb-assert">CLEAR AND CALM REPLY</div><div class="ver-script">&ldquo;library study group &mdash; home by 6:30, will text when I&rsquo;m in&rdquo;</div><div class="ver-move">info + plan, no sass, no shutdown</div></div>' +
+  '</div>' +
+  '<div class="why-strip"><span>&#10003;</span>Short, factual, calm &mdash; it ends the worry instead of feeding the drama.</div></div>',
+
+  // 6 TEN MINUTES
+  '<div class="slide"><div class="slide-num">Chat 6 &middot; The 10 Minutes</div><div class="scene-title">When they ask again.</div>' +
+  '<div class="scene-sit">&ldquo;please??&rdquo; &mdash; after you already said no</div>' +
+  '<div class="ver-row">' +
+  '<div class="ver-card"><div class="ver-badge vb-pass">CAVING READS AS</div><div class="ver-script">&ldquo;fine, 10 min&hellip;&rdquo; = the no never existed</div><div class="ver-move">one &ldquo;please&rdquo; undoes it</div></div>' +
+  '<div class="ver-card"><div class="ver-badge vb-assert">CLEAR AND CALM &mdash; REPLY 1</div><div class="ver-script">&ldquo;no &mdash; see you at school&rdquo;</div><div class="ver-move">clean no, door open</div></div>' +
+  '<div class="ver-card"><div class="ver-badge vb-assert">CLEAR AND CALM &mdash; REPLY 2 (they ask again)</div><div class="ver-script">&ldquo;same answer. talk tomorrow&rdquo;</div><div class="ver-move">broken record: repeat the no, don&rsquo;t invent new reasons to argue with</div></div>' +
+  '</div>' +
+  '<div class="why-strip"><span>&#10003;</span>Every new excuse you give is a new thing for them to argue with. Repeat the same line.</div></div>',
+
+  // 8 THE WORDS FOR IT
+  '<div class="slide"><div class="slide-num">The words for it</div>' +
+  '<div class="big">Three styles.<br>You&rsquo;ll need these words in the spring.</div>' +
+  '<div class="pill-row">' +
+  '<div class="word-card wc-pass"><div class="w">PASSIVE</div><div class="d">= giving in (caves, &ldquo;maybe later&rdquo;)</div><div class="x">&ldquo;fine&hellip; just 10 min&hellip;&rdquo;</div></div>' +
+  '<div class="word-card wc-agg"><div class="w">AGGRESSIVE</div><div class="d">= attacking (insults, threats, lectures)</div><div class="x">&ldquo;stop texting me, loser&rdquo;</div></div>' +
+  '<div class="word-card wc-assert"><div class="w">ASSERTIVE</div><div class="d">= clear and calm (real answer + respect)</div><div class="x">&ldquo;can&rsquo;t tonight. see you at school&rdquo;</div></div>' +
+  '</div></div>',
+
+  // 9 WHY TEXT IS HARDER
+  '<div class="slide"><div class="slide-num">Why text is harder than talking</div>' +
+  '<div class="big">You guess the tone.<br>It&rsquo;s sent before you finish thinking.<br>It never goes away.</div>' +
+  '<div class="tech-grid">' +
+  '<div class="tech-card"><div class="n">REASON 1</div><div class="t">You guess the tone</div><div class="x">no voice, no face &mdash; &ldquo;k&rdquo; could be three different people</div></div>' +
+  '<div class="tech-card"><div class="n">REASON 2</div><div class="t">Sent too fast</div><div class="x">in person you can soften mid-sentence; a text is already gone</div></div>' +
+  '<div class="tech-card"><div class="n">REASON 3</div><div class="t">It stays + spreads</div><div class="x">screenshots, forwards, group chats &mdash; one text can travel the school</div></div>' +
+  '</div>' +
+  '<div class="big-sub" style="margin-top:22px;">Hold this for the spring project: pick any TWO of these and explain them in your own words.</div></div>',
+
+  // 10 FIVE MOVES FOR A REAL DISAGREEMENT
+  '<div class="slide"><div class="slide-num">When it&rsquo;s an actual disagreement</div>' +
+  '<div class="big">Five moves.<br>Pick on purpose.</div>' +
+  '<div class="tech-grid">' +
+  '<div class="tech-card"><div class="n">MOVE 1</div><div class="t">Fight it</div><div class="x">win-lose. Only when it&rsquo;s about safety or respect.</div></div>' +
+  '<div class="tech-card"><div class="n">MOVE 2</div><div class="t">Give in</div><div class="x">when it genuinely doesn&rsquo;t matter to you.</div></div>' +
+  '<div class="tech-card"><div class="n">MOVE 3</div><div class="t">Dodge it for now</div><div class="x">walk away, pick your moment &mdash; not forever.</div></div>' +
+  '<div class="tech-card"><div class="n">MOVE 4</div><div class="t">Meet halfway</div><div class="x">both sides give a little. The everyday fix.</div></div>' +
+  '<div class="tech-card"><div class="n">MOVE 5</div><div class="t">Talk it out</div><div class="x">say what you need, hear them, fix it. The one that keeps the relationship.</div></div>' +
+  '</div></div>',
+
+  // 11 CLOSE
+  '<div class="slide"><div class="slide-num">Keep this</div>' +
+  '<div class="big">No + reason<br>+ door open.</div>' +
+  '<div class="big-sub">Saying no is hard. Today we practiced how &mdash; now say it out loud in the lab rounds.</div>' +
+  '<div class="outcome-box"><div class="outcome-tag">Outcome 4 &middot; Communication in Healthy Relationships</div>' +
+  '<div class="outcome-text">&ldquo;Learners will develop communication skills that support the growth and maintenance of healthy relationships.&rdquo;</div></div></div>'
+];
+
+var cur = 0;
+function render() {
+  document.getElementById('deck').innerHTML = SLIDES.join('');
+}
+function show(i) {
+  var s = document.querySelectorAll('.slide');
+  if (i < 0) i = 0;
+  if (i >= s.length) i = s.length - 1;
+  for (var k = 0; k < s.length; k++) s[k].classList.remove('active');
+  s[i].classList.add('active');
+  cur = i;
+  document.getElementById('prog').style.width = ((i + 1) / s.length * 100) + '%';
+  document.getElementById('count').textContent = (i + 1) + ' / ' + s.length;
+  document.getElementById('prev').disabled = (i === 0);
+  document.getElementById('next').disabled = (i === s.length - 1);
+}
+function step(d) { show(cur + d); }
+document.getElementById('prev').onclick = function() { step(-1); };
+document.getElementById('next').onclick = function() { step(1); };
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+});
+render();
+show(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HL9 O4: Text-Thread Autopsy - Launch Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Roboto+Slab:wght@700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --text-main:#0f172a; --text-muted:#475569; --bg:#e2e8f0;
+        --accent:#2563eb; --amber:#b45309; --red:#b91c1c; --green:#15803d;
+        --line:#cbd5e1;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Inter',-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--text-main); background:var(--bg); line-height:1.45; }
+
+    .top-toolbar { position:sticky; top:0; z-index:50; background:#0f172a; color:#fff; padding:10px 18px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .tb-title { font-family:'Roboto Slab',serif; font-weight:800; font-size:1rem; }
+    .tb-count { font-family:'JetBrains Mono',monospace; font-size:.8rem; color:#94a3b8; margin-left:auto; }
+    .progress-container { height:4px; background:#1e293b; }
+    .progress-bar-fill { height:100%; background:var(--accent); width:0; transition:width .18s ease; }
+
+    .stage { max-width:1280px; margin:26px auto 30px auto; padding:0 20px; }
+    .slide { background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 6px 22px rgba(15,23,42,.10); padding:64px 72px; display:none; min-height:620px; }
+    .slide.active { display:block; }
+
+    .slide-num { font-family:'JetBrains Mono',monospace; font-size:.82rem; font-weight:800; letter-spacing:.1em; color:var(--text-muted); text-transform:uppercase; margin-bottom:26px; }
+
+    .big { font-family:'Roboto Slab',serif; font-size:4.2rem; font-weight:900; line-height:1.15; }
+    .big-sub { font-size:1.25rem; color:var(--text-muted); font-weight:600; margin-top:14px; }
+
+    .pill-row { display:flex; gap:14px; flex-wrap:wrap; margin-top:36px; }
+    .word-card { flex:1; min-width:220px; border:2px solid var(--line); border-radius:10px; padding:22px 24px; }
+    .word-card .w { font-family:'Roboto Slab',serif; font-size:1.9rem; font-weight:900; }
+    .word-card .d { font-size:1.15rem; color:var(--text-muted); margin-top:8px; font-weight:600; }
+    .word-card .x { font-size:1.2rem; font-weight:700; font-style:italic; margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
+    .setup-line { font-size:1.3rem; color:var(--text-muted); font-weight:600; font-style:italic; margin-top:18px; }
+    .setup-line b { color:var(--text-main); font-style:normal; }
+    .wc-pass { border-top:8px solid var(--amber); }
+    .wc-agg  { border-top:8px solid var(--red); }
+    .wc-assert { border-top:8px solid var(--green); }
+
+    .formula { font-family:'Roboto Slab',serif; font-size:2.6rem; font-weight:900; line-height:1.6; margin-top:20px; }
+    .formula .blank { color:var(--accent); border-bottom:4px solid var(--accent); padding:0 18px; }
+
+    .tech-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:34px; }
+    .tech-card { border:2px solid var(--line); border-radius:10px; padding:26px 24px; }
+    .tech-card .n { font-family:'JetBrains Mono',monospace; font-size:.8rem; font-weight:800; color:var(--accent); letter-spacing:.08em; }
+    .tech-card .t { font-family:'Roboto Slab',serif; font-size:1.75rem; font-weight:800; margin:8px 0 12px 0; }
+    .tech-card .x { font-size:1.25rem; color:var(--text-muted); font-weight:600; font-style:italic; }
+
+    .steps { margin-top:36px; }
+    .step-row { display:flex; align-items:baseline; gap:20px; padding:16px 0; border-bottom:1px solid var(--line); }
+    .step-row:last-child { border-bottom:none; }
+    .step-k { font-family:'JetBrains Mono',monospace; font-size:1.5rem; font-weight:800; color:var(--accent); min-width:60px; }
+    .step-v { font-family:'Roboto Slab',serif; font-size:2rem; font-weight:800; }
+    .step-d { font-size:1.05rem; color:var(--text-muted); font-weight:600; margin-left:auto; text-align:right; max-width:520px; }
+
+    .nav-foot { max-width:1280px; margin:0 auto 40px auto; padding:0 20px; display:flex; justify-content:space-between; align-items:center; gap:14px; }
+    .nav-btn { background:#fff; border:1.5px solid var(--line); border-radius:8px; padding:11px 22px; cursor:pointer; font-weight:700; font-size:.9rem; color:var(--text-main); }
+    .nav-btn:hover:not(:disabled) { background:#f1f5f9; border-color:var(--text-main); }
+    .nav-btn:disabled { opacity:.4; cursor:default; }
+    .nav-outcome { font-size:.82rem; color:var(--text-muted); font-weight:600; display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line); padding:6px 14px; border-radius:6px; }
+    .nav-outcome-tag { font-family:'JetBrains Mono',monospace; font-size:.72rem; font-weight:800; background:#f1f5f9; color:var(--accent); border:1px solid #bfdbfe; padding:2px 6px; border-radius:3px; }
+
+    .course-pill { font-family:'JetBrains Mono',monospace; font-size:.85rem; font-weight:800; background:#eff6ff; color:var(--accent); border:1.5px solid #bfdbfe; padding:4px 12px; border-radius:6px; letter-spacing:.08em; text-transform:uppercase; display:inline-block; margin-bottom:26px; }
+
+    .outcome-box { margin-top:36px; border-top:2px solid var(--line); padding-top:18px; }
+    .outcome-tag { font-family:'JetBrains Mono',monospace; font-size:.78rem; font-weight:800; letter-spacing:.08em; color:var(--accent); text-transform:uppercase; margin-bottom:8px; }
+    .outcome-text { font-size:1.02rem; color:var(--text-muted); font-weight:600; }
+    .outcome-focus { font-size:1.02rem; margin-top:6px; }
+
+    @media print { .top-toolbar,.nav-foot,.progress-container { display:none; } .slide { display:block !important; page-break-after:always; box-shadow:none; min-height:auto; } }
+</style>
+</head>
+<body>
+
+<div class="top-toolbar">
+    <div class="tb-title">HL9 &middot; Text-Thread Autopsy</div>
+    <div class="tb-count" id="count"></div>
+</div>
+<div class="progress-container"><div class="progress-bar-fill" id="prog"></div></div>
+
+<div class="stage" id="deck"></div>
+
+<div class="nav-foot">
+    <button class="nav-btn" id="prev">&larr; Back</button>
+    <div class="nav-outcome"><span class="nav-outcome-tag">O4</span> Select language for needs &amp; disagreement &middot; Reflect on language online vs offline</div>
+    <button class="nav-btn" id="next">Next &rarr;</button>
+</div>
+
+<script>
+var DECK = [
+
+  // 1 TITLE
+  '<div class="slide"><div class="course-pill">HL9 &middot; O4 Communication &middot; Text Threads</div>' +
+  '<div class="big">Saying no<br>is hard.</div>' +
+  '<div class="big-sub">Today we practice how.</div>' +
+  '<div class="outcome-box"><div class="outcome-tag">Outcome 4 &middot; Communication in Healthy Relationships</div>' +
+  '<div class="outcome-text">&ldquo;Learners will develop communication skills that support the growth and maintenance of healthy relationships.&rdquo;</div>' +
+  '<div class="outcome-focus">Focus: <b>Select language to use when expressing needs, disagreement, and perspectives</b> &middot; <b>Reflect on the impacts of language used online and offline.</b></div></div></div>',
+
+  // 2 WHY TEXT IS HARD
+  '<div class="slide"><div class="slide-num">Why texts are the hardest place to say no</div>' +
+  '<div class="big">No voice.<br>No face.<br>It stays.</div>' +
+  '<div class="pill-row">' +
+  '<div class="word-card"><div class="w">NO VOICE</div><div class="d">you hear your own tone in your head &mdash; they don&rsquo;t</div><div class="x">&ldquo;k&rdquo; can read as cold, rude, or nothing at all</div></div>' +
+  '<div class="word-card"><div class="w">NO FACE</div><div class="d">no laugh, no softening, no &ldquo;just kidding&rdquo;</div><div class="x">what you meant &ne; what they heard</div></div>' +
+  '<div class="word-card"><div class="w">IT STAYS</div><div class="d">screenshots, forwards, group chats</div><div class="x">one bad text can travel the whole school</div></div>' +
+  '</div></div>',
+
+  // 3 THREE WAYS A REPLY LANDS
+  '<div class="slide"><div class="slide-num">Three ways a reply lands</div>' +
+  '<div class="big">Same situation.<br>Three different texts.</div>' +
+  '<div class="setup-line"><b>The setup:</b> a friend keeps pushing: &ldquo;just come for 10 minutes&rdquo;</div>' +
+  '<div class="pill-row">' +
+  '<div class="word-card wc-pass"><div class="w">GIVING IN</div><div class="d">caves</div><div class="x">&ldquo;fine&hellip; 10 minutes&hellip;&rdquo;</div></div>' +
+  '<div class="word-card wc-agg"><div class="w">ATTACKING</div><div class="d">burns the bridge</div><div class="x">&ldquo;stop texting me, you&rsquo;re annoying&rdquo;</div></div>' +
+  '<div class="word-card wc-assert"><div class="w">CLEAR AND CALM</div><div class="d">says what you mean, stays respectful</div><div class="x">&ldquo;can&rsquo;t tonight. see you at school&rdquo;</div></div>' +
+  '</div></div>',
+
+  // 4 THE AUTOPSY STEPS
+  '<div class="slide"><div class="slide-num">The autopsy &middot; four steps</div>' +
+  '<div class="big">Read the chat.<br>Write the reply.</div>' +
+  '<div class="steps">' +
+  '<div class="step-row"><div class="step-k">1</div><div class="step-v">Find your chat</div><div class="step-d">6 chats posted around the room. Pairs, about 5 minutes each.</div></div>' +
+  '<div class="step-row"><div class="step-k">2</div><div class="step-v">Read what they want</div><div class="step-d">One line on your sheet: what is this person actually asking for?</div></div>' +
+  '<div class="step-row"><div class="step-k">3</div><div class="step-v">Write your reply</div><div class="step-d">What you would actually send. Two lines on your sheet.</div></div>' +
+  '<div class="step-row"><div class="step-k">4</div><div class="step-v">Circle how it lands</div><div class="step-d">Giving in / Attacking / Clear and calm.</div></div>' +
+  '</div></div>',
+
+  // 5 THE RULES
+  '<div class="slide"><div class="slide-num">The rules</div>' +
+  '<div class="big">Made-up chats only.<br>Write first.<br>Sheets in before the reveal.</div>' +
+  '<div class="steps">' +
+  '<div class="step-row"><div class="step-k">&#9733;</div><div class="step-v">Never share real chats</div><div class="step-d">every chat today is invented. keep it that way &mdash; yours and anyone&rsquo;s</div></div>' +
+  '<div class="step-row"><div class="step-k">&#9998;</div><div class="step-v">Write first, talk after</div><div class="step-d">your own reply is on paper before anyone shows you a good one</div></div>' +
+  '<div class="step-row"><div class="step-k">&#9635;</div><div class="step-v">Sheets collected, then reveal</div><div class="step-d">the reveal deck shows the good versions &mdash; after your sheet is in</div></div>' +
+  '</div></div>',
+
+  // 6 STUCK? FORMULA
+  '<div class="slide"><div class="slide-num">Stuck? The text formula</div>' +
+  '<div class="formula">I can&rsquo;t <span class="blank">&nbsp;</span><br>because <span class="blank">&nbsp;</span>.<br><span class="blank">&nbsp;</span> instead?</div>' +
+  '<div class="big-sub">A real no + a short reason + a door left open. Keep texts short &mdash; long texts read as angry.</div></div>',
+
+  // 7 HOW TODAY RUNS
+  '<div class="slide"><div class="slide-num">How today runs &middot; 75 min</div>' +
+  '<div class="steps">' +
+  '<div class="step-row"><div class="step-k">0:00</div><div class="step-v">This deck</div><div class="step-d">10 minutes</div></div>' +
+  '<div class="step-row"><div class="step-k">0:10</div><div class="step-v">The autopsy</div><div class="step-d">pairs rotate the 6 chats, writing on your sheet</div></div>' +
+  '<div class="step-row"><div class="step-k">0:45</div><div class="step-v">Sheets in</div><div class="step-d">hand them over &mdash; before the reveal</div></div>' +
+  '<div class="step-row"><div class="step-k">0:50</div><div class="step-v">Reveal deck</div><div class="step-d">what each message really did, and the clear-and-calm versions</div></div>' +
+  '<div class="step-row"><div class="step-k">1:05</div><div class="step-v">Lab rounds</div><div class="step-d">say it out loud, pairs, 3-minute rounds</div></div>' +
+  '</div></div>',
+
+  // 8 THE DEAL
+  '<div class="slide"><div class="slide-num">The deal</div>' +
+  '<div class="big">Sheets in<br>at 0:45.</div>' +
+  '<div class="big-sub">Marked out of 12. Then we practice the replies out loud.</div></div>'
+];
+
+var cur = 0;
+function render() {
+  document.getElementById('deck').innerHTML = DECK.join('');
+}
+function show(i) {
+  var s = document.querySelectorAll('.slide');
+  if (i < 0) i = 0;
+  if (i >= s.length) i = s.length - 1;
+  for (var k = 0; k < s.length; k++) s[k].classList.remove('active');
+  s[i].classList.add('active');
+  cur = i;
+  document.getElementById('prog').style.width = ((i + 1) / s.length * 100) + '%';
+  document.getElementById('count').textContent = (i + 1) + ' / ' + s.length;
+  document.getElementById('prev').disabled = (i === 0);
+  document.getElementById('next').disabled = (i === s.length - 1);
+}
+function step(d) { show(cur + d); }
+document.getElementById('prev').onclick = function() { step(-1); };
+document.getElementById('next').onclick = function() { step(1); };
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+});
+render();
+show(0);
+</script>
+</body>
+</html>
