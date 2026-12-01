@@ -3,15 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Room 8 · Lateral Mysteries · ILT Yes/No Detective Deck</title>
+<title>Room 8 · Lateral Mysteries · 6-Table Detective Deck</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Roboto+Slab:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
 :root {
-    --bg: #ffffff;
-    --surface-subtle: #f8fafc;
-    --surface-hover: #f1f5f9;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --surface-subtle: #f1f5f9;
+    --surface-hover: #e2e8f0;
     --border: #e2e8f0;
     --border-dark: #cbd5e1;
     --text-heading: #0f172a;
@@ -28,6 +29,12 @@
     --red-bg: #fef2f2;
     --blue: #2563eb;
     --blue-bg: #eff6ff;
+    --t1: #2563eb;
+    --t2: #16a34a;
+    --t3: #d97706;
+    --t4: #9333ea;
+    --t5: #dc2626;
+    --t6: #0891b2;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -41,311 +48,1083 @@ body {
     flex-direction: column;
     -webkit-font-smoothing: antialiased;
 }
+
+/* ===== TOP BAR ===== */
 header.top-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     border-bottom: 2px solid var(--border);
-    padding: 10px 24px;
+    padding: 8px 20px;
     flex-shrink: 0;
     background: #ffffff;
 }
-.header-left { display: flex; align-items: center; gap: 10px; }
+.header-left { display: flex; align-items: center; gap: 8px; }
 .meta-pill {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    background: var(--surface-hover);
+    background: var(--surface-subtle);
     color: var(--text-heading);
-    padding: 5px 12px;
-    border-radius: 4px;
+    padding: 5px 10px;
+    border-radius: 5px;
     border: 1px solid var(--border-dark);
 }
 .meta-pill.cool { background: var(--blue); color: #ffffff; border-color: var(--blue); }
-.header-right { display: flex; align-items: center; gap: 8px; }
+.header-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .tbtn {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    padding: 7px 14px;
+    padding: 6px 12px;
     border-radius: 6px;
     border: 1.5px solid var(--border-dark);
     background: #ffffff;
     color: var(--text-heading);
     cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
 }
-.tbtn:hover { background: var(--surface-hover); }
+.tbtn:hover { background: var(--surface-subtle); }
+.tbtn.active { background: var(--blue); color: #ffffff; border-color: var(--blue); }
 .tbtn.warn { color: var(--wait-ink); border-color: var(--wait); background: var(--wait-bg); }
+.tbtn.gold { color: #854d0e; border-color: #eab308; background: #fefce8; }
+.tbtn.danger { color: var(--red-alert); border-color: #fca5a5; background: var(--red-bg); }
 .timer-pill {
     font-family: 'JetBrains Mono', monospace;
     font-weight: 800;
-    font-size: 0.9rem;
-    padding: 7px 14px;
+    font-size: 0.86rem;
+    padding: 6px 12px;
     border-radius: 6px;
     border: 1.5px solid var(--border-dark);
     background: var(--surface-subtle);
     color: var(--text-heading);
-    min-width: 84px;
+    min-width: 74px;
     text-align: center;
 }
 .timer-pill.running { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); }
 .timer-pill.done { background: var(--red-bg); border-color: var(--red-alert); color: var(--red-alert); }
-.screen { flex: 1; display: none; flex-direction: column; overflow: hidden; }
+
+/* ===== SCREENS ===== */
+.screen { flex: 1; display: none; flex-direction: column; overflow: hidden; min-height: 0; }
 .screen.on { display: flex; }
 
 /* ===== MENU ===== */
-.menu-wrap { flex: 1; overflow-y: auto; padding: 26px 48px; display: flex; flex-direction: column; gap: 18px; }
-.menu-title { font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 2.4rem; color: var(--text-heading); line-height: 1.1; }
+.menu-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 26px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.menu-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.menu-title { font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 2rem; color: var(--text-heading); line-height: 1.1; }
 .menu-title span { color: var(--blue); }
-.menu-sub { font-size: 1.02rem; color: var(--text-muted); max-width: 110ch; line-height: 1.5; }
-.puzzle-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-.pz-tile {
+.menu-rules {
+    background: #ffffff;
     border: 1.5px solid var(--border);
+    border-left: 5px solid var(--blue);
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 0.88rem;
+    color: var(--text-body);
+    line-height: 1.45;
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.menu-rules b { color: var(--text-heading); }
+.rule-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-dark);
+    white-space: nowrap;
+}
+.rule-chip.g { background: var(--act-bg); border-color: var(--act); color: var(--act-ink); }
+.rule-chip.a { background: var(--wait-bg); border-color: var(--wait); color: var(--wait-ink); }
+.rule-chip.r { background: var(--red-bg); border-color: var(--red-alert); color: var(--red-alert); }
+
+.puzzle-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+.pz-tile {
+    border: 1.5px solid var(--border-dark);
     border-radius: 10px;
     background: #ffffff;
-    padding: 14px 10px 12px;
+    overflow: hidden;
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 7px;
-    min-height: 108px;
-    justify-content: center;
+    transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+    position: relative;
 }
-.pz-tile:hover { background: var(--blue-bg); border-color: var(--blue); }
-.pz-num { font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 1.7rem; color: var(--text-heading); }
-.pz-name { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); text-align: center; line-height: 1.3; }
-.dots { display: flex; gap: 4px; }
-.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+.pz-tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--blue);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.14);
+}
+.pz-tile.solved {
+    border-color: var(--act);
+    background: var(--act-bg);
+}
+.pz-thumb-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #0f172a;
+    overflow: hidden;
+}
+.pz-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.pz-tile.solved .pz-thumb { opacity: 0.55; filter: saturate(0.6); }
+.pz-badge-num {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 0.72rem;
+    background: rgba(15, 23, 42, 0.85);
+    color: #ffffff;
+    padding: 2px 7px;
+    border-radius: 5px;
+}
+.pz-badge-pts {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    border-radius: 5px;
+    color: #ffffff;
+}
+.pz-badge-pts.d1 { background: var(--act); }
+.pz-badge-pts.d2 { background: var(--wait); }
+.pz-badge-pts.d3 { background: var(--red-alert); }
+.pz-solved-stamp {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(22, 163, 74, 0.28);
+}
+.pz-tile.solved .pz-solved-stamp { display: flex; }
+.pz-solved-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    background: var(--act);
+    color: #ffffff;
+    padding: 4px 9px;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+.pz-tile-foot {
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+.pz-name {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.dots { display: flex; gap: 3px; flex-shrink: 0; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-dark); }
 .dot.d1 { background: var(--act); }
 .dot.d2 { background: var(--wait); }
 .dot.d3 { background: var(--red-alert); }
-.menu-kbd { font-size: 0.85rem; color: var(--text-faint); }
-kbd { font-family: 'JetBrains Mono', monospace; background: var(--surface-hover); border: 1px solid var(--border-dark); border-radius: 4px; padding: 1px 7px; font-size: 0.8em; color: var(--text-heading); }
+.menu-kbd { font-size: 0.78rem; color: var(--text-muted); }
+kbd {
+    font-family: 'JetBrains Mono', monospace;
+    background: #ffffff;
+    border: 1px solid var(--border-dark);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.85em;
+    color: var(--text-heading);
+}
 
 /* ===== PUZZLE VIEW ===== */
-.pz-view { flex: 1; display: flex; flex-direction: column; padding: 30px 90px 22px; gap: 18px; overflow-y: auto; }
-.pz-kicker { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.95rem; letter-spacing: 0.06em; color: var(--text-muted); display: flex; align-items: center; gap: 12px; text-transform: uppercase; }
+.pz-layout {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(300px, 40%) 1fr;
+    gap: 24px;
+    padding: 18px 28px 14px;
+    overflow: hidden;
+}
+.pz-art-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+}
+.art-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 54vh;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0f172a;
+    border: 2px solid #1e293b;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+}
+.art-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.verdict-flash {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    background: rgba(15, 23, 42, 0.35);
+}
+.verdict-flash.show { opacity: 1; }
+.verdict-stamp {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 900;
+    font-size: 3.1rem;
+    letter-spacing: 0.04em;
+    padding: 10px 28px;
+    border-radius: 12px;
+    border: 5px solid currentColor;
+    background: rgba(255, 255, 255, 0.95);
+    transform: rotate(-5deg);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+}
+.verdict-stamp.yes { color: var(--act); }
+.verdict-stamp.no { color: var(--red-alert); }
+.verdict-stamp.irr { color: var(--wait); }
+
+.ruling-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 1.5px solid var(--border-dark);
+    border-radius: 10px;
+    padding: 8px 10px;
+}
+.q-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    padding: 4px 8px;
+    background: var(--surface-subtle);
+    border-radius: 6px;
+    white-space: nowrap;
+}
+.rbtn {
+    flex: 1;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 8px 6px;
+    border-radius: 7px;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: transform 0.08s;
+}
+.rbtn:active { transform: scale(0.96); }
+.rbtn.yes { background: var(--act-bg); color: var(--act-ink); border-color: var(--act); }
+.rbtn.no { background: var(--red-bg); color: var(--red-alert); border-color: var(--red-alert); }
+.rbtn.irr { background: var(--wait-bg); color: var(--wait-ink); border-color: var(--wait); }
+
+.pz-text-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+.pz-kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 0.86rem;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-transform: uppercase;
+    flex-wrap: wrap;
+}
+.bounty-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 0.78rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--blue-bg);
+    color: var(--blue);
+    border: 1.5px solid var(--blue);
+}
+.bounty-pill.reduced {
+    background: var(--wait-bg);
+    color: var(--wait-ink);
+    border-color: var(--wait);
+}
+.pz-case-title {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 900;
+    font-size: 2.1rem;
+    color: var(--text-heading);
+    line-height: 1.1;
+}
 .pz-scenario {
     font-family: 'Roboto Slab', serif;
     font-weight: 700;
-    font-size: 3.1vh;
-    line-height: 1.5;
+    font-size: clamp(1.2rem, 2.55vh, 1.75rem);
+    line-height: 1.48;
     color: var(--text-heading);
-    max-width: 130ch;
+    background: #ffffff;
+    border: 1.5px solid var(--border);
     border-left: 6px solid var(--blue);
-    padding-left: 26px;
+    border-radius: 10px;
+    padding: 16px 20px;
 }
-.ask-line { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.6vh; letter-spacing: 0.05em; color: var(--blue); text-transform: uppercase; }
-.reveal-box { display: none; border-radius: 10px; padding: 16px 22px; max-width: 150ch; }
+.reveal-box { display: none; border-radius: 10px; padding: 12px 16px; }
 .reveal-box.show { display: block; }
 .reveal-box.hint { background: var(--wait-bg); border: 2px solid var(--wait); }
 .reveal-box.hint .rb-tag { color: var(--wait-ink); }
 .reveal-box.sol { background: var(--act-bg); border: 2px solid var(--act); }
 .reveal-box.sol .rb-tag { color: var(--act-ink); }
-.rb-tag { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
-.rb-body { font-size: 2.2vh; line-height: 1.5; color: var(--text-body); }
-.pz-controls { display: flex; gap: 10px; align-items: center; margin-top: auto; flex-wrap: wrap; }
+.rb-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+.rb-body { font-size: clamp(1rem, 1.95vh, 1.25rem); line-height: 1.45; color: var(--text-body); }
+
+.pz-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: auto;
+    flex-wrap: wrap;
+    padding-top: 6px;
+}
 .cbtn {
     font-family: 'JetBrains Mono', monospace;
     font-weight: 800;
-    font-size: 0.95rem;
+    font-size: 0.82rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    padding: 12px 22px;
+    padding: 9px 15px;
     border-radius: 8px;
     border: 1.5px solid var(--border-dark);
     background: #ffffff;
     color: var(--text-heading);
     cursor: pointer;
 }
-.cbtn:hover { background: var(--surface-hover); }
+.cbtn:hover { background: var(--surface-subtle); }
 .cbtn.hint { color: var(--wait-ink); border-color: var(--wait); background: var(--wait-bg); }
 .cbtn.solve { color: #ffffff; border-color: var(--act); background: var(--act); }
-.cbtn.ghost { color: var(--text-muted); }
-.pz-nav { margin-left: auto; display: flex; gap: 10px; }
+.cbtn.award { color: #ffffff; border-color: var(--blue); background: var(--blue); }
+.cbtn.award.picking { background: #7c3aed; border-color: #7c3aed; animation: pulsePick 1.1s infinite; }
+@keyframes pulsePick { 0%,100% { box-shadow: 0 0 0 0 rgba(124,58,237,0.45); } 50% { box-shadow: 0 0 0 8px rgba(124,58,237,0); } }
+.pz-nav { margin-left: auto; display: flex; gap: 8px; }
+
+/* ===== 6-TABLE COMPETITION DOCK ===== */
+.comp-dock {
+    flex-shrink: 0;
+    background: #ffffff;
+    border-top: 2px solid var(--border-dark);
+    padding: 8px 20px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.comp-dock.hidden { display: none; }
+.comp-dock-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+.comp-dock-status { display: flex; align-items: center; gap: 10px; }
+.turn-indicator {
+    background: var(--blue-bg);
+    color: var(--blue);
+    border: 1px solid var(--blue);
+    padding: 2px 9px;
+    border-radius: 999px;
+}
+.pick-banner {
+    display: none;
+    background: #f5f3ff;
+    color: #6d28d9;
+    border: 1.5px solid #8b5cf6;
+    padding: 2px 10px;
+    border-radius: 999px;
+}
+.comp-dock.picking .pick-banner { display: inline-block; }
+
+.tables-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+}
+.t-card {
+    --tc: var(--blue);
+    border: 2px solid var(--border-dark);
+    border-top: 4px solid var(--tc);
+    border-radius: 9px;
+    background: #ffffff;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.12s, border-color 0.12s;
+    position: relative;
+}
+.t-card:hover { background: var(--bg); }
+.t-card.active-turn {
+    border-color: var(--tc);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc) 22%, transparent);
+    background: color-mix(in srgb, var(--tc) 6%, #ffffff);
+}
+.comp-dock.picking .t-card {
+    border-color: #8b5cf6;
+    background: #faf5ff;
+}
+.comp-dock.picking .t-card:hover {
+    transform: translateY(-2px);
+    background: #ede9fe;
+}
+.t-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+}
+.t-name {
+    font-weight: 800;
+    font-size: 0.82rem;
+    color: var(--text-heading);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.t-turn-tag {
+    display: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    font-weight: 800;
+    background: var(--tc);
+    color: #ffffff;
+    padding: 1px 5px;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+.t-card.active-turn .t-turn-tag { display: inline-block; }
+.t-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+}
+.t-score {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 900;
+    font-size: 1.35rem;
+    color: var(--tc);
+    line-height: 1;
+}
+.t-score small {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-left: 2px;
+}
+.t-btns { display: flex; gap: 3px; }
+.t-mini {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 0.72rem;
+    width: 24px;
+    height: 22px;
+    border-radius: 5px;
+    border: 1px solid var(--border-dark);
+    background: #ffffff;
+    color: var(--text-heading);
+    cursor: pointer;
+    line-height: 1;
+}
+.t-mini:hover { background: var(--surface-subtle); }
+.t-win-chip {
+    display: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 0.68rem;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: #7c3aed;
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+}
+.comp-dock.picking .t-win-chip { display: inline-block; }
+.comp-dock.picking .t-btns { display: none; }
+
+/* ===== LEADERBOARD MODAL ===== */
+.modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 20px;
+}
+.modal-bg.show { display: flex; }
+.modal-card {
+    background: #ffffff;
+    border-radius: 16px;
+    max-width: 680px;
+    width: 100%;
+    padding: 26px 30px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.modal-title {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 900;
+    font-size: 1.9rem;
+    color: var(--text-heading);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.standings-list { display: flex; flex-direction: column; gap: 8px; }
+.st-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+}
+.st-row.first { background: #fefce8; border-color: #eab308; }
+.st-rank {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 900;
+    font-size: 1.35rem;
+    width: 34px;
+    text-align: center;
+    color: var(--text-muted);
+}
+.st-row.first .st-rank { color: #ca8a04; }
+.st-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+.st-name { font-weight: 800; font-size: 1.05rem; color: var(--text-heading); flex: 1; }
+.st-cases { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: var(--text-muted); }
+.st-pts { font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 1.45rem; color: var(--text-heading); min-width: 64px; text-align: right; }
+
+@media (max-width: 960px) {
+    .puzzle-grid { grid-template-columns: repeat(4, 1fr); }
+    .pz-layout { grid-template-columns: 1fr; overflow-y: auto; }
+    .tables-grid { grid-template-columns: repeat(3, 1fr); }
+}
 </style>
 </head>
 <body>
 <header class="top-bar">
     <div class="header-left">
-        <div class="meta-pill cool">ILT GAME DECK</div>
-        <div class="meta-pill">LATERAL MYSTERIES · YES / NO DETECTIVE</div>
+        <div class="meta-pill cool">ILT DETECTIVE DECK</div>
+        <div class="meta-pill">LATERAL MYSTERIES · 6-TABLE SHOWDOWN</div>
     </div>
     <div class="header-right">
         <div class="timer-pill" id="timerPill" style="display:none;">2:00</div>
         <button class="tbtn warn" id="timerBtn" style="display:none;">Start 2:00</button>
-        <button class="tbtn" id="homeBtn" style="display:none;">All Puzzles</button>
+        <button class="tbtn active" id="compToggleBtn">6-Table Mode: ON</button>
+        <button class="tbtn gold" id="leaderBtn">Standings</button>
+        <button class="tbtn danger" id="resetBtn">Reset</button>
+        <button class="tbtn" id="homeBtn" style="display:none;">All Cases</button>
     </div>
 </header>
 
 <!-- ============ MENU ============ -->
 <section class="screen on" id="menuScreen">
     <div class="menu-wrap">
-        <div class="menu-title">Lateral Mysteries <span>· the class cracks the case</span></div>
-        <div class="menu-sub">
-            Teacher reads the mystery out loud. The class asks questions, and the only answers allowed are
-            <b>YES</b>, <b>NO</b> and <b>IRRELEVANT</b>. When the room stalls, hand them the hint. When someone
-            lands the answer, reveal it and pick the next case. Green dot = warm-up, amber = fair fight, red = brutal.
+        <div class="menu-head">
+            <div class="menu-title">Lateral Mysteries <span>· 6 tables, 1 truth</span></div>
+            <div class="menu-kbd"><kbd>Y</kbd> Yes &nbsp;<kbd>N</kbd> No &nbsp;<kbd>I</kbd> Irrelevant &nbsp;<kbd>Space</kbd> Next Table &nbsp;<kbd>H</kbd> Hint &nbsp;<kbd>R</kbd> Reveal &nbsp;<kbd>L</kbd> Standings</div>
+        </div>
+        <div class="menu-rules">
+            <span><b>How to compete:</b> Tables take turns asking <b>1 Yes/No question</b> (Table 1 &rarr; 6). On your turn, ask a question <i>or</i> call a <b>Solve Attempt</b>.</span>
+            <span class="rule-chip g">Warm-Up · 1 pt</span>
+            <span class="rule-chip a">Fair Fight · 2 pts</span>
+            <span class="rule-chip r">Brutal · 3 pts</span>
+            <span>Using a <b>Hint</b> drops the case bounty by 1 pt (min 1). Double-click any table name to rename.</span>
         </div>
         <div class="puzzle-grid" id="puzzleGrid"></div>
-        <div class="menu-kbd"><kbd>H</kbd> hint &nbsp; <kbd>R</kbd> reveal &nbsp; <kbd>&larr;</kbd> <kbd>&rarr;</kbd> previous / next &nbsp; <kbd>Esc</kbd> back to this menu</div>
     </div>
 </section>
 
 <!-- ============ PUZZLE ============ -->
 <section class="screen" id="pzScreen">
-    <div class="pz-view">
-        <div class="pz-kicker">
-            <span id="pzCount">PUZZLE 1 OF 20</span>
-            <span class="dots" id="pzDots"></span>
-            <span id="pzSolved" style="color: var(--act); display:none;">SOLVED &#10003;</span>
+    <div class="pz-layout">
+        <div class="pz-art-col">
+            <div class="art-frame">
+                <img id="pzImg" src="" alt="Mystery scene illustration">
+                <div class="verdict-flash" id="verdictFlash">
+                    <div class="verdict-stamp" id="verdictStamp">YES</div>
+                </div>
+            </div>
+            <div class="ruling-bar">
+                <span class="q-counter" id="qCounter">Q#0</span>
+                <button class="rbtn yes" id="btnYes">Yes [Y]</button>
+                <button class="rbtn no" id="btnNo">No [N]</button>
+                <button class="rbtn irr" id="btnIrr">Irrelevant [I]</button>
+            </div>
         </div>
-        <div class="pz-scenario" id="pzScenario"></div>
-        <div class="ask-line">ASK YES / NO QUESTIONS ONLY</div>
-        <div class="reveal-box hint" id="hintBox">
-            <div class="rb-tag">HINT</div>
-            <div class="rb-body" id="hintBody"></div>
-        </div>
-        <div class="reveal-box sol" id="solBox">
-            <div class="rb-tag">THE ANSWER</div>
-            <div class="rb-body" id="solBody"></div>
-        </div>
-        <div class="pz-controls">
-            <button class="cbtn hint" id="hintBtn">Hint</button>
-            <button class="cbtn solve" id="solveBtn">Reveal Answer</button>
-            <button class="cbtn ghost" id="solvedBtn">Mark Solved</button>
-            <div class="pz-nav">
-                <button class="cbtn" id="prevBtn">&larr; Prev</button>
-                <button class="cbtn" id="nextBtn">Next &rarr;</button>
+
+        <div class="pz-text-col">
+            <div class="pz-kicker">
+                <span id="pzCount">CASE 1 OF 20</span>
+                <span class="dots" id="pzDots"></span>
+                <span class="bounty-pill" id="bountyPill">BOUNTY: +1 PT</span>
+                <span id="pzSolved" style="color: var(--act); display:none;">SOLVED &#10003;</span>
+            </div>
+            <div class="pz-case-title" id="pzTitle"></div>
+            <div class="pz-scenario" id="pzScenario"></div>
+
+            <div class="reveal-box hint" id="hintBox">
+                <div class="rb-tag">DETECTIVE HINT (BOUNTY REDUCED BY 1 PT)</div>
+                <div class="rb-body" id="hintBody"></div>
+            </div>
+            <div class="reveal-box sol" id="solBox">
+                <div class="rb-tag">CASE SOLVED · THE TRUTH</div>
+                <div class="rb-body" id="solBody"></div>
+            </div>
+
+            <div class="pz-controls">
+                <button class="cbtn hint" id="hintBtn">Hint [H]</button>
+                <button class="cbtn award" id="awardBtn">Award Solve to Table</button>
+                <button class="cbtn solve" id="solveBtn">Reveal Answer [R]</button>
+                <div class="pz-nav">
+                    <button class="cbtn" id="prevBtn">&larr; Prev</button>
+                    <button class="cbtn" id="nextBtn">Next &rarr;</button>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
+<!-- ============ 6-TABLE SCOREBOARD DOCK ============ -->
+<footer class="comp-dock" id="compDock">
+    <div class="comp-dock-top">
+        <div class="comp-dock-status">
+            <span>6-Table Scoreboard</span>
+            <span class="turn-indicator" id="turnIndicator">Asking Now: Table 1</span>
+            <span class="pick-banner" id="pickBanner">Click the winning table below to award points!</span>
+        </div>
+        <div>
+            <button class="tbtn" id="nextTurnBtn">Next Table &rarr; [Space]</button>
+        </div>
+    </div>
+    <div class="tables-grid" id="tablesGrid"></div>
+</footer>
+
+<!-- ============ LEADERBOARD MODAL ============ -->
+<div class="modal-bg" id="leaderModal">
+    <div class="modal-card">
+        <div class="modal-title">
+            <span>Room 8 Detective Standings</span>
+            <button class="tbtn" id="closeLeaderBtn">Close</button>
+        </div>
+        <div class="standings-list" id="standingsList"></div>
+    </div>
+</div>
 
 <script>
 var PUZZLES = [
-    { n: "One-Way Street", d: 1,
-      s: "A truck driver is going down a one-way street, clearly travelling the wrong way. He passes more than ten police officers along the street. Not one of them stops him, or even blinks. Why?",
-      h: "Everyone assumes he is driving. Check the puzzle again. Does any word prove he is in the truck?",
-      a: "He was walking. He is a truck driver by job, but today he is on foot. Police do not stop people for walking down a one-way street." },
-    { n: "The Surgeon", d: 1,
-      s: "A father and his son are in a terrible car crash. The father dies on the spot. The son, badly hurt, is rushed to the hospital. The surgeon on duty takes one look at him and says: 'I cannot operate on this boy. He is my son.' How is that possible?",
-      h: "Who did you picture when you read the word surgeon? Try picturing someone else entirely.",
-      a: "The surgeon is his mother. The trick works because our brains quietly assume a surgeon is a man." },
-    { n: "Three Fishers", d: 1,
-      s: "Two fathers and two sons went fishing. Every person caught exactly one fish, nobody lost one, and nobody shared. Yet they came home with only three fish total. How?",
-      h: "Count people, not labels. What is the smallest number of people who can be called two fathers and two sons?",
-      a: "There are only three people: a boy, his father, and his grandfather. The middle person is both a father and a son, so three people fill all four labels." },
-    { n: "Blackout", d: 1,
-      s: "You walk into a pitch dark room. Inside there is a candle, an oil lamp, and firewood in the fireplace. You are holding exactly one match. What do you light first?",
-      h: "Nothing else in that room can burn until something you are holding is already on fire.",
-      a: "The match. Everyone argues candle versus lamp, but the match has to be lit before any of them." },
-    { n: "The Glass of Water", d: 2,
-      s: "A man walks into a bar and asks the bartender for a glass of water. The bartender pulls out a gun and points it straight at him. The man whispers 'thank you' and walks out feeling great. Why?",
-      h: "What small problem does a glass of water usually fix? And what does a sudden scare do to that same problem?",
-      a: "The man had the hiccups and wanted water to cure them. The shock of the gun scared the hiccups away, so the bartender fixed his problem in the scariest way possible." },
-    { n: "Ten Floors Up", d: 2,
-      s: "A man lives on the tenth floor. Every morning he rides the elevator all the way down. Every evening he rides up only to the seventh floor, then takes the stairs the rest of the way. On rainy days, he rides all the way to the tenth. Why?",
-      h: "Something about the man is different on rainy days, and it is something he carries.",
-      a: "He is very short. He can reach the lobby button and the seventh floor button, but never the tenth. On rainy days he has his umbrella, and he presses the tenth floor button with it." },
-    { n: "Romeo and Juliet", d: 2,
-      s: "Romeo and Juliet are found dead on the floor of a room, surrounded by broken glass and a puddle of water. The window is open. There are no marks on either body, and no person was anywhere near. What happened?",
-      h: "Romeo and Juliet are not who you assume. What pets live in bowls of water?",
-      a: "They are goldfish. A gust through the open window knocked their bowl over, and the fall did the rest." },
-    { n: "The Fast Drink", d: 2,
-      s: "Two friends order iced tea from the same pitcher at the same counter. One drinks fast, the other drinks slowly. The fast drinker feels fine. The slow drinker ends up seriously sick. Why?",
-      h: "Both glasses held the poison. The real difference is how long one drink took.",
-      a: "The poison was frozen inside the ice cubes. The fast drinker finished before the ice melted. The slow drinker waited, the ice melted into the tea, and the poison got them." },
-    { n: "Fifty-Three Bicycles", d: 2,
-      s: "Police find a man dead in a room, and the floor around him is covered in bicycles. Not one bicycle has a scratch. Yet the police are instantly sure somebody had been cheating that night. How do the bicycles tell them?",
-      h: "The bicycles are much smaller than you think. Ask anyone who plays cards what a Bicycle is.",
-      a: "Bicycle is a famous brand of playing cards. A proper deck has 52 cards, so 53 on the floor means an extra card snuck in. Someone was cheating at cards, and it went very badly." },
-    { n: "Bankrupt at the Hotel", d: 2,
-      s: "A man slowly pushes his car along the street until it stops at a hotel. The moment it stops, he knows he has lost every dollar he owns. There is no crash, no fire, and no thief. Why?",
-      h: "Nobody ever said the car was real, or that the street was real. What game has hotels on its board?",
-      a: "They are playing Monopoly. His token landed on a property with a hotel, and the rent wiped him out completely." },
-    { n: "The Photographer", d: 2,
-      s: "A woman points a gun at her husband and shoots him. She then holds him underwater for five minutes. Then she hangs him up to dry. Twenty minutes later they walk into a party together, both smiling. No crime occurred. Why?",
-      h: "Think about old cameras and film. What are the three steps that happen to a photograph?",
-      a: "She is a photographer. She took his picture, developed the film in a tray of liquid, and hung the photo up to dry. The 'husband' is a print, and they are both at the party in person." },
-    { n: "The Lighthouse", d: 2,
-      s: "A man works alone every night. At the end of his shift he flips one switch and goes to sleep. That same night, people in another town die, and it is because of his switch. He is not punished, because it was an honest mistake. What was his job?",
-      h: "The switch was not in a house or a factory. Think about the coast, the dark, and ships.",
-      a: "He was a lighthouse keeper. He switched off the lamp, a ship sailing at night lost its guiding light, and it crashed on the rocks." },
-    { n: "The Camel Race", d: 2,
-      s: "A dying father tells his two sons: 'Race your camels to the far city. The owner of the SLOWER camel inherits everything.' For days both sons ride as slowly as possible, each hoping to lose. Then a wise man whispers two words to them. They immediately jump on the camels and race to the city at full speed. What did he say?",
-      h: "The rule is about whose camel crosses last. It never said each brother had to ride his own camel.",
-      a: "'Swap camels.' Now each brother rides the other brother's camel, so riding fast makes his own camel the slow one. Both sprint, and the father's rule is still perfectly obeyed." },
-    { n: "Music Stops", d: 3,
-      s: "She is high above a watching crowd. Music plays while she works, and the music tells her when to stop. One night the music stops early. A moment later she is dead. Nobody touched her and she was not sick. What was she doing?",
-      h: "She could not see the rope, the crowd, or the platform. She relied on someone else's signal to know she had arrived.",
-      a: "She was a blind tightrope walker in a circus. The music told her when she had reached the platform. It stopped early, she believed she had arrived, stepped forward, and fell." },
-    { n: "The Unopened Package", d: 3,
-      s: "A man is found dead in the middle of an open field, holding an unopened package. There is nothing else around him for kilometres, no road, no building. The package explains everything. What happened?",
-      h: "He was not standing in that field a minute earlier. Ask what kind of packages fall out of the sky with a person.",
-      a: "He jumped from a plane and his parachute failed to open. The unopened package was his packed parachute." },
-    { n: "Burnt Match in the Desert", d: 3,
-      s: "A group of friends went up in a hot air balloon. Later, one of them is found dead in the desert, and a single burnt match lies in the balloon's basket. What happened up there?",
-      h: "The balloon was sinking fast. Something had to be thrown out, and the friends had to choose who.",
-      a: "The balloon was dropping too fast. Bags of ballast were not enough, so someone had to jump. They drew matches, and whoever drew the burnt one jumped to save the others." },
-    { n: "The Empty Room", d: 3,
-      s: "A man is found dead in a locked room, hanging from the ceiling beam. Police are certain he never climbed there himself: there is no chair, no table, no ladder anywhere. The only thing on the floor is a puddle of water directly below him. How did the killer pull it off?",
-      h: "The puddle used to be something solid, and something tall. Solid, tall, and very cold.",
-      a: "The killer stood him on a huge block of ice to reach the beam. The ice melted away, leaving nothing but the puddle of water and an empty room." },
-    { n: "New Shoes", d: 3,
-      s: "A woman buys a brand new pair of shoes. The next day she wears them to work like any other day. That day, a man at her workplace makes one tiny mistake, and she dies instantly. The new shoes are the reason. What is her job?",
-      h: "At her job, her exact height matters to the centimetre. Her partner at work throws things for a living.",
-      a: "She is a knife thrower's assistant. The act depends on her standing exactly where the throws are aimed. The new heels lifted her a couple of centimetres, and one knife landed where her body now was." },
-    { n: "The Phone Booth", d: 3,
-      s: "A man is found dead inside a phone booth. The glass on one side is smashed and the phone is still in his hand, off the hook. Police quickly work out that he caused the smashed glass entirely by accident. What was he doing?",
-      h: "He was mid-conversation, telling a story about something enormous he had caught.",
-      a: "He was a fisherman telling his friend about a giant fish. Gesturing how wide it was, his arms smashed through the glass, and the broken glass killed him." },
-    { n: "The Two Doors", d: 3,
-      s: "A prisoner faces two doors. Behind one door is freedom. Behind the other is a hungry lion, and certain death. One guard stands at each door. One guard always tells the truth. The other always lies. The prisoner does not know which guard is which, and he may ask one guard exactly one question. What question saves him?",
-      h: "He does not need to work out which guard is honest. He needs a question whose answer is safe no matter who answers it.",
-      a: "He asks either guard: 'If I asked the OTHER guard which door is free, what would he say?' Then he escapes through the OPPOSITE door. Both guards end up naming the deadly door, so the opposite one is freedom." }
+    {
+        n: "One-Way Street", d: 1, img: "img/01-one-way.jpg",
+        s: "A truck driver goes down a one-way street in the wrong direction. He passes more than ten police officers along the sidewalk. Not a single officer stops him, fines him, or even blinks. Why?",
+        h: "Check every word of the mystery again. Does anything actually say he is inside his truck?",
+        a: "He was walking. He is a truck driver by profession, but today he is on foot - and police do not ticket pedestrians for walking down a one-way street."
+    },
+    {
+        n: "The Midnight Call", d: 1, img: "img/02-midnight-call.jpg",
+        s: "A tired traveller checks into a hotel. At 2:00 a.m., he picks up his room phone, dials the room right next door, waits until someone answers, says not a single word, hangs up, and immediately falls peacefully asleep. Why?",
+        h: "What noise from the room next door could keep someone awake - and what happens to that noise the second the neighbour wakes up?",
+        a: "The neighbour in the next room was snoring loudly through the thin wall. Calling their room woke them up, which stopped the snoring long enough for him to fall asleep."
+    },
+    {
+        n: "Bankrupt at the Hotel", d: 1, img: "img/03-bankrupt-hotel.jpg",
+        s: "A man slowly pushes his car along the street until it stops right in front of a grand hotel. The instant it stops, he knows he has lost every dollar he owns. There is no crash, no fire, and no theft. Why?",
+        h: "Nobody said the car was full-sized, or that the street was outdoors. What classic game puts hotels on streets?",
+        a: "They are playing Monopoly. He pushed his little metal car token onto a property with a hotel, and the rent wiped him out completely."
+    },
+    {
+        n: "Three Left Turns", d: 1, img: "img/04-three-left-turns.jpg",
+        s: "A man leaves home, sprints straight ahead, makes three sharp left turns, and races back home - only to find two masked men waiting for him. He isn't scared at all; in fact, he cheers. Why?",
+        h: "Think about sports where 'home' is a place you run back to after making three left turns.",
+        a: "He is playing baseball! He ran around first, second, and third base (three left turns) to score at home plate, where the catcher and the umpire are waiting in masks."
+    },
+    {
+        n: "Ten Floors Up", d: 2, img: "img/05-ten-floors-up.jpg",
+        s: "A man lives on the tenth floor of an apartment building. Every morning he rides the elevator all the way down. Every evening he rides up only to the seventh floor and climbs the stairs the rest of the way - except on rainy days, when he rides straight to the tenth. Why?",
+        h: "What object does someone carry on rainy days that helps them reach something higher up?",
+        a: "He is very short. He can reach the lobby button and the 7th-floor button, but not the 10th. On rainy days he carries an umbrella and uses the tip to press button 10."
+    },
+    {
+        n: "Romeo and Juliet", d: 2, img: "img/06-romeo-juliet.jpg",
+        s: "Romeo and Juliet are found lifeless on the floor of a bedroom, surrounded by shattered glass and a puddle of water. The window is wide open. No person was anywhere near the room. What happened?",
+        h: "Don't assume Romeo and Juliet are human. What pets live inside a glass home filled with water?",
+        a: "They are goldfish. A strong gust of wind through the open window knocked their glass fishbowl off the windowsill onto the floor."
+    },
+    {
+        n: "The Fast Drink", d: 2, img: "img/07-fast-drink.jpg",
+        s: "Two rivals order iced tea poured from the exact same pitcher at a café. One gulps his glass down in seconds and feels completely fine. The other sips slowly over twenty minutes and ends up violently sick. Both glasses were tampered with identically. Why?",
+        h: "The toxin was in both glasses from the start, yet time is what released it into the tea.",
+        a: "The poison was frozen inside the ice cubes. The fast drinker finished before the ice melted; the slow drinker waited until the ice melted into his drink."
+    },
+    {
+        n: "Fifty-Three Bicycles", d: 2, img: "img/08-fifty-three-bicycles.jpg",
+        s: "Security bursts into a private back room after a heated shouting match. The table is overturned, the floor is covered in fifty-three bicycles - not one has a scratch - and the guard instantly knows someone was cheating. How?",
+        h: "These bicycles are much smaller than the kind you ride. Think about a famous brand name used on game tables.",
+        a: "'Bicycle' is the most famous brand of playing cards. A standard deck has 52 cards - finding 53 on the floor proves someone snuck an extra card into the game."
+    },
+    {
+        n: "The Photographer", d: 2, img: "img/09-photographer.jpg",
+        s: "A woman shoots her husband, holds him underwater for five minutes, and then hangs him up to dry. Twenty minutes later, the two of them walk into a dinner party together, laughing and smiling. No crime occurred. How?",
+        h: "Think about old-fashioned cameras and darkrooms. What three steps turn a snapshot into a finished print?",
+        a: "She is a photographer. She shot his photo, developed the print in a tray of liquid chemicals, and hung the photograph up to dry before they headed to the party."
+    },
+    {
+        n: "The Smuggler's Sand", d: 2, img: "img/10-smugglers-sand.jpg",
+        s: "Every Friday for a year, a man pushes a wheelbarrow piled high with sand across the border. Suspicious guards dump the sand, sift every single grain, check his pockets, and find nothing illegal. Yet the man gets rich from smuggling. What is he smuggling?",
+        h: "The guards are obsessed with what is INSIDE the wheelbarrow. Step back and look at the whole scene.",
+        a: "He is smuggling wheelbarrows! Every week he brings a brand-new wheelbarrow across the border right under the guards' noses, while the sand is just a distraction."
+    },
+    {
+        n: "The 44 BC Coin", d: 2, img: "img/11-ancient-coin.jpg",
+        s: "A dealer walks into a museum offering to sell a rare ancient gold coin clearly stamped '44 BC.' The curator glances at it for two seconds and immediately rejects it as a fake - without weighing it, testing the gold, or using a microscope. How did she know?",
+        h: "Look closely at the date stamped on the coin. What does 'BC' stand for, and who could possibly know that label in that year?",
+        a: "Nobody living in 44 BC knew it was 'Before Christ' - they couldn't count backward to an event that hadn't happened yet! Any genuine ancient coin from that era would never be stamped 'BC.'"
+    },
+    {
+        n: "The Camel Race", d: 2, img: "img/12-camel-race.jpg",
+        s: "A wealthy ruler tells his two sons: 'Race your camels to the distant oasis. The owner of the SLOWER camel inherits the entire kingdom.' For days both sons crawl along, each trying to finish last. Then a wise traveller whispers two words to them - and both immediately sprint at full speed! What did she say?",
+        h: "The rule only cares whose camel crosses last. It never said each brother had to ride his own camel.",
+        a: "'Swap camels.' Now each brother is riding the other's camel - so racing as fast as possible makes his own camel finish last, winning him the kingdom."
+    },
+    {
+        n: "The Older Twin", d: 2, img: "img/13-older-twin.jpg",
+        s: "Two twins are born to the same mother in the same hospital room, fifteen minutes apart. Yet on their official birth certificates, the baby born FIRST is legally recorded as YOUNGER than the baby born second. No paperwork mistake was made. How?",
+        h: "Think about one special night every autumn when clocks do something strange around 2:00 a.m.",
+        a: "They were born during the autumn Daylight Saving Time 'fall back' hour! The first twin was born at 1:55 a.m., then at 2:00 a.m. the clocks rolled back to 1:00 a.m. - so the second twin was born at 1:10 a.m."
+    },
+    {
+        n: "The Sweet Coffee", d: 3, img: "img/14-sweet-coffee.jpg",
+        s: "A detective orders a black coffee at a café. She prepares it, takes one sip, spots a fly floating in it, and sends it back for a fresh cup. Two minutes later the waiter returns with a steaming mug. She takes one tiny sip and immediately says, 'This is the exact same coffee - you just fished the fly out!' How did she know?",
+        h: "Re-read the second sentence carefully: 'She prepares it.' What did she add to the first cup before spotting the fly?",
+        a: "She had already stirred sugar into her first cup. When the waiter brought the 'fresh' black coffee, it was already sweet - proving he never poured a new cup."
+    },
+    {
+        n: "The Tunnel Brake", d: 3, img: "img/15-tunnel-brake.jpg",
+        s: "A man who had been completely blind for ten years undergoes surgery and finally regains his sight. On the train ride home from the hospital, he gazes joyfully out the window at the sunlit hills - then suddenly panics and yanks the emergency brake. Why?",
+        h: "Think about what happens to everything you can see when a train enters a specific feature in a mountain.",
+        a: "The train entered a pitch-black tunnel! Everything went instantly dark, and he panicked thinking his surgery had failed and he had gone blind again."
+    },
+    {
+        n: "The Diver in the Trees", d: 3, img: "img/16-diver-trees.jpg",
+        s: "After crews finally extinguish a massive forest wildfire, firefighters make a baffling discovery: full scuba gear - wetsuit, flippers, mask, and oxygen tank - tangled high in the charred treetops, kilometres from the nearest lake or road. How on earth did it get there?",
+        h: "Ask yourself how firefighters get huge volumes of water from a nearby lake onto a raging forest fire.",
+        a: "A firefighting water-bomber plane scooped water out of a nearby lake to douse the wildfire - accidentally scooping up the scuba gear (in the classic urban legend, a diver!) and dropping it straight onto the burning forest."
+    },
+    {
+        n: "The Bridge & the Crow", d: 3, img: "img/17-bridge-crow.jpg",
+        s: "A heavy cargo truck weighing exactly 10,000 kg rolls onto a long ancient stone bridge with a strict 10,000 kg limit - even one extra gram will collapse it. Halfway across, a 500-gram crow lands squarely on the truck's roof. Yet the bridge holds easily with room to spare. Why?",
+        h: "The truck weighed 10,000 kg when it ENTERED the bridge. What is a running truck constantly using up as it drives halfway across?",
+        a: "Fuel! Driving halfway across the long bridge burned more than 500 grams of diesel fuel, so by the time the crow landed, the truck weighed less than 10,000 kg."
+    },
+    {
+        n: "Four South Walls", d: 3, img: "img/18-four-south-walls.jpg",
+        s: "An explorer builds a square wooden cabin in a remote wilderness where all four walls face due south. One morning a large bear wanders past the window. Without ever seeing the bear, a detective immediately knows what colour it is. What colour, and how?",
+        h: "Where on planet Earth is the ONLY spot where every single direction you look is south?",
+        a: "White - it's a polar bear! The only place on Earth where all four walls can face south is right on the North Pole."
+    },
+    {
+        n: "The Lighthouse", d: 3, img: "img/19-lighthouse.jpg",
+        s: "A man works completely alone every night on the coast. Before turning in one evening, he flips a single brass switch and goes to sleep. Hours later, a ship runs aground on the rocks because of that switch. He never meant any harm. What was his job?",
+        h: "The switch didn't control a household lamp. Think about coastal navigation at night.",
+        a: "He was a lighthouse keeper. He accidentally switched off the lighthouse beacon, leaving ships sailing in the dark with no warning of the rocky shoals."
+    },
+    {
+        n: "Music Stops", d: 3, img: "img/20-music-stops.jpg",
+        s: "She is high above a hushed crowd. Live music plays while she works, and the music tells her when to stop. One night, a musician's string snaps and the music cuts out three seconds early. She immediately steps forward into empty air - and only the safety net below saves her. Why?",
+        h: "She could not see the wire or the landing platform ahead of her. She relied completely on sound.",
+        a: "She was a blind tightrope walker. The band always stopped playing the exact moment she reached the platform; when the music stopped early, she thought she had arrived and stepped off the wire."
+    }
 ];
 
 (function () {
+    var STORAGE_KEY = 'room8_lateral_comp_v2';
+    var COLORS = ['#2563eb', '#16a34a', '#d97706', '#9333ea', '#dc2626', '#0891b2'];
+
+    var state = loadState();
     var current = -1;
-    var solved = {};
-    var timerLeft = 0;
+    var hintUsedOnCurrent = false;
+    var qCount = 0;
+    var pickingWinner = false;
+    var timerLeft = 120;
     var timerRun = null;
+    var verdictTimer = null;
+
+    function defaultState() {
+        return {
+            compMode: true,
+            activeTable: 0,
+            tables: [
+                { name: 'Table 1', score: 0, wins: 0 },
+                { name: 'Table 2', score: 0, wins: 0 },
+                { name: 'Table 3', score: 0, wins: 0 },
+                { name: 'Table 4', score: 0, wins: 0 },
+                { name: 'Table 5', score: 0, wins: 0 },
+                { name: 'Table 6', score: 0, wins: 0 }
+            ],
+            solvedBy: {} // puzzleIdx -> tableIdx (or -1 for free-play solved)
+        };
+    }
+
+    function loadState() {
+        try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return defaultState();
+            var parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.tables) || parsed.tables.length !== 6) return defaultState();
+            return parsed;
+        } catch (e) {
+            return defaultState();
+        }
+    }
+
+    function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
 
     function $(id) { return document.getElementById(id); }
 
-    var grid = $('puzzleGrid');
-    PUZZLES.forEach(function (p, i) {
-        var tile = document.createElement('div');
-        tile.className = 'pz-tile';
-        tile.id = 'tile-' + i;
-        var dots = '';
-        for (var k = 1; k <= 3; k++) {
-            dots += '<span class="dot' + (k <= p.d ? ' d' + p.d : '') + '"></span>';
-        }
-        tile.innerHTML = '<div class="pz-num">' + (i + 1) + '</div>' +
-            '<div class="pz-name">' + p.n + '</div>' +
-            '<div class="dots">' + dots + '</div>';
-        tile.addEventListener('click', function () { open(i); });
-        grid.appendChild(tile);
-    });
+    function currentBounty() {
+        if (current < 0) return 1;
+        var base = PUZZLES[current].d;
+        return hintUsedOnCurrent ? Math.max(1, base - 1) : base;
+    }
 
-    function open(i) {
+    function updateBountyUI() {
+        var b = currentBounty();
+        var el = $('bountyPill');
+        el.textContent = 'BOUNTY: +' + b + (b === 1 ? ' PT' : ' PTS');
+        el.classList.toggle('reduced', hintUsedOnCurrent && PUZZLES[current].d > 1);
+    }
+
+    function buildMenu() {
+        var grid = $('puzzleGrid');
+        grid.innerHTML = '';
+        PUZZLES.forEach(function (p, i) {
+            var tile = document.createElement('div');
+            var winner = state.solvedBy[i];
+            var isSolved = winner !== undefined;
+            tile.className = 'pz-tile' + (isSolved ? ' solved' : '');
+            tile.id = 'tile-' + i;
+            var dots = '';
+            for (var k = 1; k <= 3; k++) {
+                dots += '<span class="dot' + (k <= p.d ? ' d' + p.d : '') + '"></span>';
+            }
+            var solvedText = 'SOLVED ✓';
+            if (isSolved && winner >= 0 && state.tables[winner]) {
+                solvedText = '✓ ' + state.tables[winner].name;
+            }
+            tile.innerHTML =
+                '<div class="pz-thumb-wrap">' +
+                    '<img class="pz-thumb" src="' + p.img + '" alt="' + p.n + '" loading="lazy">' +
+                    '<span class="pz-badge-num">#' + (i + 1) + '</span>' +
+                    '<span class="pz-badge-pts d' + p.d + '">+' + p.d + (p.d === 1 ? ' pt' : ' pts') + '</span>' +
+                    '<div class="pz-solved-stamp"><span class="pz-solved-pill">' + solvedText + '</span></div>' +
+                '</div>' +
+                '<div class="pz-tile-foot">' +
+                    '<div class="pz-name">' + p.n + '</div>' +
+                    '<div class="dots">' + dots + '</div>' +
+                '</div>';
+            tile.addEventListener('click', function () { openCase(i); });
+            grid.appendChild(tile);
+        });
+    }
+
+    function buildTables() {
+        var grid = $('tablesGrid');
+        grid.innerHTML = '';
+        state.tables.forEach(function (t, idx) {
+            var card = document.createElement('div');
+            card.className = 't-card' + (state.activeTable === idx ? ' active-turn' : '');
+            card.style.setProperty('--tc', COLORS[idx]);
+            card.innerHTML =
+                '<div class="t-top">' +
+                    '<div class="t-name" title="Double-click to rename">' + escapeHtml(t.name) + '</div>' +
+                    '<span class="t-turn-tag">Asking</span>' +
+                '</div>' +
+                '<div class="t-bottom">' +
+                    '<div class="t-score">' + t.score + '<small>pts</small></div>' +
+                    '<div class="t-btns">' +
+                        '<button class="t-mini" data-act="sub" title="-1 pt">&minus;</button>' +
+                        '<button class="t-mini" data-act="add" title="+1 pt">+</button>' +
+                    '</div>' +
+                    '<button class="t-win-chip" data-act="win">+' + currentBounty() + ' WIN</button>' +
+                '</div>';
+
+            card.addEventListener('click', function (ev) {
+                var btn = ev.target.closest('button');
+                if (btn) {
+                    ev.stopPropagation();
+                    var act = btn.getAttribute('data-act');
+                    if (act === 'add') {
+                        t.score += 1;
+                        saveState();
+                        buildTables();
+                    } else if (act === 'sub') {
+                        t.score = Math.max(0, t.score - 1);
+                        saveState();
+                        buildTables();
+                    } else if (act === 'win') {
+                        awardWinTo(idx);
+                    }
+                    return;
+                }
+                if (pickingWinner) {
+                    awardWinTo(idx);
+                } else {
+                    state.activeTable = idx;
+                    saveState();
+                    buildTables();
+                }
+            });
+
+            var nameEl = card.querySelector('.t-name');
+            nameEl.addEventListener('dblclick', function (ev) {
+                ev.stopPropagation();
+                var next = prompt('Rename ' + t.name + ':', t.name);
+                if (next && next.trim()) {
+                    t.name = next.trim().slice(0, 18);
+                    saveState();
+                    buildTables();
+                    buildMenu();
+                }
+            });
+
+            grid.appendChild(card);
+        });
+        $('turnIndicator').textContent = 'Asking Now: ' + state.tables[state.activeTable].name;
+        $('compDock').classList.toggle('hidden', !state.compMode);
+        $('compDock').classList.toggle('picking', pickingWinner);
+        $('compToggleBtn').textContent = state.compMode ? '6-Table Mode: ON' : '6-Table Mode: OFF';
+        $('compToggleBtn').classList.toggle('active', state.compMode);
+        $('awardBtn').style.display = state.compMode ? 'inline-block' : 'none';
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function setPicking(on) {
+        pickingWinner = on;
+        $('awardBtn').classList.toggle('picking', on);
+        $('awardBtn').textContent = on ? 'Cancel Pick' : 'Award Solve to Table';
+        buildTables();
+    }
+
+    function awardWinTo(tableIdx) {
+        if (current < 0) return;
+        var pts = currentBounty();
+        var prevWinner = state.solvedBy[current];
+        if (prevWinner === undefined) {
+            state.tables[tableIdx].score += pts;
+            state.tables[tableIdx].wins = (state.tables[tableIdx].wins || 0) + 1;
+        }
+        state.solvedBy[current] = tableIdx;
+        state.activeTable = (tableIdx + 1) % 6;
+        setPicking(false);
+        saveState();
+        $('solBox').classList.add('show');
+        $('hintBox').classList.remove('show');
+        $('pzSolved').textContent = 'SOLVED BY ' + state.tables[tableIdx].name.toUpperCase() + ' ✓';
+        $('pzSolved').style.display = 'inline';
+        stopTimer();
+        buildMenu();
+        buildTables();
+    }
+
+    function openCase(i) {
         current = i;
+        hintUsedOnCurrent = false;
+        qCount = 0;
+        setPicking(false);
         var p = PUZZLES[i];
-        $('pzCount').textContent = 'PUZZLE ' + (i + 1) + ' OF ' + PUZZLES.length;
+        $('pzCount').textContent = 'CASE ' + (i + 1) + ' OF ' + PUZZLES.length;
+        $('pzTitle').textContent = p.n;
         $('pzScenario').textContent = p.s;
+        $('pzImg').src = p.img;
+        $('pzImg').alt = p.n;
         $('hintBody').textContent = p.h;
         $('solBody').textContent = p.a;
         $('hintBox').classList.remove('show');
         $('solBox').classList.remove('show');
+        $('qCounter').textContent = 'Q#0';
         var dotsEl = $('pzDots');
         dotsEl.innerHTML = '';
         for (var k = 1; k <= 3; k++) {
@@ -353,42 +1132,128 @@ var PUZZLES = [
             d.className = 'dot' + (k <= p.d ? ' d' + p.d : '');
             dotsEl.appendChild(d);
         }
-        $('pzSolved').style.display = solved[i] ? 'inline' : 'none';
+        var winner = state.solvedBy[i];
+        if (winner !== undefined) {
+            $('pzSolved').textContent = (winner >= 0 && state.tables[winner])
+                ? 'SOLVED BY ' + state.tables[winner].name.toUpperCase() + ' ✓'
+                : 'SOLVED ✓';
+            $('pzSolved').style.display = 'inline';
+        } else {
+            $('pzSolved').style.display = 'none';
+        }
+        updateBountyUI();
+        buildTables();
         $('menuScreen').classList.remove('on');
         $('pzScreen').classList.add('on');
         $('homeBtn').style.display = 'inline-block';
         $('timerBtn').style.display = 'inline-block';
         $('timerPill').style.display = 'inline-block';
         resetTimer();
-        drawTimer();
     }
 
     function goHome() {
         stopTimer();
+        setPicking(false);
         current = -1;
         $('pzScreen').classList.remove('on');
         $('menuScreen').classList.add('on');
         $('homeBtn').style.display = 'none';
         $('timerBtn').style.display = 'none';
         $('timerPill').style.display = 'none';
-        if (solved[current] !== undefined) { return; }
+        buildMenu();
     }
 
-    $('hintBtn').addEventListener('click', function () { $('hintBox').classList.toggle('show'); });
+    function flashVerdict(kind, label) {
+        qCount += 1;
+        $('qCounter').textContent = 'Q#' + qCount;
+        var st = $('verdictStamp');
+        st.textContent = label;
+        st.className = 'verdict-stamp ' + kind;
+        var fl = $('verdictFlash');
+        fl.classList.add('show');
+        if (verdictTimer) clearTimeout(verdictTimer);
+        verdictTimer = setTimeout(function () { fl.classList.remove('show'); }, 850);
+    }
+
+    function advanceTurn() {
+        state.activeTable = (state.activeTable + 1) % 6;
+        saveState();
+        buildTables();
+    }
+
+    function openStandings() {
+        var ranked = state.tables.map(function (t, idx) {
+            return { idx: idx, name: t.name, score: t.score, wins: t.wins || 0, color: COLORS[idx] };
+        }).sort(function (a, b) { return b.score - a.score || b.wins - a.wins; });
+
+        var list = $('standingsList');
+        list.innerHTML = '';
+        ranked.forEach(function (r, pos) {
+            var row = document.createElement('div');
+            row.className = 'st-row' + (pos === 0 && r.score > 0 ? ' first' : '');
+            var medal = pos === 0 ? '🥇' : (pos === 1 ? '🥈' : (pos === 2 ? '🥉' : '#' + (pos + 1)));
+            row.innerHTML =
+                '<div class="st-rank">' + medal + '</div>' +
+                '<div class="st-dot" style="background:' + r.color + '"></div>' +
+                '<div class="st-name">' + escapeHtml(r.name) + '</div>' +
+                '<div class="st-cases">' + r.wins + (r.wins === 1 ? ' case' : ' cases') + '</div>' +
+                '<div class="st-pts">' + r.score + ' pts</div>';
+            list.appendChild(row);
+        });
+        $('leaderModal').classList.add('show');
+    }
+
+    // ---- buttons ----
+    $('btnYes').addEventListener('click', function () { flashVerdict('yes', 'YES'); });
+    $('btnNo').addEventListener('click', function () { flashVerdict('no', 'NO'); });
+    $('btnIrr').addEventListener('click', function () { flashVerdict('irr', 'IRRELEVANT'); });
+
+    $('hintBtn').addEventListener('click', function () {
+        var showing = $('hintBox').classList.toggle('show');
+        if (showing && !hintUsedOnCurrent) {
+            hintUsedOnCurrent = true;
+            updateBountyUI();
+            buildTables();
+        }
+    });
     $('solveBtn').addEventListener('click', function () {
         $('solBox').classList.add('show');
         $('hintBox').classList.remove('show');
+        if (!state.compMode && current >= 0 && state.solvedBy[current] === undefined) {
+            state.solvedBy[current] = -1;
+            $('pzSolved').textContent = 'SOLVED ✓';
+            $('pzSolved').style.display = 'inline';
+            saveState();
+            buildMenu();
+        }
     });
-    $('solvedBtn').addEventListener('click', function () {
-        if (current < 0) { return; }
-        solved[current] = true;
-        $('pzSolved').style.display = 'inline';
-        $('tile-' + current).style.background = 'var(--act-bg)';
-        $('tile-' + current).style.borderColor = 'var(--act)';
+    $('awardBtn').addEventListener('click', function () {
+        if (!state.compMode) return;
+        setPicking(!pickingWinner);
     });
-    $('prevBtn').addEventListener('click', function () { if (current > 0) { open(current - 1); } });
-    $('nextBtn').addEventListener('click', function () { if (current < PUZZLES.length - 1) { open(current + 1); } });
+    $('prevBtn').addEventListener('click', function () { if (current > 0) openCase(current - 1); });
+    $('nextBtn').addEventListener('click', function () { if (current < PUZZLES.length - 1) openCase(current + 1); });
     $('homeBtn').addEventListener('click', goHome);
+    $('nextTurnBtn').addEventListener('click', advanceTurn);
+
+    $('compToggleBtn').addEventListener('click', function () {
+        state.compMode = !state.compMode;
+        setPicking(false);
+        saveState();
+        buildTables();
+    });
+    $('leaderBtn').addEventListener('click', openStandings);
+    $('closeLeaderBtn').addEventListener('click', function () { $('leaderModal').classList.remove('show'); });
+    $('leaderModal').addEventListener('click', function (ev) {
+        if (ev.target === $('leaderModal')) $('leaderModal').classList.remove('show');
+    });
+    $('resetBtn').addEventListener('click', function () {
+        if (!confirm('Reset all 6 table scores and solved cases?')) return;
+        state = defaultState();
+        saveState();
+        if (current >= 0) openCase(current);
+        else { buildMenu(); buildTables(); }
+    });
 
     // ---- 2:00 discussion timer ----
     function drawTimer() {
@@ -396,7 +1261,7 @@ var PUZZLES = [
         var s = timerLeft % 60;
         var el = $('timerPill');
         el.textContent = m + ':' + (s < 10 ? '0' : '') + s;
-        el.className = 'timer-pill' + (timerRun ? ' running' : '') + (timerLeft === 0 && !timerRun && m === 0 && s === 0 ? ' done' : '');
+        el.className = 'timer-pill' + (timerRun ? ' running' : '') + (timerLeft === 0 && !timerRun ? ' done' : '');
         $('timerBtn').textContent = timerRun ? 'Stop Timer' : 'Start 2:00';
     }
     function stopTimer() {
@@ -410,9 +1275,9 @@ var PUZZLES = [
     }
     $('timerBtn').addEventListener('click', function () {
         if (timerRun) { stopTimer(); return; }
-        if (timerLeft === 0) { timerLeft = 120; }
+        if (timerLeft === 0) timerLeft = 120;
         timerRun = setInterval(function () {
-            timerLeft = timerLeft - 1;
+            timerLeft -= 1;
             if (timerLeft <= 0) { timerLeft = 0; stopTimer(); $('timerPill').classList.add('done'); return; }
             drawTimer();
         }, 1000);
@@ -421,15 +1286,36 @@ var PUZZLES = [
 
     // ---- keyboard ----
     document.addEventListener('keydown', function (ev) {
+        if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+        var k = ev.key.toLowerCase();
+        if (k === 'l') {
+            if ($('leaderModal').classList.contains('show')) $('leaderModal').classList.remove('show');
+            else openStandings();
+            return;
+        }
+        if (ev.key === 'Escape') {
+            if ($('leaderModal').classList.contains('show')) { $('leaderModal').classList.remove('show'); return; }
+            if (pickingWinner) { setPicking(false); return; }
+            if ($('pzScreen').classList.contains('on')) { goHome(); return; }
+        }
+        if (ev.key === ' ' && state.compMode && !$('leaderModal').classList.contains('show')) {
+            ev.preventDefault();
+            advanceTurn();
+            return;
+        }
         if ($('pzScreen').classList.contains('on')) {
-            var k = ev.key.toLowerCase();
-            if (k === 'h') { $('hintBox').classList.toggle('show'); }
-            else if (k === 'r') { $('solBox').classList.add('show'); $('hintBox').classList.remove('show'); }
-            else if (k === 'arrowleft') { if (current > 0) { open(current - 1); } }
-            else if (k === 'arrowright') { if (current < PUZZLES.length - 1) { open(current + 1); } }
-            else if (ev.key === 'Escape') { goHome(); }
+            if (k === 'h') $('hintBtn').click();
+            else if (k === 'r') $('solveBtn').click();
+            else if (k === 'y') flashVerdict('yes', 'YES');
+            else if (k === 'n') flashVerdict('no', 'NO');
+            else if (k === 'i') flashVerdict('irr', 'IRRELEVANT');
+            else if (k === 'arrowleft' && current > 0) openCase(current - 1);
+            else if (k === 'arrowright' && current < PUZZLES.length - 1) openCase(current + 1);
         }
     });
+
+    buildMenu();
+    buildTables();
 })();
 </script>
 </body>
