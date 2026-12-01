@@ -757,7 +757,7 @@
       </div>
 
       <div class="outcome-foot">
-        <b>HL8 Outcome CO2:</b> &ldquo;Learners will evaluate the impact of nutrition and food choices on short-term and long-term health.&rdquo; Remember: <b>5% DV or less is a little, 15% DV or more is a lot.</b>
+        <b>HL8 Outcome CO2:</b> &ldquo;Learners will analyse the relationships between health behaviours and physical, mental, emotional, social, and spiritual health.&rdquo; Remember: <b>5% DV or less is a little, 15% DV or more is a lot.</b>
         <span style="float:right;"><a href="intro_deck.html" style="color:var(--accent);font-weight:800;text-decoration:none;">3-min intro deck &rarr;</a></span>
       </div>
     </div>
@@ -776,6 +776,7 @@
     <div class="hud-chip" id="hServed">SERVED: 0</div>
     <div class="hud-chip sync" id="hSync">LOCAL</div>
     <div class="hud-spacer"></div>
+    <button class="hud-btn" id="inspectBtn" style="background:#fef3c7;color:#92400e;border:1.5px solid #f59e0b;font-weight:900;" onclick="Game.openInspection()">CO2 Audit (+500)</button>
     <button class="hud-btn" id="muteBtn" onclick="Game.toggleMute()">SFX: ON</button>
     <button class="hud-btn" onclick="Game.openGuide()">? Guide</button>
     <button class="hud-btn" onclick="Game.skipOrder()">Skip (-50)</button>
@@ -933,6 +934,38 @@
   </div>
 </div>
 
+<!-- HEAD CHEF'S CO2 INSPECTION MODAL -->
+<div class="modal-bg" id="inspectionModal" onclick="if(event.target===this) Game.closeInspection()">
+  <div class="nf-card" style="max-width:600px;max-height:92vh;overflow-y:auto;">
+    <div style="display:flex;align-items:center;gap:12px;border-bottom:4px solid #000;padding-bottom:10px;margin-bottom:10px;">
+      <img src="assets/inspector.jpg" alt="Health Inspector" style="width:62px;height:62px;border-radius:12px;object-fit:cover;border:2.5px solid #18181b;flex-shrink:0;">
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:800;color:#b45309;text-transform:uppercase;">HL8 CO2 OUTCOME CHECK &middot; +500 BONUS PTS</div>
+        <div style="font-family:'Roboto Slab',serif;font-size:1.3rem;font-weight:900;">Head Chef's CO2 Inspection</div>
+      </div>
+    </div>
+    <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:.78rem;line-height:1.4;margin-bottom:10px;">
+      <b>HL8 Outcome CO2:</b> Analyse the relationships between health behaviours and physical, mental, emotional, social, and spiritual health. Write <b>8+ words</b> for each answer using nutrition facts from your shift.
+    </div>
+    <div id="inspLockNote" style="display:none;background:#fef3c7;border:1.5px solid #f59e0b;border-radius:8px;padding:8px 10px;font-size:.8rem;font-weight:700;color:#92400e;margin-bottom:10px;"></div>
+    <label for="inspQ1" style="display:block;font-weight:800;font-size:.84rem;margin-bottom:4px;">1. Label Trap &amp; Swap Analysis</label>
+    <div style="font-size:.76rem;color:var(--muted);margin-bottom:5px;">Name one trap food from your shift (e.g., granola bar, ramen, iced coffee, chips, juice, energy drink). What specific Nutrition Facts or Ingredient List clue (% DV, serving size, or sugar splitting) proved it was a trap, and what healthier swap did you serve?</div>
+    <textarea id="inspQ1" rows="3" placeholder="Example: The iced coffee looked like a quick drink, but it had 59% DV sugar and 60% DV sat fat, so I swapped it for plain water and fruit..." style="width:100%;padding:8px 10px;border:2px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:.85rem;resize:vertical;"></textarea>
+    <div id="inspW1" style="font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;color:var(--muted);margin:3px 0 10px;">0 / 8+ words</div>
+
+    <label for="inspQ2" style="display:block;font-weight:800;font-size:.84rem;margin-bottom:4px;">2. Five Dimensions of Health Link</label>
+    <div style="font-size:.76rem;color:var(--muted);margin-bottom:5px;">How does a balanced meal vs. a high-sugar or high-caffeine trap affect TWO different dimensions of health (physical, mental, emotional, social, or spiritual)?</div>
+    <textarea id="inspQ2" rows="3" placeholder="Example: Physically, protein and whole grains give steady energy instead of a sugar crash; mentally, steady fuel helps focus in afternoon classes..." style="width:100%;padding:8px 10px;border:2px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:.85rem;resize:vertical;"></textarea>
+    <div id="inspW2" style="font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;color:var(--muted);margin:3px 0 10px;">0 / 8+ words</div>
+
+    <div id="inspMsg" style="font-size:.82rem;font-weight:800;margin-bottom:8px;"></div>
+    <div class="nf-actions">
+      <button style="background:#f4f4f5;border:1.5px solid #d4d4d8;" onclick="Game.closeInspection()">Back to Kitchen</button>
+      <button id="inspSubmitBtn" style="background:#15803d;color:#fff;border:none;" onclick="Game.submitInspection()">Submit CO2 Audit (+500 PTS)</button>
+    </div>
+  </div>
+</div>
+
 <!-- END SCREEN -->
 <div id="endScreen">
   <div class="end-card">
@@ -946,6 +979,13 @@
     <div class="end-body">
       <p id="endNote" style="font-weight:600;color:var(--muted);margin-bottom:10px;"></p>
       <div class="end-career" id="endCareerRow" style="display:none"></div>
+      <div id="endInspBanner" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fef3c7;border:2px solid #f59e0b;border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+        <div style="font-size:.82rem;line-height:1.35;">
+          <b id="endInspTitle" style="color:#92400e;">Complete your Head Chef's CO2 Audit for +500 Bonus Points!</b>
+          <div id="endInspSub" style="color:#78350f;font-size:.76rem;">2 short answers saved to your teacher's Room 8 report.</div>
+        </div>
+        <button id="endInspBtn" style="background:#b45309;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:800;font-size:.8rem;cursor:pointer;white-space:nowrap;" onclick="Game.openInspection()">Open CO2 Audit</button>
+      </div>
       <div class="end-grid">
         <div class="end-stat"><div class="k">Trays Served</div><div class="v" id="eServed">0</div></div>
         <div class="end-stat"><div class="k">Highest Tier</div><div class="v" id="eTier">1</div></div>
@@ -1287,6 +1327,160 @@ window.Game = (function () {
     if (!popupRef) location.href = url;
   }
 
+  function ensureCo2Skills() {
+    if (!profile.co2Skills || typeof profile.co2Skills !== 'object') {
+      profile.co2Skills = {
+        foodGuide: { r: 0, t: 0 },
+        dvRule: { r: 0, t: 0 },
+        labelTraps: { r: 0, t: 0 },
+        nutrientDense: { r: 0, t: 0 }
+      };
+    }
+    ['foodGuide', 'dvRule', 'labelTraps', 'nutrientDense'].forEach(k => {
+      if (!profile.co2Skills[k]) profile.co2Skills[k] = { r: 0, t: 0 };
+    });
+    return profile.co2Skills;
+  }
+
+  function classifySkill(txt) {
+    const s = String(txt || '').toLowerCase();
+    if (/(% dv|5%|15%|sodium|sat fat|saturated|fibre|fiber|daily value)/.test(s)) return 'dvRule';
+    if (/(ingredient|sugar split|serving|trap|front|multigrain|juice|caffeine|energy drink|granola|ramen|swap)/.test(s)) return 'labelTraps';
+    if (/(plate|food guide|half|quarter|whole grain|water|balanced|veg)/.test(s)) return 'foodGuide';
+    return 'nutrientDense';
+  }
+
+  function recordSkill(skillKey, ok) {
+    const sk = ensureCo2Skills();
+    const k = sk[skillKey] ? skillKey : 'nutrientDense';
+    sk[k].t = (sk[k].t || 0) + 1;
+    if (ok) sk[k].r = (sk[k].r || 0) + 1;
+  }
+
+  function wordCount(s) {
+    return String(s || '').trim().split(/\s+/).filter(Boolean).length;
+  }
+
+  let shiftInspBonusAwarded = false;
+
+  function refreshInspectionUi() {
+    const done = !!(profile.co2Inspection && profile.co2Inspection.done);
+    const totalTrays = Math.max(served, profile.totalServed || 0);
+    const hudBtn = document.getElementById('inspectBtn');
+    if (hudBtn) {
+      if (done) {
+        hudBtn.textContent = 'CO2 Audit: DONE';
+        hudBtn.style.background = '#dcfce7';
+        hudBtn.style.color = '#166534';
+        hudBtn.style.borderColor = '#16a34a';
+      } else if (totalTrays >= 4) {
+        hudBtn.textContent = 'CO2 Audit (+500!)';
+        hudBtn.style.background = '#fef3c7';
+        hudBtn.style.color = '#92400e';
+        hudBtn.style.borderColor = '#f59e0b';
+      } else {
+        hudBtn.textContent = 'CO2 Audit (' + totalTrays + '/4)';
+        hudBtn.style.background = '#f4f4f5';
+        hudBtn.style.color = '#52525b';
+        hudBtn.style.borderColor = '#d4d4d8';
+      }
+    }
+    const endB = document.getElementById('endInspBanner');
+    if (endB) {
+      if (done) {
+        endB.style.background = '#dcfce7';
+        endB.style.borderColor = '#16a34a';
+        document.getElementById('endInspTitle').style.color = '#166534';
+        document.getElementById('endInspTitle').textContent = 'Head Chef\'s CO2 Audit Submitted (+500 Bonus Earned)!';
+        document.getElementById('endInspSub').style.color = '#166534';
+        document.getElementById('endInspSub').textContent = 'Saved to Room 8 Vault. You can view or edit your answers anytime.';
+        document.getElementById('endInspBtn').style.background = '#15803d';
+        document.getElementById('endInspBtn').textContent = 'View / Edit Audit';
+      } else {
+        endB.style.background = '#fef3c7';
+        endB.style.borderColor = '#f59e0b';
+        document.getElementById('endInspTitle').style.color = '#92400e';
+        document.getElementById('endInspTitle').textContent = 'Complete your Head Chef\'s CO2 Audit for +500 Bonus Points!';
+        document.getElementById('endInspSub').style.color = '#78350f';
+        document.getElementById('endInspSub').textContent = '2 short answers saved to your teacher\'s Room 8 report.';
+        document.getElementById('endInspBtn').style.background = '#b45309';
+        document.getElementById('endInspBtn').textContent = 'Open CO2 Audit';
+      }
+    }
+  }
+
+  function updateInspCounts() {
+    const q1 = document.getElementById('inspQ1'), q2 = document.getElementById('inspQ2');
+    const w1 = wordCount(q1 ? q1.value : ''), w2 = wordCount(q2 ? q2.value : '');
+    const e1 = document.getElementById('inspW1'), e2 = document.getElementById('inspW2');
+    if (e1) { e1.textContent = w1 + ' / 8+ words' + (w1 >= 8 ? ' (READY)' : ''); e1.style.color = w1 >= 8 ? 'var(--ok)' : 'var(--muted)'; }
+    if (e2) { e2.textContent = w2 + ' / 8+ words' + (w2 >= 8 ? ' (READY)' : ''); e2.style.color = w2 >= 8 ? 'var(--ok)' : 'var(--muted)'; }
+  }
+
+  function openInspection() {
+    const q1 = document.getElementById('inspQ1'), q2 = document.getElementById('inspQ2');
+    const lockNote = document.getElementById('inspLockNote');
+    const msg = document.getElementById('inspMsg');
+    const totalTrays = Math.max(served, profile.totalServed || 0);
+    if (profile.co2Inspection) {
+      if (q1 && !q1.value) q1.value = profile.co2Inspection.q1 || '';
+      if (q2 && !q2.value) q2.value = profile.co2Inspection.q2 || '';
+    }
+    if (lockNote) {
+      if (totalTrays < 4 && !(profile.co2Inspection && profile.co2Inspection.done)) {
+        lockNote.style.display = 'block';
+        lockNote.textContent = 'Tip: You have served ' + totalTrays + ' of 4 trays. Serve at least 4 trays first so you have real shift traps to write about, or draft your notes now!';
+      } else {
+        lockNote.style.display = 'none';
+      }
+    }
+    if (msg) { msg.textContent = ''; msg.style.color = ''; }
+    updateInspCounts();
+    document.getElementById('inspectionModal').classList.add('open');
+  }
+
+  function closeInspection() {
+    document.getElementById('inspectionModal').classList.remove('open');
+  }
+
+  function submitInspection() {
+    const q1 = (document.getElementById('inspQ1').value || '').trim();
+    const q2 = (document.getElementById('inspQ2').value || '').trim();
+    const msg = document.getElementById('inspMsg');
+    const totalTrays = Math.max(served, profile.totalServed || 0);
+    if (totalTrays < 4 && !(profile.co2Inspection && profile.co2Inspection.done)) {
+      msg.style.color = 'var(--bad)';
+      msg.textContent = 'Serve at least 4 trays first (' + totalTrays + '/4 done) so your audit uses real shift evidence!';
+      return;
+    }
+    if (wordCount(q1) < 8 || wordCount(q2) < 8) {
+      msg.style.color = 'var(--bad)';
+      msg.textContent = 'Write at least 8 words for BOTH answers so your teacher can see your nutrition analysis.';
+      return;
+    }
+    const alreadyDone = !!(profile.co2Inspection && profile.co2Inspection.done);
+    profile.co2Inspection = { q1, q2, done: true, ts: Date.now(), bonusAwarded: true };
+    if (!alreadyDone || !shiftInspBonusAwarded) {
+      shiftInspBonusAwarded = true;
+      score += 500;
+      const es = document.getElementById('endScore');
+      if (es && document.getElementById('endScreen').style.display === 'flex') {
+        es.textContent = score + ' PTS';
+      }
+    }
+    sfx('yum');
+    updateHud();
+    refreshInspectionUi();
+    saveCheckpoint();
+    saveToVault();
+    if (document.getElementById('endScreen').style.display === 'flex') {
+      setTimeout(() => loadClassBoard('endClassLb'), 800);
+    }
+    msg.style.color = 'var(--ok)';
+    msg.textContent = 'CO2 Audit saved to Room 8 Vault! +500 Bonus Points added!';
+    setTimeout(() => closeInspection(), 950);
+  }
+
   function saveToVault() {
     if (!identity) return;
     const sec = document.getElementById('secSel').value || profile.section || '';
@@ -1300,10 +1494,12 @@ window.Game = (function () {
     profile.quizRight = Math.max(profile.quizRight || 0, quizRight);
     profile.quizTotal = Math.max(profile.quizTotal || 0, quizTotal);
     profile.fails = fails;
+    ensureCo2Skills();
     ensureCareer();
     const syncEl = document.getElementById('hSync');
     syncEl.textContent = 'SAVING...'; syncEl.className = 'hud-chip sync';
-    const summary = 'Best ' + profile.bestScore + ' (' + profile.bestRank + '), Tier ' + profile.maxTier + ', Served ' + served;
+    const auditTag = (profile.co2Inspection && profile.co2Inspection.done) ? ', CO2 Audit DONE' : '';
+    const summary = 'Best ' + profile.bestScore + ' (' + profile.bestRank + '), Tier ' + profile.maxTier + ', Served ' + served + auditTag;
     const rid = 'cr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
     const dataToSend = Object.assign({}, profile, { best: { overall: profile.bestScore || 0 }, xp: profile.bestScore || 0 });
     const payload = { action: 'submit_assignment', email: identity.email, ts: identity.ts, sig: identity.sig, task: TASK_NAME, section: sec, summary, data: dataToSend, requestId: rid };
@@ -1577,7 +1773,7 @@ window.Game = (function () {
   }
 
   function modalOpen() {
-    return ['labelModal', 'quizModal', 'duelModal', 'detectiveModal', 'guideModal'].some(id => {
+    return ['labelModal', 'quizModal', 'duelModal', 'detectiveModal', 'guideModal', 'inspectionModal'].some(id => {
       const el = document.getElementById(id);
       return el && el.classList.contains('open');
     });
@@ -1825,6 +2021,7 @@ window.Game = (function () {
     document.getElementById('hScore').textContent = score + ' PTS';
     document.getElementById('hStreak').textContent = 'STREAK ' + streak + ' (x' + mult + ')';
     document.getElementById('hServed').textContent = 'SERVED: ' + served;
+    refreshInspectionUi();
   }
 
   function setCat(btn) {
@@ -2056,6 +2253,9 @@ window.Game = (function () {
 
       served++;
       const c = ensureCareer();
+      if (ord.preloaded) recordSkill('labelTraps', true);
+      else if (ord.maxSugDv || ord.maxSodDv || ord.maxSatDv) recordSkill('dvRule', true);
+      else recordSkill('foodGuide', true);
       if (ord.preloaded && !ord.swap) {
         trapsCaught += ord.preloaded.length;
         c.traps += ord.preloaded.length;
@@ -2132,6 +2332,7 @@ window.Game = (function () {
       feverActive = false;
       document.getElementById('gameScreen').classList.remove('fever');
       const bad = ev.checks.filter(c => !c.ok).map(c => c.failMsg).slice(0, 2);
+      recordSkill(classifySkill(bad.join(' ')), false);
       fb.className = 'feedback-banner show fail';
       fb.textContent = 'TICKET SENT BACK! ' + bad.join(' ');
       updateHud();
@@ -2182,6 +2383,7 @@ window.Game = (function () {
     const d = activeDuel; activeDuel = null;
     quizTotal++;
     const ok = pick === d.winner;
+    recordSkill(classifySkill(d.q + ' ' + d.note), ok);
     ['a', 'b'].forEach(k => {
       const b = document.getElementById('dopt_' + k);
       if (b) {
@@ -2290,6 +2492,7 @@ window.Game = (function () {
     const d = activeDet; activeDet = null;
     quizTotal++;
     const ok = id === d.target.id;
+    recordSkill(classifySkill(detectiveClue(d.target)), ok);
     document.querySelectorAll('#detectiveBody .duel-opt').forEach(b => {
       b.disabled = true;
       if (b.id === 'detopt_' + d.target.id) b.classList.add('ok');
@@ -2340,6 +2543,7 @@ window.Game = (function () {
     const q = activeQuiz; activeQuiz = null;
     quizTotal++;
     const ok = i === q.ans;
+    recordSkill(classifySkill(q.q + ' ' + q.note), ok);
     document.querySelectorAll('#quizBody .quiz-opt').forEach((b, bi) => {
       b.disabled = true;
       if (bi === q.ans) b.classList.add('ok');
@@ -2454,21 +2658,25 @@ window.Game = (function () {
     document.getElementById('eTier').textContent = 'Tier ' + currentTier();
     document.getElementById('eQuiz').textContent = quizRight + '/' + quizTotal;
     document.getElementById('eStreak').textContent = bestStreak;
+    refreshInspectionUi();
     loadClassBoard('endClassLb');
   }
 
   document.getElementById('secSel').addEventListener('change', () => {
     loadClassBoard('startClassLb');
   });
+  document.getElementById('inspQ1').addEventListener('input', updateInspCounts);
+  document.getElementById('inspQ2').addEventListener('input', updateInspCounts);
 
   initAuth();
   ensureCareer();
   showContinue();
   renderBestStrip();
   renderChefCard();
+  refreshInspectionUi();
   loadClassBoard('startClassLb');
 
-  const api = { signIn, start, resume, confirmEnd, cardTap, setCat, toggleTag, dragStart, addToTray, removeFromTray, clearTray, serve, skipOrder, openLabel, closeLabel, openGuide, closeGuide, answerQuiz, closeQuiz, answerDuel, closeDuel, openLabelDetective, revealDetectiveHint, answerDetective, closeDetective, toggleMute, finish };
+  const api = { signIn, start, resume, confirmEnd, cardTap, setCat, toggleTag, dragStart, addToTray, removeFromTray, clearTray, serve, skipOrder, openLabel, closeLabel, openGuide, closeGuide, openInspection, closeInspection, submitInspection, answerQuiz, closeQuiz, answerDuel, closeDuel, openLabelDetective, revealDetectiveHint, answerDetective, closeDetective, toggleMute, finish };
   if (new URLSearchParams(location.search).get('debug') === '1') {
     api._debug = {
       forceOrder(id) {
