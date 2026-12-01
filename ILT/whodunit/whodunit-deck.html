@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Room 8 · The Missing Raffle Box · ILT Whodunit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Roboto+Slab:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #ffffff;
+    --surface-subtle: #f8fafc;
+    --surface-hover: #f1f5f9;
+    --border: #e2e8f0;
+    --border-dark: #cbd5e1;
+    --text-heading: #0f172a;
+    --text-body: #1e293b;
+    --text-muted: #64748b;
+    --text-faint: #94a3b8;
+    --act: #16a34a;
+    --act-bg: #f0fdf4;
+    --act-ink: #14532d;
+    --wait: #d97706;
+    --wait-bg: #fffbeb;
+    --wait-ink: #78350f;
+    --red-alert: #dc2626;
+    --red-bg: #fef2f2;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    background: var(--bg);
+    color: var(--text-body);
+    font-family: 'Inter', -apple-system, sans-serif;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+}
+header.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 2px solid var(--border);
+    padding: 10px 24px;
+    flex-shrink: 0;
+    background: #ffffff;
+    flex-wrap: wrap;
+}
+.header-left { display: flex; align-items: center; gap: 10px; }
+.meta-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--surface-hover);
+    color: var(--text-heading);
+    padding: 5px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--border-dark);
+}
+.meta-pill.cool { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+.header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tbtn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border-dark);
+    background: #ffffff;
+    color: var(--text-heading);
+    cursor: pointer;
+}
+.tbtn:hover { background: var(--surface-hover); }
+.tbtn.warn { color: var(--wait-ink); border-color: var(--wait); background: var(--wait-bg); }
+.tbtn.red { color: #ffffff; border-color: var(--red-alert); background: var(--red-alert); }
+.tbtn.confirm { animation: blink 0.8s step-start infinite; }
+@keyframes blink { 50% { filter: brightness(0.75); } }
+.timer-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border-dark);
+    background: var(--surface-subtle);
+    color: var(--text-heading);
+    min-width: 78px;
+    text-align: center;
+}
+.timer-pill.running { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); }
+.timer-pill.done { background: var(--red-bg); border-color: var(--red-alert); color: var(--red-alert); }
+.screen { flex: 1; display: none; flex-direction: column; overflow-y: auto; }
+.screen.on { display: flex; }
+
+/* ===== CASE SCREEN ===== */
+.case-wrap { padding: 26px 56px 20px; display: flex; flex-direction: column; gap: 16px; }
+.case-title { font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 3.6vh; color: var(--text-heading); line-height: 1.15; }
+.case-title span { color: var(--blue); }
+.case-story {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 700;
+    font-size: 2.5vh;
+    line-height: 1.55;
+    color: var(--text-heading);
+    border-left: 6px solid var(--blue);
+    padding-left: 24px;
+    max-width: 150ch;
+}
+.case-story b { color: var(--blue); }
+.phase-strip { display: flex; gap: 8px; flex-wrap: wrap; }
+.phase-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 1.7vh;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: 1.5px solid var(--border-dark);
+    border-radius: 999px;
+    padding: 6px 16px;
+    background: #ffffff;
+    color: var(--text-faint);
+}
+.phase-chip.now { background: var(--blue); border-color: var(--blue); color: #ffffff; }
+.phase-chip.done { background: var(--act-bg); border-color: var(--act); color: var(--act-ink); }
+.pacing-line { font-size: 1.9vh; color: var(--text-muted); }
+.next-row { display: flex; gap: 14px; align-items: center; margin-top: 4px; }
+.big-reveal-btn {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 900;
+    font-size: 2.6vh;
+    padding: 14px 40px;
+    border-radius: 10px;
+    border: none;
+    background: var(--act);
+    color: #ffffff;
+    cursor: pointer;
+}
+.big-reveal-btn:hover { filter: brightness(1.05); }
+.next-hint { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.6vh; letter-spacing: 0.06em; color: var(--text-faint); text-transform: uppercase; }
+kbd { font-family: 'JetBrains Mono', monospace; background: var(--surface-hover); border: 1px solid var(--border-dark); border-radius: 4px; padding: 1px 7px; font-size: 0.8em; color: var(--text-heading); }
+.kbd-line { font-size: 1.7vh; color: var(--text-faint); }
+
+/* ===== SUSPECTS ===== */
+.sus-wrap { padding: 22px 48px; display: flex; flex-direction: column; gap: 14px; }
+.sus-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.sus-card { border: 1.5px solid var(--border); border-radius: 12px; background: #ffffff; padding: 14px 16px; display: flex; flex-direction: column; gap: 7px; }
+.sus-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sus-name { font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 2.5vh; color: var(--text-heading); }
+.badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 1.3vh;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-radius: 4px;
+    padding: 3px 8px;
+    white-space: nowrap;
+}
+.badge.orange { background: #ffedd5; color: #c2410c; border: 1px solid #fb923c; }
+.badge.red { background: var(--red-bg); color: var(--red-alert); border: 1px solid #fca5a5; }
+.badge.key { background: #fefce8; color: #a16207; border: 1px solid #facc15; }
+.badge.blue { background: var(--blue-bg); color: var(--blue); border: 1px solid #93c5fd; }
+.sus-role { font-size: 1.8vh; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.sus-motive { font-size: 1.9vh; line-height: 1.4; color: var(--text-body); }
+.sus-quote { font-size: 1.9vh; line-height: 1.45; color: var(--text-heading); background: var(--surface-subtle); border-left: 4px solid var(--border-dark); border-radius: 6px; padding: 8px 12px; }
+.sus-quote.pending { color: var(--text-faint); border-left-color: var(--border); font-style: italic; }
+
+/* ===== EVIDENCE WALL ===== */
+.wall-wrap { padding: 22px 48px; display: flex; flex-direction: column; gap: 16px; }
+.wall-title { font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 2.8vh; color: var(--text-heading); }
+.wall-empty { font-size: 2vh; color: var(--text-faint); font-style: italic; }
+.wall-group { display: flex; flex-direction: column; gap: 8px; }
+.wall-phase { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.5vh; letter-spacing: 0.08em; color: var(--blue); text-transform: uppercase; }
+.wall-item { border: 1.5px solid var(--border); border-left-width: 5px; border-radius: 8px; background: var(--surface-subtle); padding: 10px 16px; }
+.wall-item.t-blue { border-left-color: var(--blue); }
+.wall-item.t-green { border-left-color: var(--act); }
+.wall-item.t-amber { border-left-color: var(--wait); }
+.wall-item.t-red { border-left-color: var(--red-alert); }
+.wi-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.wi-title { font-weight: 800; font-size: 2vh; color: var(--text-heading); }
+.wi-body { font-size: 1.9vh; line-height: 1.45; color: var(--text-body); }
+.wi-body b { color: var(--blue); }
+
+/* ===== REVEAL CARD OVERLAY ===== */
+.overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.92); display: none; z-index: 40; cursor: pointer; }
+.overlay.show { display: flex; }
+.card-wrap { margin: auto; width: min(1200px, 86vw); }
+.ev-card { background: #ffffff; border-radius: 16px; padding: 34px 46px; display: flex; flex-direction: column; gap: 14px; animation: cardIn 0.3s ease-out; }
+@keyframes cardIn { 0% { transform: translateY(14px) scale(0.98); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.ev-tag-row { display: flex; align-items: center; gap: 12px; }
+.ev-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 1.5vh;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 4px;
+    padding: 4px 10px;
+}
+.ev-tag.t-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue); }
+.ev-tag.t-green { background: var(--act-bg); color: var(--act-ink); border: 1px solid var(--act); }
+.ev-tag.t-amber { background: var(--wait-bg); color: var(--wait-ink); border: 1px solid var(--wait); }
+.ev-tag.t-red { background: var(--red-bg); color: var(--red-alert); border: 1px solid var(--red-alert); }
+.new-stamp {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 900;
+    font-size: 1.9vh;
+    color: var(--red-alert);
+    border: 2.5px solid var(--red-alert);
+    border-radius: 6px;
+    padding: 2px 12px;
+    transform: rotate(-4deg);
+    animation: blink 1.2s step-start infinite;
+}
+.ev-title { font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 4vh; color: var(--text-heading); line-height: 1.15; }
+.ev-body { font-size: 2.5vh; line-height: 1.55; color: var(--text-body); }
+.ev-body b { color: var(--blue); }
+.ev-close { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.6vh; letter-spacing: 0.06em; color: var(--text-faint); text-transform: uppercase; }
+
+/* ===== REVEAL SCREEN ===== */
+.rev-wrap { padding: 24px 70px; display: flex; flex-direction: column; gap: 14px; }
+.rev-step { border: 1.5px solid var(--border); border-left: 6px solid var(--red-alert); border-radius: 10px; background: #ffffff; padding: 14px 20px; display: flex; flex-direction: column; gap: 6px; }
+.rev-step .rs-n { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.4vh; color: var(--red-alert); letter-spacing: 0.08em; text-transform: uppercase; }
+.rev-step .rs-t { font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 2.7vh; color: var(--text-heading); }
+.rev-step .rs-b { font-size: 2.2vh; line-height: 1.5; color: var(--text-body); }
+.rev-step .rs-b b { color: var(--blue); }
+.verdict-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+.verdict-card { border-radius: 10px; padding: 12px 16px; border: 2px solid; }
+.verdict-card.v-clear { background: var(--act-bg); border-color: var(--act); }
+.verdict-card.v-guilt { background: var(--red-bg); border-color: var(--red-alert); }
+.vc-name { font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 2.2vh; color: var(--text-heading); }
+.vc-verdict { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.5vh; text-transform: uppercase; letter-spacing: 0.06em; margin: 2px 0 6px; }
+.v-clear .vc-verdict { color: var(--act-ink); }
+.v-guilt .vc-verdict { color: var(--red-alert); }
+.vc-why { font-size: 1.8vh; line-height: 1.4; color: var(--text-body); }
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+    <div class="header-left">
+        <div class="meta-pill cool">ILT WHODUNIT</div>
+        <div class="meta-pill">THE MISSING RAFFLE BOX</div>
+    </div>
+    <div class="header-right">
+        <div class="timer-pill" id="timerPill">8:00</div>
+        <button class="tbtn warn" id="timerBtn">Start 8:00</button>
+        <button class="tbtn" id="suspectsBtn">Suspects</button>
+        <button class="tbtn" id="wallBtn">Evidence Wall</button>
+        <button class="tbtn red" id="revealBtn">Solution</button>
+        <button class="tbtn" id="homeBtn">Case</button>
+    </div>
+</header>
+
+<section class="screen on" id="caseScreen">
+    <div class="case-wrap">
+        <div class="case-title">The Missing Raffle Box <span>· Northgate Middle Winter Carnival</span></div>
+        <div class="case-story">
+            The Winter Carnival raffle box held the money the grade 8s raised for their <b>homeless shelter drive</b>:
+            <b>$312</b> in ticket sales plus a <b>$40 change float</b>. At <b>2:40 PM</b> the box was sitting on the desk
+            in the gym office. By <b>3:05 PM</b> it was gone. Six people were in the building that afternoon.
+            <b>One of them took it.</b>
+        </div>
+        <div class="phase-strip" id="phaseStrip"></div>
+        <div class="pacing-line">Suggested clock: P1 The Scene 6 min · P2 Interviews 9 min · P3 Physical Evidence 7 min · P4 Records 9 min · P5 The Tightening 6 min · Team Accusations 5 min · Solution walk-through to finish. Reveal evidence one card at a time; let teams argue between drops.</div>
+        <div class="next-row">
+            <button class="big-reveal-btn" id="nextBtn">REVEAL THE NEXT CLUE</button>
+            <div class="next-hint" id="nextHint">18 clues to unlock</div>
+        </div>
+        <div class="kbd-line"><kbd>Space</kbd> next clue · <kbd>S</kbd> suspects · <kbd>W</kbd> evidence wall · <kbd>R</kbd> solution · <kbd>Esc</kbd> case home · teams accuse on scrap paper: WHO, the three clues that prove it, the motive in one sentence</div>
+    </div>
+</section>
+
+<section class="screen" id="suspectsScreen">
+    <div class="sus-wrap">
+        <div class="wall-title">The Six · statements appear as interviews are taken</div>
+        <div class="sus-grid" id="susGrid"></div>
+    </div>
+</section>
+
+<section class="screen" id="wallScreen">
+    <div class="wall-wrap">
+        <div class="wall-title">Evidence Wall · everything unlocked so far</div>
+        <div id="wallBody"></div>
+    </div>
+</section>
+
+<section class="screen" id="revealScreen">
+    <div class="rev-wrap" id="revWrap"></div>
+</section>
+
+<div class="overlay" id="overlay">
+    <div class="card-wrap">
+        <div class="ev-card" id="evCard"></div>
+    </div>
+</div>
+
+<script>
+var SUSPECTS = [
+    { name: "Ms. Callahan", role: "Carnival Organizer", badge: "orange", badgeText: "ORANGE LANYARD",
+      motive: "Runs the whole carnival, the raffle, and the money. Has complained all week that the budget is stretched to breaking.",
+      statement: "I never left the info table in the lobby. When I heard the box was missing I searched the whole school myself. It's gone.",
+      verdict: "guilt",
+      why: "THE THIEF. Camera at 2:58 PM, her coat and lanyard, her handwriting on the door sign, and a total she announced for a box nobody had counted. She had lost $42 of the cash and the 'theft' buried her mistake." },
+    { name: "Mr. Okafor", role: "Hot Chocolate Stand", badge: "red", badgeText: "RED APRON",
+      motive: "Pours cocoa for 200 kids a day. His stand raises money for new gym pinnies. No obvious grudge.",
+      statement: "Stand ran until 3:10. I never stepped away from it once.",
+      verdict: "clear",
+      why: "CLEARED. He lied about closing at 3:10 (he closed at 2:55 and gave volunteers free cocoa in the hallway), but the cocoa cup on the office desk matches his story. His lie hid an embarrassment, not a theft." },
+    { name: "Ms. Tremblay", role: "Custodian", badge: "key", badgeText: "MASTER KEY",
+      motive: "Knows every door and bin in the building. Emptied the gym wing bins at 3:20.",
+      statement: "Walkie log shows my floor checks. The office door was locked when I opened it at 3:05.",
+      verdict: "clear",
+      why: "CLEARED. Her walkie log checks out (2:35, 2:47, 2:59, confirmed by the front office operator), and she is the one who found the empty box and handed it in." },
+    { name: "Priya", role: "Raffle Seller · Grade 8", badge: "blue", badgeText: "BLUE BAND",
+      motive: "Sold raffle tickets all afternoon. Knows the price ($2), the stub count (156), and where the box sat.",
+      statement: "I restocked the stub book at 2:40 and left right after for the hockey game.",
+      verdict: "clear",
+      why: "CLEARED. Her teammates put her at the hockey game by 2:50, and the camera figure wears an adult volunteer lanyard anyway. Students could not have locked that door." },
+    { name: "Marcus", role: "Grade 8", badge: "blue", badgeText: "BLUE BAND",
+      motive: "Has a reputation for trouble. Was seen walking toward the gym office around 2:52.",
+      statement: "I went to get my jacket from the gym office hallway. Saw nobody, took nothing.",
+      verdict: "clear",
+      why: "CLEARED. The camera catches the only office visit that mattered at 2:58, after he had already walked past. His reputation did the accusing for everyone else." },
+    { name: "VP Farron", role: "Vice-Principal", badge: "key", badgeText: "MASTER KEY",
+      motive: "Publicly wanted to shrink the carnival this year. 'Raffles are basically gambling,' she told the staff.",
+      statement: "I was in the budget meeting in the library from 2:20 until past 3:30.",
+      verdict: "clear",
+      why: "CLEARED. The library meeting log has her signature at 2:20 and 3:28, with 18 witnesses. She still thinks raffles are gambling." }
+];
+
+var REVEALS = [
+    { phase: 0, phaseName: "P1 · THE SCENE", tag: "FACT", color: "blue",
+      title: "Timeline of the box",
+      body: "Last seen on the gym office desk at <b>2:40 PM</b>, when Priya restocked the stub book. The gym office sits off the main hallway. By <b>3:05 PM</b>, when Ms. Tremblay unlocked it, the box was gone." },
+    { phase: 0, phaseName: "P1 · THE SCENE", tag: "FACT", color: "blue",
+      title: "The door",
+      body: "No broken lock. No forced door. The office door was <b>LOCKED at 3:05 PM</b>. Whoever took the box either had a key, or left a locked room standing open for 25 minutes in a busy building." },
+    { phase: 0, phaseName: "P1 · THE SCENE", tag: "FACT", color: "blue",
+      title: "What the box was worth",
+      body: "Ticket records are exact: <b>156 stubs sold at $2 = $312</b>, plus the <b>$40 change float</b> that lived in the box. Full value: <b>$352</b>. Nobody can touch that stub math, it already happened." },
+    { phase: 1, phaseName: "P2 · INTERVIEWS", tag: "INTERVIEW", color: "green", suspect: 0,
+      title: "Ms. Callahan says...",
+      body: "\"I never left the info table in the lobby. When I heard the box was missing I searched the whole school myself. It's gone.\"" },
+    { phase: 1, phaseName: "P2 · INTERVIEWS", tag: "INTERVIEW", color: "green", suspect: 1,
+      title: "Mr. Okafor says...",
+      body: "\"Stand ran until 3:10. I never stepped away from it once.\"" },
+    { phase: 1, phaseName: "P2 · INTERVIEWS", tag: "INTERVIEW", color: "green", suspect: 2,
+      title: "Ms. Tremblay says...",
+      body: "\"Walkie log shows my floor checks. The office door was locked when I opened it at 3:05.\"" },
+    { phase: 1, phaseName: "P2 · INTERVIEWS", tag: "INTERVIEW", color: "green", suspect: 3,
+      title: "Priya says...",
+      body: "\"I restocked the stub book at 2:40 and left right after for the hockey game.\"" },
+    { phase: 1, phaseName: "P2 · INTERVIEWS", tag: "INTERVIEW", color: "green", suspect: 4,
+      title: "Marcus says...",
+      body: "\"I went to get my jacket from the gym office hallway. Saw nobody, took nothing.\"" },
+    { phase: 1, phaseName: "P2 · INTERVIEWS", tag: "INTERVIEW", color: "green", suspect: 5,
+      title: "VP Farron says...",
+      body: "\"I was in the budget meeting in the library from 2:20 until past 3:30.\"" },
+    { phase: 2, phaseName: "P3 · PHYSICAL EVIDENCE", tag: "PHYSICAL", color: "amber",
+      title: "Hallway camera still · 2:58 PM",
+      body: "One figure outside the gym office door, holding a box against their chest. Face not visible. Perfectly visible: an <b>ORANGE volunteer lanyard</b> (adult crew only: students wear blue bands, staff wear photo ID) and a <b>long navy winter coat</b>." },
+    { phase: 2, phaseName: "P3 · PHYSICAL EVIDENCE", tag: "PHYSICAL", color: "amber",
+      title: "The box turns up",
+      body: "Found <b>empty in the staff room paper recycling</b> at 3:40 by Ms. Tremblay. Raffle stubs still inside. Cash gone. The staff room is <b>20 metres from the lobby info table</b>." },
+    { phase: 2, phaseName: "P3 · PHYSICAL EVIDENCE", tag: "PHYSICAL", color: "amber",
+      title: "Cocoa on the desk",
+      body: "A half cup of hot chocolate, spilled and dried on the office desk sometime after 2:30. Same cups as <b>Mr. Okafor's stand</b>. Hmm." },
+    { phase: 3, phaseName: "P4 · RECORDS", tag: "RECORD", color: "red",
+      title: "Who holds a key",
+      body: "The gym office lock opens with master keys held by exactly three people: <b>Ms. Tremblay, VP Farron, and Ms. Callahan</b>. No student key exists. The door was locked at 3:05. That math points at adults only." },
+    { phase: 3, phaseName: "P4 · RECORDS", tag: "RECORD", color: "red",
+      title: "Library meeting log",
+      body: "VP Farron: signed in <b>2:20</b>, signed out <b>3:28</b>, librarian confirms, 18 people in the meeting. One keyholder cleared." },
+    { phase: 3, phaseName: "P4 · RECORDS", tag: "RECORD", color: "red",
+      title: "Walkie log",
+      body: "Ms. Tremblay radioed floor checks at <b>2:35, 2:47, 2:59</b>, each confirmed by the front office operator. Second keyholder cleared." },
+    { phase: 3, phaseName: "P4 · RECORDS", tag: "RECORD", color: "red",
+      title: "The announcement",
+      body: "At <b>3:35 PM</b>, Ms. Callahan posted in the carnival group chat: <b>\"Update: we collected $270 in the raffle tonight. Heartbreaking news.\"</b> Nobody has counted the box. Ask your teams: how does anyone announce a total for a box that is missing, and why is that total LOWER than the $312 the stubs already prove?" },
+    { phase: 4, phaseName: "P5 · THE TIGHTENING", tag: "CAMERA", color: "red",
+      title: "Zoom on the coat",
+      body: "The camera still, enhanced: navy coat with a <b>torn left cuff</b>. This morning's setup photo on the carnival feed shows <b>Ms. Callahan</b> pinning posters, wearing the same navy coat. Torn left cuff." },
+    { phase: 4, phaseName: "P5 · THE TIGHTENING", tag: "PHYSICAL", color: "amber",
+      title: "The marker match",
+      body: "Someone taped a sign to the office door: <b>\"BACK AT 3:15\"</b> in black marker, with a hand-drawn snowflake over the A. The lobby's raffle prize poster (written by Callahan) uses the same letter shapes and the same snowflake. <b>Same writer.</b>" }
+];
+
+var STEPS = [
+    { n: "STEP 1", t: "Start with the door", b: "No forced entry, and the office was <b>locked at 3:05</b>. Only three people hold that key: <b>Tremblay, Farron, and Callahan</b>. Every student is out. The camera figure wears an adult volunteer lanyard anyway." },
+    { n: "STEP 2", t: "Clear two keyholders", b: "The library log clears <b>Farron</b> (2:20 to 3:28, 18 witnesses). The walkie log clears <b>Tremblay</b> (2:35, 2:47, 2:59). One keyholder is left standing." },
+    { n: "STEP 3", t: "The camera never blinked", b: "2:58 PM: orange volunteer lanyard, navy coat with a <b>torn left cuff</b>. The morning setup photo shows Callahan in exactly that coat. Her statement says she <b>never left the lobby</b>. The camera says otherwise. One of them is lying, and cameras do not know how." },
+    { n: "STEP 4", t: "She signed her own alibi", b: "The <b>BACK AT 3:15</b> sign on the office door and the raffle poster come from the same pen: same letters, same snowflake. She wrote a note asking everyone to please not notice the office was empty." },
+    { n: "STEP 5", t: "The math catches her", b: "Stubs already proved <b>$312</b> was sold, plus the $40 float makes <b>$352</b>. Yet at 3:35, with the box gone and never counted, she announced: <b>\"we collected $270.\"</b> Nobody can announce a total for a box nobody can count. The $42 gap was the hole she needed the 'theft' to explain: she had lost that much of the cash days earlier and had no honest way back." },
+    { n: "STEP 6", t: "Why the staff room bin", b: "She dumped the empty box <b>20 metres from her own table</b>, stubs still inside. Her 'I searched the whole school' missed one recycling bin, because she knew exactly what was inside it: nothing worth finding." },
+    { n: "STEP 7", t: "Every red herring was a small lie", b: "<b>Okafor</b> closed early and lied to hide free cocoa for volunteers. <b>Marcus</b> walked past for a jacket and his reputation did the accusing. <b>Priya</b> was at the hockey game by 2:50. <b>Farron</b> really was stuck in a budget meeting. Each suspect hid something small. Only one hid the box." }
+];
+var PHASES = ["P1 · THE SCENE", "P2 · INTERVIEWS", "P3 · PHYSICAL EVIDENCE", "P4 · RECORDS", "P5 · THE TIGHTENING"];
+var ACCUSATION_CARD = {
+    phaseName: "TEAM ACCUSATIONS", tag: "ACCUSATION", color: "blue",
+    title: "Teams, five minutes. Commit to a suspect.",
+    body: "On scrap paper, every team writes: <b>WHO</b> took the box · <b>the three clues</b> that prove it · <b>the motive</b> in one sentence. No hedging, one name. Then press SOLUTION and walk the chain." };
+
+(function () {
+    var unlocked = 0;
+    var accusationSeen = false;
+    var solutionOpen = false;
+    var timerLeft = 480;
+    var timerRun = null;
+
+    function $(id) { return document.getElementById(id); }
+
+    function renderPhaseStrip() {
+        var strip = $("phaseStrip");
+        strip.innerHTML = "";
+        var currentPhase = unlocked < REVEALS.length ? REVEALS[unlocked].phase : 5;
+        PHASES.forEach(function (p, i) {
+            var chip = document.createElement("span");
+            chip.className = "phase-chip" + (i < currentPhase ? " done" : (i === currentPhase ? " now" : ""));
+            chip.textContent = p;
+            strip.appendChild(chip);
+        });
+        if (unlocked >= REVEALS.length && accusationSeen) {
+            var chip = document.createElement("span");
+            chip.className = "phase-chip done";
+            chip.textContent = "ACCUSATIONS";
+            strip.appendChild(chip);
+        }
+    }
+
+    function renderSuspects() {
+        var grid = $("susGrid");
+        grid.innerHTML = "";
+        var interviewed = {};
+        REVEALS.forEach(function (r, i) {
+            if (i < unlocked && r.suspect !== undefined) { interviewed[r.suspect] = true; }
+        });
+        SUSPECTS.forEach(function (s, i) {
+            var card = document.createElement("div");
+            card.className = "sus-card";
+            var quote = interviewed[i]
+                ? '<div class="sus-quote">' + s.statement + '</div>'
+                : '<div class="sus-quote pending">Not yet interviewed.</div>';
+            card.innerHTML =
+                '<div class="sus-top"><div class="sus-name">' + s.name + '</div>' +
+                '<div class="badge ' + s.badge + '">' + s.badgeText + '</div></div>' +
+                '<div class="sus-role">' + s.role + '</div>' +
+                '<div class="sus-motive">' + s.motive + '</div>' + quote;
+            grid.appendChild(card);
+        });
+    }
+
+    function renderWall() {
+        var body = $("wallBody");
+        body.innerHTML = "";
+        if (unlocked === 0) {
+            body.innerHTML = '<div class="wall-empty">Nothing unlocked yet. Go back to the Case screen and drop the first clue.</div>';
+            return;
+        }
+        var groups = {};
+        REVEALS.slice(0, unlocked).forEach(function (r) {
+            if (!groups[r.phase]) {
+                var g = document.createElement("div");
+                g.className = "wall-group";
+                var h = document.createElement("div");
+                h.className = "wall-phase";
+                h.textContent = r.phaseName;
+                g.appendChild(h);
+                body.appendChild(g);
+                groups[r.phase] = g;
+            }
+            var item = document.createElement("div");
+            item.className = "wall-item t-" + r.color;
+            item.innerHTML = '<div class="wi-head"><span class="ev-tag t-' + r.color + '">' + r.tag + '</span><span class="wi-title">' + r.title + '</span></div>' +
+                '<div class="wi-body">' + r.body + '</div>';
+            groups[r.phase].appendChild(item);
+        });
+    }
+
+    function renderNext() {
+        renderPhaseStrip();
+        renderSuspects();
+        if (unlocked < REVEALS.length) {
+            $("nextHint").textContent = (REVEALS.length - unlocked) + " clues to unlock · next: " + REVEALS[unlocked].phaseName;
+        } else {
+            $("nextHint").textContent = "all clues unlocked";
+        }
+    }
+
+    function showCard(r) {
+        var card = $("evCard");
+        card.innerHTML =
+            '<div class="ev-tag-row"><span class="ev-tag t-' + r.color + '">' + r.tag + '</span><span class="ev-tag" style="background:var(--surface-hover);color:var(--text-muted);border:1px solid var(--border-dark);">' + r.phaseName + '</span><span class="new-stamp">NEW</span></div>' +
+            '<div class="ev-title">' + r.title + '</div>' +
+            '<div class="ev-body">' + r.body + '</div>' +
+            '<div class="ev-close">tap anywhere or press space to continue</div>';
+        $("overlay").classList.add("show");
+    }
+
+    function next() {
+        if ($("overlay").classList.contains("show")) { $("overlay").classList.remove("show"); return; }
+        if (unlocked < REVEALS.length) {
+            var r = REVEALS[unlocked];
+            unlocked = unlocked + 1;
+            showCard(r);
+            renderNext();
+        } else {
+            showCard(ACCUSATION_CARD);
+            accusationSeen = true;
+            renderNext();
+        }
+    }
+
+    function showScreen(id) {
+        ["caseScreen", "suspectsScreen", "wallScreen", "revealScreen"].forEach(function (s) {
+            $(s).classList.toggle("on", s === id);
+        });
+    }
+
+    function buildReveal() {
+        var wrap = $("revWrap");
+        wrap.innerHTML = '<div class="wall-title">The Solution · walk it one step at a time, ask teams what they had</div>';
+        STEPS.forEach(function (st) {
+            var d = document.createElement("div");
+            d.className = "rev-step";
+            d.innerHTML = '<div class="rs-n">' + st.n + '</div><div class="rs-t">' + st.t + '</div><div class="rs-b">' + st.b + '</div>';
+            wrap.appendChild(d);
+        });
+        var vg = document.createElement("div");
+        vg.className = "verdict-grid";
+        SUSPECTS.forEach(function (s) {
+            var v = document.createElement("div");
+            v.className = "verdict-card " + (s.verdict === "guilt" ? "v-guilt" : "v-clear");
+            v.innerHTML = '<div class="vc-name">' + s.name + '</div><div class="vc-verdict">' + (s.verdict === "guilt" ? "TOOK THE BOX" : "CLEARED") + '</div><div class="vc-why">' + s.why + '</div>';
+            vg.appendChild(v);
+        });
+        wrap.appendChild(vg);
+    }
+
+    function openSolution() {
+        buildReveal();
+        solutionOpen = true;
+        showScreen("revealScreen");
+        $("revealBtn").classList.remove("confirm");
+        $("revealBtn").textContent = "Solution";
+    }
+
+    $("revealBtn").addEventListener("click", function () {
+        if (solutionOpen) { showScreen("revealScreen"); return; }
+        var btn = $("revealBtn");
+        if (btn.classList.contains("confirm")) { openSolution(); }
+        else {
+            btn.classList.add("confirm");
+            btn.textContent = "Teams accused? Tap again";
+            setTimeout(function () { btn.classList.remove("confirm"); btn.textContent = "Solution"; }, 3500);
+        }
+    });
+
+    $("nextBtn").addEventListener("click", next);
+    $("overlay").addEventListener("click", next);
+    $("suspectsBtn").addEventListener("click", function () { showScreen("suspectsScreen"); });
+    $("wallBtn").addEventListener("click", function () { renderWall(); showScreen("wallScreen"); });
+    $("homeBtn").addEventListener("click", function () { showScreen("caseScreen"); });
+
+    document.addEventListener("keydown", function (ev) {
+        if (ev.key === " ") { ev.preventDefault(); next(); }
+        else if (ev.key === "Escape") { $("overlay").classList.remove("show"); showScreen("caseScreen"); }
+        else if (ev.key.toLowerCase() === "s") { showScreen("suspectsScreen"); }
+        else if (ev.key.toLowerCase() === "w") { renderWall(); showScreen("wallScreen"); }
+        else if (ev.key.toLowerCase() === "r") { $("revealBtn").click(); }
+    });
+
+    function drawTimer() {
+        var m = Math.floor(timerLeft / 60);
+        var s = timerLeft % 60;
+        var el = $("timerPill");
+        el.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+        el.className = "timer-pill" + (timerRun ? " running" : "") + (timerLeft === 0 && !timerRun ? " done" : "");
+        $("timerBtn").textContent = timerRun ? "Stop Timer" : "Start 8:00";
+    }
+    function stopTimer() {
+        if (timerRun) { clearInterval(timerRun); timerRun = null; }
+        drawTimer();
+    }
+    $("timerBtn").addEventListener("click", function () {
+        if (timerRun) { stopTimer(); return; }
+        if (timerLeft === 0) { timerLeft = 480; }
+        timerRun = setInterval(function () {
+            timerLeft = timerLeft - 1;
+            if (timerLeft <= 0) { timerLeft = 0; stopTimer(); return; }
+            drawTimer();
+        }, 1000);
+        drawTimer();
+    });
+
+    renderNext();
+})();
+</script>
+</body>
+</html>
