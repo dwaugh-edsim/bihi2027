@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Room 8 · Donation Drive Sort · NEW ONLY / USED OK / ASK FIRST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Roboto+Slab:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #ffffff;
+    --surface-subtle: #f8fafc;
+    --surface-hover: #f1f5f9;
+    --border: #e2e8f0;
+    --border-dark: #cbd5e1;
+    --text-heading: #0f172a;
+    --text-body: #1e293b;
+    --text-muted: #64748b;
+    --text-faint: #94a3b8;
+    --act: #16a34a;
+    --act-bg: #f0fdf4;
+    --act-ink: #14532d;
+    --wait: #d97706;
+    --wait-bg: #fffbeb;
+    --wait-ink: #78350f;
+    --red-alert: #dc2626;
+    --red-bg: #fef2f2;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    background: var(--bg);
+    color: var(--text-body);
+    font-family: 'Inter', -apple-system, sans-serif;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+    cursor: pointer;
+}
+header.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 2px solid var(--border);
+    padding: 10px 24px;
+    flex-shrink: 0;
+    background: #ffffff;
+}
+.header-left { display: flex; align-items: center; gap: 10px; }
+.meta-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--surface-hover);
+    color: var(--text-heading);
+    padding: 5px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--border-dark);
+}
+.meta-pill.cool { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.tbtn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border-dark);
+    background: #ffffff;
+    color: var(--text-heading);
+    cursor: pointer;
+}
+.tbtn:hover { background: var(--surface-hover); }
+.progress-track { display: flex; align-items: center; gap: 12px; }
+.progress-label { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.8rem; color: var(--text-muted); }
+.progress-bar { width: 200px; height: 10px; border: 1.5px solid var(--border-dark); border-radius: 999px; overflow: hidden; background: #fff; }
+.progress-fill { height: 100%; width: 0%; background: var(--blue); border-radius: 999px; }
+.stage { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; padding: 24px 60px; text-align: center; }
+.stage.on { display: flex; }
+
+.stage-kicker { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.5vh; letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; }
+.stage-title { font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 5.4vh; color: var(--text-heading); line-height: 1.15; }
+.stage-title span { color: var(--blue); }
+.stage-sub { font-size: 2.2vh; color: var(--text-muted); max-width: 120ch; line-height: 1.5; }
+.item-emoji { font-size: 15vh; line-height: 1.1; }
+.item-name { font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 8vh; color: var(--text-heading); line-height: 1.05; }
+.item-q { font-size: 2.6vh; color: var(--text-muted); }
+.vote-row { display: flex; gap: 14px; margin-top: 1vh; }
+.vote-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 2vh;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border: 2px solid var(--border-dark);
+    border-radius: 10px;
+    padding: 12px 22px;
+    background: var(--surface-subtle);
+    color: var(--text-heading);
+}
+.vote-chip b { display: block; font-size: 2.6vh; margin-bottom: 2px; }
+.chip-new b { color: var(--blue); }
+.chip-used b { color: var(--act); }
+.chip-ask b { color: var(--wait); }
+.tap-line { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.7vh; letter-spacing: 0.08em; color: var(--text-faint); text-transform: uppercase; animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.verdict {
+    display: none;
+    border-radius: 14px;
+    padding: 2.2vh 5vh;
+    margin-top: 0.6vh;
+    max-width: 120ch;
+}
+.verdict.show { display: block; animation: verdictIn 0.35s ease-out; }
+@keyframes verdictIn { 0% { transform: scale(0.94); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.verdict.v-new { background: var(--blue-bg); border: 3px solid var(--blue); }
+.verdict.v-used { background: var(--act-bg); border: 3px solid var(--act); }
+.verdict.v-ask { background: var(--wait-bg); border: 3px solid var(--wait); }
+.verdict-tag { font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 4.6vh; line-height: 1.1; }
+.v-new .verdict-tag { color: var(--blue); }
+.v-used .verdict-tag { color: var(--act); }
+.v-ask .verdict-tag { color: var(--wait); }
+.verdict-why { font-size: 2.4vh; line-height: 1.5; color: var(--text-body); margin-top: 0.8vh; }
+.final-list { display: flex; flex-direction: column; gap: 1vh; text-align: left; border: 1.5px solid var(--border); border-radius: 12px; background: var(--surface-subtle); padding: 2.4vh 3.4vh; max-width: 120ch; }
+.final-list li { list-style: none; font-size: 2.3vh; line-height: 1.45; padding-left: 24px; position: relative; color: var(--text-body); }
+.final-list li::before { content: ''; position: absolute; left: 2px; top: 0.5em; width: 10px; height: 10px; border-radius: 50%; background: var(--blue); }
+.next-hint { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.5vh; letter-spacing: 0.06em; color: var(--text-faint); text-transform: uppercase; }
+</style>
+</head>
+<body>
+<header class="top-bar">
+    <div class="header-left">
+        <div class="meta-pill cool">ILT · DONATION DRIVE</div>
+        <div class="meta-pill">NEW ONLY / USED OK / ASK FIRST</div>
+    </div>
+    <div class="header-right">
+        <div class="progress-track" id="progTrack" style="display:none;">
+            <div class="progress-label" id="progLabel">ITEM 1 / 10</div>
+            <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+        </div>
+        <button class="tbtn" id="restartBtn">Restart</button>
+    </div>
+</header>
+
+<div id="stages"></div>
+
+<script>
+var INTRO = {
+    kicker: 'HOMELESS SHELTER DONATION DRIVE',
+    title: 'Sort the list before we collect a thing',
+    sub: 'Each whiteboard item comes up one at a time. The class votes BEFORE the reveal: hold up <b>1 finger</b> for NEW ONLY, <b>2 fingers</b> for USED OK, <b>3 fingers</b> for ASK FIRST. Then we tap and find out what shelters actually need.',
+    isFinal: false
+};
+var ITEMS = [
+    { name: 'SOCKS', emoji: '🧦', v: 'new', why: 'Shelters hand out socks every single day and can only give out NEW ones. This is almost always the number one request. Brand new, any size.' },
+    { name: 'GLOVES + MITTENS', emoji: '🧤', v: 'used', why: 'Clean and dry works fine. New is even better. December is exactly the right moment for these.' },
+    { name: 'BLANKETS', emoji: '🛏️', v: 'used', why: 'Used is fine if they are washed, with no holes and no pet hair. Some shelters say yes and some say no, so our ASK FIRST call matters here too.' },
+    { name: 'HATS', emoji: '🧢', v: 'used', why: 'Used hats are OK when they are washed first. New is better, because hats sit right on hair and heads. Winter toques win.' },
+    { name: 'PILLOWS', emoji: '🛌', v: 'ask', why: 'Most shelters cannot take used pillows at all, for hygiene reasons. New only, and always ask the shelter before collecting them.' },
+    { name: 'SLEEPING BAGS', emoji: '🏕️', v: 'ask', why: 'Some shelters take clean used sleeping bags, lots of them cannot. That question mark on the whiteboard was smart: ask first, then collect.' },
+    { name: 'TOILETRIES', emoji: '🧼', v: 'new', why: 'Unopened and sealed only. Travel sizes are gold: they fit into care kits a person can carry. No half-used bottles ever.' },
+    { name: 'FIRST AID + BANDAIDS', emoji: '🩹', v: 'new', why: 'Sealed packages only. An opened box of bandaids cannot be handed out to anyone.' },
+    { name: 'MUDDY BUDDIES', emoji: '🌧️', v: 'used', why: 'Hand-me-down rain suits are PERFECT for the little kids at BiHi. Wipe them clean and they are ready. This is the pre-school partner, so sizes 3 to 6.' },
+    { name: 'HAND-ME-DOWNS', emoji: '👕', v: 'used', why: 'Clean clothes in all sizes, kids and adults. Winter stuff matters most right now: coats, sweaters, boots.' }
+];
+var FINAL = {
+    kicker: 'THE DRIVE STARTS NOW',
+    title: 'Lock it in',
+    isFinal: true,
+    lines: [
+        'Pick our <b>3 headline items</b> from the green and blue verdicts (socks usually leads).',
+        'Set a <b>number goal</b> for the drive and draw the thermometer poster to track it.',
+        '<b>Name the drive</b> (naming rights go to the best pitch).',
+        'Assign <b>item champions</b>: each pair adopts one item and writes its poster line.',
+        'Decide <b>when it ends</b> and who carries the boxes to the shelter.'
+    ]
+};
+
+(function () {
+    var SLIDES = [INTRO];
+    ITEMS.forEach(function (it) { SLIDES.push(it); });
+    SLIDES.push(FINAL);
+    var idx = 0;
+    var revealed = false;
+
+    function $(id) { return document.getElementById(id); }
+
+    function render() {
+        var s = SLIDES[idx];
+        var host = $('stages');
+        host.innerHTML = '';
+        var el = document.createElement('div');
+        el.className = 'stage on';
+        var html = '';
+        if (s.kicker) { html += '<div class="stage-kicker">' + s.kicker + '</div>'; }
+        if (s.title) { html += '<div class="stage-title">' + s.title + '</div>'; }
+        if (s.isFinal) {
+            html += '<ul class="final-list">';
+            s.lines.forEach(function (ln) { html += '<li>' + ln + '</li>'; });
+            html += '</ul>';
+            html += '<div class="next-hint">TAP TO RESTART WHEN THE DRIVE IS PLANNED</div>';
+        } else if (s.emoji) {
+            html += '<div class="item-emoji">' + s.emoji + '</div>';
+            html += '<div class="item-name">' + s.name + '</div>';
+            html += '<div class="item-q">New only, used ok, or ask the shelter first?</div>';
+            html += '<div class="vote-row">' +
+                '<div class="vote-chip chip-new"><b>1 finger</b>NEW ONLY</div>' +
+                '<div class="vote-chip chip-used"><b>2 fingers</b>USED OK</div>' +
+                '<div class="vote-chip chip-ask"><b>3 fingers</b>ASK FIRST</div></div>';
+            if (revealed) {
+                var cls = s.v === 'new' ? 'v-new' : (s.v === 'used' ? 'v-used' : 'v-ask');
+                var tag = s.v === 'new' ? 'NEW ONLY' : (s.v === 'used' ? 'USED OK' : 'ASK FIRST');
+                html += '<div class="verdict ' + cls + ' show"><div class="verdict-tag">' + tag + '</div><div class="verdict-why">' + s.why + '</div></div>';
+                html += '<div class="next-hint">TAP FOR THE NEXT ITEM</div>';
+            } else {
+                html += '<div class="tap-line">CLASS VOTES FIRST · THEN TAP TO REVEAL</div>';
+            }
+        } else {
+            html += '<div class="stage-sub">' + s.sub + '</div>';
+            html += '<div class="vote-row">' +
+                '<div class="vote-chip chip-new"><b>1 finger</b>NEW ONLY</div>' +
+                '<div class="vote-chip chip-used"><b>2 fingers</b>USED OK</div>' +
+                '<div class="vote-chip chip-ask"><b>3 fingers</b>ASK FIRST</div></div>';
+            html += '<div class="tap-line">TAP TO START WITH ITEM 1</div>';
+        }
+        el.innerHTML = html;
+        host.appendChild(el);
+
+        var itemNo = idx;
+        var itemTotal = ITEMS.length;
+        if (idx === 0) {
+            $('progTrack').style.display = 'none';
+        } else {
+            $('progTrack').style.display = 'flex';
+            if (idx > itemTotal) { itemNo = itemTotal; }
+            $('progLabel').textContent = idx > itemTotal ? 'ALL ITEMS SORTED' : 'ITEM ' + itemNo + ' / ' + itemTotal;
+            $('progFill').style.width = Math.min(100, (itemNo / itemTotal) * 100) + '%';
+        }
+    }
+
+    function advance() {
+        var s = SLIDES[idx];
+        if (s && s.emoji && !revealed) {
+            revealed = true;
+            render();
+            return;
+        }
+        if (idx < SLIDES.length - 1) {
+            idx = idx + 1;
+            revealed = false;
+            render();
+        } else {
+            restart();
+        }
+    }
+    function restart() {
+        idx = 0;
+        revealed = false;
+        render();
+    }
+
+    document.body.addEventListener('click', advance);
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === ' ' || ev.key === 'ArrowRight' || ev.key === 'Enter') {
+            ev.preventDefault();
+            advance();
+        } else if (ev.key === 'ArrowLeft') {
+            if (idx > 0) { idx = idx - 1; revealed = false; render(); }
+        } else if (ev.key === 'Escape') {
+            restart();
+        }
+    });
+    $('restartBtn').addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        restart();
+    });
+
+    render();
+})();
+</script>
+</body>
+</html>

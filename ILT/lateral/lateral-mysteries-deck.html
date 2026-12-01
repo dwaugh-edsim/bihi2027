@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Room 8 · Lateral Mysteries · ILT Yes/No Detective Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Roboto+Slab:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #ffffff;
+    --surface-subtle: #f8fafc;
+    --surface-hover: #f1f5f9;
+    --border: #e2e8f0;
+    --border-dark: #cbd5e1;
+    --text-heading: #0f172a;
+    --text-body: #1e293b;
+    --text-muted: #64748b;
+    --text-faint: #94a3b8;
+    --act: #16a34a;
+    --act-bg: #f0fdf4;
+    --act-ink: #14532d;
+    --wait: #d97706;
+    --wait-bg: #fffbeb;
+    --wait-ink: #78350f;
+    --red-alert: #dc2626;
+    --red-bg: #fef2f2;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    background: var(--bg);
+    color: var(--text-body);
+    font-family: 'Inter', -apple-system, sans-serif;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+}
+header.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 2px solid var(--border);
+    padding: 10px 24px;
+    flex-shrink: 0;
+    background: #ffffff;
+}
+.header-left { display: flex; align-items: center; gap: 10px; }
+.meta-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--surface-hover);
+    color: var(--text-heading);
+    padding: 5px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--border-dark);
+}
+.meta-pill.cool { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.tbtn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border-dark);
+    background: #ffffff;
+    color: var(--text-heading);
+    cursor: pointer;
+}
+.tbtn:hover { background: var(--surface-hover); }
+.tbtn.warn { color: var(--wait-ink); border-color: var(--wait); background: var(--wait-bg); }
+.timer-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border-dark);
+    background: var(--surface-subtle);
+    color: var(--text-heading);
+    min-width: 84px;
+    text-align: center;
+}
+.timer-pill.running { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); }
+.timer-pill.done { background: var(--red-bg); border-color: var(--red-alert); color: var(--red-alert); }
+.screen { flex: 1; display: none; flex-direction: column; overflow: hidden; }
+.screen.on { display: flex; }
+
+/* ===== MENU ===== */
+.menu-wrap { flex: 1; overflow-y: auto; padding: 26px 48px; display: flex; flex-direction: column; gap: 18px; }
+.menu-title { font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 2.4rem; color: var(--text-heading); line-height: 1.1; }
+.menu-title span { color: var(--blue); }
+.menu-sub { font-size: 1.02rem; color: var(--text-muted); max-width: 110ch; line-height: 1.5; }
+.puzzle-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.pz-tile {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 14px 10px 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    min-height: 108px;
+    justify-content: center;
+}
+.pz-tile:hover { background: var(--blue-bg); border-color: var(--blue); }
+.pz-num { font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 1.7rem; color: var(--text-heading); }
+.pz-name { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); text-align: center; line-height: 1.3; }
+.dots { display: flex; gap: 4px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+.dot.d1 { background: var(--act); }
+.dot.d2 { background: var(--wait); }
+.dot.d3 { background: var(--red-alert); }
+.menu-kbd { font-size: 0.85rem; color: var(--text-faint); }
+kbd { font-family: 'JetBrains Mono', monospace; background: var(--surface-hover); border: 1px solid var(--border-dark); border-radius: 4px; padding: 1px 7px; font-size: 0.8em; color: var(--text-heading); }
+
+/* ===== PUZZLE VIEW ===== */
+.pz-view { flex: 1; display: flex; flex-direction: column; padding: 30px 90px 22px; gap: 18px; overflow-y: auto; }
+.pz-kicker { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.95rem; letter-spacing: 0.06em; color: var(--text-muted); display: flex; align-items: center; gap: 12px; text-transform: uppercase; }
+.pz-scenario {
+    font-family: 'Roboto Slab', serif;
+    font-weight: 700;
+    font-size: 3.1vh;
+    line-height: 1.5;
+    color: var(--text-heading);
+    max-width: 130ch;
+    border-left: 6px solid var(--blue);
+    padding-left: 26px;
+}
+.ask-line { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.6vh; letter-spacing: 0.05em; color: var(--blue); text-transform: uppercase; }
+.reveal-box { display: none; border-radius: 10px; padding: 16px 22px; max-width: 150ch; }
+.reveal-box.show { display: block; }
+.reveal-box.hint { background: var(--wait-bg); border: 2px solid var(--wait); }
+.reveal-box.hint .rb-tag { color: var(--wait-ink); }
+.reveal-box.sol { background: var(--act-bg); border: 2px solid var(--act); }
+.reveal-box.sol .rb-tag { color: var(--act-ink); }
+.rb-tag { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+.rb-body { font-size: 2.2vh; line-height: 1.5; color: var(--text-body); }
+.pz-controls { display: flex; gap: 10px; align-items: center; margin-top: auto; flex-wrap: wrap; }
+.cbtn {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 12px 22px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border-dark);
+    background: #ffffff;
+    color: var(--text-heading);
+    cursor: pointer;
+}
+.cbtn:hover { background: var(--surface-hover); }
+.cbtn.hint { color: var(--wait-ink); border-color: var(--wait); background: var(--wait-bg); }
+.cbtn.solve { color: #ffffff; border-color: var(--act); background: var(--act); }
+.cbtn.ghost { color: var(--text-muted); }
+.pz-nav { margin-left: auto; display: flex; gap: 10px; }
+</style>
+</head>
+<body>
+<header class="top-bar">
+    <div class="header-left">
+        <div class="meta-pill cool">ILT GAME DECK</div>
+        <div class="meta-pill">LATERAL MYSTERIES · YES / NO DETECTIVE</div>
+    </div>
+    <div class="header-right">
+        <div class="timer-pill" id="timerPill" style="display:none;">2:00</div>
+        <button class="tbtn warn" id="timerBtn" style="display:none;">Start 2:00</button>
+        <button class="tbtn" id="homeBtn" style="display:none;">All Puzzles</button>
+    </div>
+</header>
+
+<!-- ============ MENU ============ -->
+<section class="screen on" id="menuScreen">
+    <div class="menu-wrap">
+        <div class="menu-title">Lateral Mysteries <span>· the class cracks the case</span></div>
+        <div class="menu-sub">
+            Teacher reads the mystery out loud. The class asks questions, and the only answers allowed are
+            <b>YES</b>, <b>NO</b> and <b>IRRELEVANT</b>. When the room stalls, hand them the hint. When someone
+            lands the answer, reveal it and pick the next case. Green dot = warm-up, amber = fair fight, red = brutal.
+        </div>
+        <div class="puzzle-grid" id="puzzleGrid"></div>
+        <div class="menu-kbd"><kbd>H</kbd> hint &nbsp; <kbd>R</kbd> reveal &nbsp; <kbd>&larr;</kbd> <kbd>&rarr;</kbd> previous / next &nbsp; <kbd>Esc</kbd> back to this menu</div>
+    </div>
+</section>
+
+<!-- ============ PUZZLE ============ -->
+<section class="screen" id="pzScreen">
+    <div class="pz-view">
+        <div class="pz-kicker">
+            <span id="pzCount">PUZZLE 1 OF 20</span>
+            <span class="dots" id="pzDots"></span>
+            <span id="pzSolved" style="color: var(--act); display:none;">SOLVED &#10003;</span>
+        </div>
+        <div class="pz-scenario" id="pzScenario"></div>
+        <div class="ask-line">ASK YES / NO QUESTIONS ONLY</div>
+        <div class="reveal-box hint" id="hintBox">
+            <div class="rb-tag">HINT</div>
+            <div class="rb-body" id="hintBody"></div>
+        </div>
+        <div class="reveal-box sol" id="solBox">
+            <div class="rb-tag">THE ANSWER</div>
+            <div class="rb-body" id="solBody"></div>
+        </div>
+        <div class="pz-controls">
+            <button class="cbtn hint" id="hintBtn">Hint</button>
+            <button class="cbtn solve" id="solveBtn">Reveal Answer</button>
+            <button class="cbtn ghost" id="solvedBtn">Mark Solved</button>
+            <div class="pz-nav">
+                <button class="cbtn" id="prevBtn">&larr; Prev</button>
+                <button class="cbtn" id="nextBtn">Next &rarr;</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<script>
+var PUZZLES = [
+    { n: "One-Way Street", d: 1,
+      s: "A truck driver is going down a one-way street, clearly travelling the wrong way. He passes more than ten police officers along the street. Not one of them stops him, or even blinks. Why?",
+      h: "Everyone assumes he is driving. Check the puzzle again. Does any word prove he is in the truck?",
+      a: "He was walking. He is a truck driver by job, but today he is on foot. Police do not stop people for walking down a one-way street." },
+    { n: "The Surgeon", d: 1,
+      s: "A father and his son are in a terrible car crash. The father dies on the spot. The son, badly hurt, is rushed to the hospital. The surgeon on duty takes one look at him and says: 'I cannot operate on this boy. He is my son.' How is that possible?",
+      h: "Who did you picture when you read the word surgeon? Try picturing someone else entirely.",
+      a: "The surgeon is his mother. The trick works because our brains quietly assume a surgeon is a man." },
+    { n: "Three Fishers", d: 1,
+      s: "Two fathers and two sons went fishing. Every person caught exactly one fish, nobody lost one, and nobody shared. Yet they came home with only three fish total. How?",
+      h: "Count people, not labels. What is the smallest number of people who can be called two fathers and two sons?",
+      a: "There are only three people: a boy, his father, and his grandfather. The middle person is both a father and a son, so three people fill all four labels." },
+    { n: "Blackout", d: 1,
+      s: "You walk into a pitch dark room. Inside there is a candle, an oil lamp, and firewood in the fireplace. You are holding exactly one match. What do you light first?",
+      h: "Nothing else in that room can burn until something you are holding is already on fire.",
+      a: "The match. Everyone argues candle versus lamp, but the match has to be lit before any of them." },
+    { n: "The Glass of Water", d: 2,
+      s: "A man walks into a bar and asks the bartender for a glass of water. The bartender pulls out a gun and points it straight at him. The man whispers 'thank you' and walks out feeling great. Why?",
+      h: "What small problem does a glass of water usually fix? And what does a sudden scare do to that same problem?",
+      a: "The man had the hiccups and wanted water to cure them. The shock of the gun scared the hiccups away, so the bartender fixed his problem in the scariest way possible." },
+    { n: "Ten Floors Up", d: 2,
+      s: "A man lives on the tenth floor. Every morning he rides the elevator all the way down. Every evening he rides up only to the seventh floor, then takes the stairs the rest of the way. On rainy days, he rides all the way to the tenth. Why?",
+      h: "Something about the man is different on rainy days, and it is something he carries.",
+      a: "He is very short. He can reach the lobby button and the seventh floor button, but never the tenth. On rainy days he has his umbrella, and he presses the tenth floor button with it." },
+    { n: "Romeo and Juliet", d: 2,
+      s: "Romeo and Juliet are found dead on the floor of a room, surrounded by broken glass and a puddle of water. The window is open. There are no marks on either body, and no person was anywhere near. What happened?",
+      h: "Romeo and Juliet are not who you assume. What pets live in bowls of water?",
+      a: "They are goldfish. A gust through the open window knocked their bowl over, and the fall did the rest." },
+    { n: "The Fast Drink", d: 2,
+      s: "Two friends order iced tea from the same pitcher at the same counter. One drinks fast, the other drinks slowly. The fast drinker feels fine. The slow drinker ends up seriously sick. Why?",
+      h: "Both glasses held the poison. The real difference is how long one drink took.",
+      a: "The poison was frozen inside the ice cubes. The fast drinker finished before the ice melted. The slow drinker waited, the ice melted into the tea, and the poison got them." },
+    { n: "Fifty-Three Bicycles", d: 2,
+      s: "Police find a man dead in a room, and the floor around him is covered in bicycles. Not one bicycle has a scratch. Yet the police are instantly sure somebody had been cheating that night. How do the bicycles tell them?",
+      h: "The bicycles are much smaller than you think. Ask anyone who plays cards what a Bicycle is.",
+      a: "Bicycle is a famous brand of playing cards. A proper deck has 52 cards, so 53 on the floor means an extra card snuck in. Someone was cheating at cards, and it went very badly." },
+    { n: "Bankrupt at the Hotel", d: 2,
+      s: "A man slowly pushes his car along the street until it stops at a hotel. The moment it stops, he knows he has lost every dollar he owns. There is no crash, no fire, and no thief. Why?",
+      h: "Nobody ever said the car was real, or that the street was real. What game has hotels on its board?",
+      a: "They are playing Monopoly. His token landed on a property with a hotel, and the rent wiped him out completely." },
+    { n: "The Photographer", d: 2,
+      s: "A woman points a gun at her husband and shoots him. She then holds him underwater for five minutes. Then she hangs him up to dry. Twenty minutes later they walk into a party together, both smiling. No crime occurred. Why?",
+      h: "Think about old cameras and film. What are the three steps that happen to a photograph?",
+      a: "She is a photographer. She took his picture, developed the film in a tray of liquid, and hung the photo up to dry. The 'husband' is a print, and they are both at the party in person." },
+    { n: "The Lighthouse", d: 2,
+      s: "A man works alone every night. At the end of his shift he flips one switch and goes to sleep. That same night, people in another town die, and it is because of his switch. He is not punished, because it was an honest mistake. What was his job?",
+      h: "The switch was not in a house or a factory. Think about the coast, the dark, and ships.",
+      a: "He was a lighthouse keeper. He switched off the lamp, a ship sailing at night lost its guiding light, and it crashed on the rocks." },
+    { n: "The Camel Race", d: 2,
+      s: "A dying father tells his two sons: 'Race your camels to the far city. The owner of the SLOWER camel inherits everything.' For days both sons ride as slowly as possible, each hoping to lose. Then a wise man whispers two words to them. They immediately jump on the camels and race to the city at full speed. What did he say?",
+      h: "The rule is about whose camel crosses last. It never said each brother had to ride his own camel.",
+      a: "'Swap camels.' Now each brother rides the other brother's camel, so riding fast makes his own camel the slow one. Both sprint, and the father's rule is still perfectly obeyed." },
+    { n: "Music Stops", d: 3,
+      s: "She is high above a watching crowd. Music plays while she works, and the music tells her when to stop. One night the music stops early. A moment later she is dead. Nobody touched her and she was not sick. What was she doing?",
+      h: "She could not see the rope, the crowd, or the platform. She relied on someone else's signal to know she had arrived.",
+      a: "She was a blind tightrope walker in a circus. The music told her when she had reached the platform. It stopped early, she believed she had arrived, stepped forward, and fell." },
+    { n: "The Unopened Package", d: 3,
+      s: "A man is found dead in the middle of an open field, holding an unopened package. There is nothing else around him for kilometres, no road, no building. The package explains everything. What happened?",
+      h: "He was not standing in that field a minute earlier. Ask what kind of packages fall out of the sky with a person.",
+      a: "He jumped from a plane and his parachute failed to open. The unopened package was his packed parachute." },
+    { n: "Burnt Match in the Desert", d: 3,
+      s: "A group of friends went up in a hot air balloon. Later, one of them is found dead in the desert, and a single burnt match lies in the balloon's basket. What happened up there?",
+      h: "The balloon was sinking fast. Something had to be thrown out, and the friends had to choose who.",
+      a: "The balloon was dropping too fast. Bags of ballast were not enough, so someone had to jump. They drew matches, and whoever drew the burnt one jumped to save the others." },
+    { n: "The Empty Room", d: 3,
+      s: "A man is found dead in a locked room, hanging from the ceiling beam. Police are certain he never climbed there himself: there is no chair, no table, no ladder anywhere. The only thing on the floor is a puddle of water directly below him. How did the killer pull it off?",
+      h: "The puddle used to be something solid, and something tall. Solid, tall, and very cold.",
+      a: "The killer stood him on a huge block of ice to reach the beam. The ice melted away, leaving nothing but the puddle of water and an empty room." },
+    { n: "New Shoes", d: 3,
+      s: "A woman buys a brand new pair of shoes. The next day she wears them to work like any other day. That day, a man at her workplace makes one tiny mistake, and she dies instantly. The new shoes are the reason. What is her job?",
+      h: "At her job, her exact height matters to the centimetre. Her partner at work throws things for a living.",
+      a: "She is a knife thrower's assistant. The act depends on her standing exactly where the throws are aimed. The new heels lifted her a couple of centimetres, and one knife landed where her body now was." },
+    { n: "The Phone Booth", d: 3,
+      s: "A man is found dead inside a phone booth. The glass on one side is smashed and the phone is still in his hand, off the hook. Police quickly work out that he caused the smashed glass entirely by accident. What was he doing?",
+      h: "He was mid-conversation, telling a story about something enormous he had caught.",
+      a: "He was a fisherman telling his friend about a giant fish. Gesturing how wide it was, his arms smashed through the glass, and the broken glass killed him." },
+    { n: "The Two Doors", d: 3,
+      s: "A prisoner faces two doors. Behind one door is freedom. Behind the other is a hungry lion, and certain death. One guard stands at each door. One guard always tells the truth. The other always lies. The prisoner does not know which guard is which, and he may ask one guard exactly one question. What question saves him?",
+      h: "He does not need to work out which guard is honest. He needs a question whose answer is safe no matter who answers it.",
+      a: "He asks either guard: 'If I asked the OTHER guard which door is free, what would he say?' Then he escapes through the OPPOSITE door. Both guards end up naming the deadly door, so the opposite one is freedom." }
+];
+
+(function () {
+    var current = -1;
+    var solved = {};
+    var timerLeft = 0;
+    var timerRun = null;
+
+    function $(id) { return document.getElementById(id); }
+
+    var grid = $('puzzleGrid');
+    PUZZLES.forEach(function (p, i) {
+        var tile = document.createElement('div');
+        tile.className = 'pz-tile';
+        tile.id = 'tile-' + i;
+        var dots = '';
+        for (var k = 1; k <= 3; k++) {
+            dots += '<span class="dot' + (k <= p.d ? ' d' + p.d : '') + '"></span>';
+        }
+        tile.innerHTML = '<div class="pz-num">' + (i + 1) + '</div>' +
+            '<div class="pz-name">' + p.n + '</div>' +
+            '<div class="dots">' + dots + '</div>';
+        tile.addEventListener('click', function () { open(i); });
+        grid.appendChild(tile);
+    });
+
+    function open(i) {
+        current = i;
+        var p = PUZZLES[i];
+        $('pzCount').textContent = 'PUZZLE ' + (i + 1) + ' OF ' + PUZZLES.length;
+        $('pzScenario').textContent = p.s;
+        $('hintBody').textContent = p.h;
+        $('solBody').textContent = p.a;
+        $('hintBox').classList.remove('show');
+        $('solBox').classList.remove('show');
+        var dotsEl = $('pzDots');
+        dotsEl.innerHTML = '';
+        for (var k = 1; k <= 3; k++) {
+            var d = document.createElement('span');
+            d.className = 'dot' + (k <= p.d ? ' d' + p.d : '');
+            dotsEl.appendChild(d);
+        }
+        $('pzSolved').style.display = solved[i] ? 'inline' : 'none';
+        $('menuScreen').classList.remove('on');
+        $('pzScreen').classList.add('on');
+        $('homeBtn').style.display = 'inline-block';
+        $('timerBtn').style.display = 'inline-block';
+        $('timerPill').style.display = 'inline-block';
+        resetTimer();
+        drawTimer();
+    }
+
+    function goHome() {
+        stopTimer();
+        current = -1;
+        $('pzScreen').classList.remove('on');
+        $('menuScreen').classList.add('on');
+        $('homeBtn').style.display = 'none';
+        $('timerBtn').style.display = 'none';
+        $('timerPill').style.display = 'none';
+        if (solved[current] !== undefined) { return; }
+    }
+
+    $('hintBtn').addEventListener('click', function () { $('hintBox').classList.toggle('show'); });
+    $('solveBtn').addEventListener('click', function () {
+        $('solBox').classList.add('show');
+        $('hintBox').classList.remove('show');
+    });
+    $('solvedBtn').addEventListener('click', function () {
+        if (current < 0) { return; }
+        solved[current] = true;
+        $('pzSolved').style.display = 'inline';
+        $('tile-' + current).style.background = 'var(--act-bg)';
+        $('tile-' + current).style.borderColor = 'var(--act)';
+    });
+    $('prevBtn').addEventListener('click', function () { if (current > 0) { open(current - 1); } });
+    $('nextBtn').addEventListener('click', function () { if (current < PUZZLES.length - 1) { open(current + 1); } });
+    $('homeBtn').addEventListener('click', goHome);
+
+    // ---- 2:00 discussion timer ----
+    function drawTimer() {
+        var m = Math.floor(timerLeft / 60);
+        var s = timerLeft % 60;
+        var el = $('timerPill');
+        el.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+        el.className = 'timer-pill' + (timerRun ? ' running' : '') + (timerLeft === 0 && !timerRun && m === 0 && s === 0 ? ' done' : '');
+        $('timerBtn').textContent = timerRun ? 'Stop Timer' : 'Start 2:00';
+    }
+    function stopTimer() {
+        if (timerRun) { clearInterval(timerRun); timerRun = null; }
+        drawTimer();
+    }
+    function resetTimer() {
+        stopTimer();
+        timerLeft = 120;
+        drawTimer();
+    }
+    $('timerBtn').addEventListener('click', function () {
+        if (timerRun) { stopTimer(); return; }
+        if (timerLeft === 0) { timerLeft = 120; }
+        timerRun = setInterval(function () {
+            timerLeft = timerLeft - 1;
+            if (timerLeft <= 0) { timerLeft = 0; stopTimer(); $('timerPill').classList.add('done'); return; }
+            drawTimer();
+        }, 1000);
+        drawTimer();
+    });
+
+    // ---- keyboard ----
+    document.addEventListener('keydown', function (ev) {
+        if ($('pzScreen').classList.contains('on')) {
+            var k = ev.key.toLowerCase();
+            if (k === 'h') { $('hintBox').classList.toggle('show'); }
+            else if (k === 'r') { $('solBox').classList.add('show'); $('hintBox').classList.remove('show'); }
+            else if (k === 'arrowleft') { if (current > 0) { open(current - 1); } }
+            else if (k === 'arrowright') { if (current < PUZZLES.length - 1) { open(current + 1); } }
+            else if (ev.key === 'Escape') { goHome(); }
+        }
+    });
+})();
+</script>
+</body>
+</html>
