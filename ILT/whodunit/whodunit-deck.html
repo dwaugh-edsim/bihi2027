@@ -96,6 +96,7 @@ header.top-bar {
     color: var(--text-heading);
     min-width: 78px;
     text-align: center;
+    cursor: pointer;
 }
 .timer-pill.running { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); }
 .timer-pill.done { background: var(--red-bg); border-color: var(--red-alert); color: var(--red-alert); }
@@ -149,6 +150,8 @@ header.top-bar {
 .next-hint { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.6vh; letter-spacing: 0.06em; color: var(--text-faint); text-transform: uppercase; }
 kbd { font-family: 'JetBrains Mono', monospace; background: var(--surface-hover); border: 1px solid var(--border-dark); border-radius: 4px; padding: 1px 7px; font-size: 0.8em; color: var(--text-heading); }
 .kbd-line { font-size: 1.7vh; color: var(--text-faint); }
+.progress-track { height: 9px; border: 1.5px solid var(--border-dark); border-radius: 999px; background: var(--surface-subtle); overflow: hidden; max-width: 460px; }
+.progress-fill { height: 100%; width: 0%; background: var(--blue); transition: width 0.25s ease; }
 
 /* ===== SUSPECTS ===== */
 .sus-wrap { padding: 22px 48px; display: flex; flex-direction: column; gap: 14px; }
@@ -170,6 +173,7 @@ kbd { font-family: 'JetBrains Mono', monospace; background: var(--surface-hover)
 .badge.red { background: var(--red-bg); color: var(--red-alert); border: 1px solid #fca5a5; }
 .badge.key { background: #fefce8; color: #a16207; border: 1px solid #facc15; }
 .badge.blue { background: var(--blue-bg); color: var(--blue); border: 1px solid #93c5fd; }
+.badge.green { background: var(--act-bg); color: var(--act-ink); border: 1px solid var(--act); }
 .sus-role { font-size: 1.8vh; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .sus-motive { font-size: 1.9vh; line-height: 1.4; color: var(--text-body); }
 .sus-quote { font-size: 1.9vh; line-height: 1.45; color: var(--text-heading); background: var(--surface-subtle); border-left: 4px solid var(--border-dark); border-radius: 6px; padding: 8px 12px; }
@@ -181,7 +185,8 @@ kbd { font-family: 'JetBrains Mono', monospace; background: var(--surface-hover)
 .wall-empty { font-size: 2vh; color: var(--text-faint); font-style: italic; }
 .wall-group { display: flex; flex-direction: column; gap: 8px; }
 .wall-phase { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.5vh; letter-spacing: 0.08em; color: var(--blue); text-transform: uppercase; }
-.wall-item { border: 1.5px solid var(--border); border-left-width: 5px; border-radius: 8px; background: var(--surface-subtle); padding: 10px 16px; }
+.wall-item { border: 1.5px solid var(--border); border-left-width: 5px; border-radius: 8px; background: var(--surface-subtle); padding: 10px 16px; cursor: pointer; }
+.wall-item:hover { background: #ffffff; border-color: var(--border-dark); }
 .wall-item.t-blue { border-left-color: var(--blue); }
 .wall-item.t-green { border-left-color: var(--act); }
 .wall-item.t-amber { border-left-color: var(--wait); }
@@ -234,6 +239,9 @@ kbd { font-family: 'JetBrains Mono', monospace; background: var(--surface-hover)
 .rev-step .rs-t { font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 2.7vh; color: var(--text-heading); }
 .rev-step .rs-b { font-size: 2.2vh; line-height: 1.5; color: var(--text-body); }
 .rev-step .rs-b b { color: var(--blue); }
+.rev-step.hidden { display: none; }
+.verdict-grid.hidden { display: none; }
+.rev-hint { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 1.5vh; letter-spacing: 0.06em; color: var(--text-faint); text-transform: uppercase; }
 .verdict-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
 .verdict-card { border-radius: 10px; padding: 12px 16px; border: 2px solid; }
 .verdict-card.v-clear { background: var(--act-bg); border-color: var(--act); }
@@ -253,11 +261,12 @@ kbd { font-family: 'JetBrains Mono', monospace; background: var(--surface-hover)
         <div class="meta-pill">THE MISSING RAFFLE BOX</div>
     </div>
     <div class="header-right">
-        <div class="timer-pill" id="timerPill">8:00</div>
+        <button class="timer-pill" id="timerPill" title="Timer preset — click to change (5:00 / 8:00 / 10:00 / 15:00) when stopped">8:00</button>
         <button class="tbtn warn" id="timerBtn">Start 8:00</button>
         <button class="tbtn" id="suspectsBtn">Suspects</button>
         <button class="tbtn" id="wallBtn">Evidence Wall</button>
         <button class="tbtn red" id="revealBtn">Solution</button>
+        <button class="tbtn warn" id="resetBtn">Reset</button>
         <button class="tbtn" id="homeBtn">Case</button>
     </div>
 </header>
@@ -272,12 +281,13 @@ kbd { font-family: 'JetBrains Mono', monospace; background: var(--surface-hover)
             <b>One of them took it.</b>
         </div>
         <div class="phase-strip" id="phaseStrip"></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
         <div class="pacing-line">Suggested clock: P1 The Scene 6 min · P2 Interviews 9 min · P3 Physical Evidence 7 min · P4 Records 9 min · P5 The Tightening 6 min · Team Accusations 5 min · Solution walk-through to finish. Reveal evidence one card at a time; let teams argue between drops.</div>
         <div class="next-row">
             <button class="big-reveal-btn" id="nextBtn">REVEAL THE NEXT CLUE</button>
             <div class="next-hint" id="nextHint">18 clues to unlock</div>
         </div>
-        <div class="kbd-line"><kbd>Space</kbd> next clue · <kbd>S</kbd> suspects · <kbd>W</kbd> evidence wall · <kbd>R</kbd> solution · <kbd>Esc</kbd> case home · teams accuse on scrap paper: WHO, the three clues that prove it, the motive in one sentence</div>
+        <div class="kbd-line"><kbd>Space</kbd>/<kbd>→</kbd> next clue · <kbd>←</kbd> previous clue · <kbd>S</kbd> suspects · <kbd>W</kbd> evidence wall (click a card to re-read) · <kbd>R</kbd> solution · <kbd>Esc</kbd> home · on the solution screen <kbd>Space</kbd> walks the steps · teams accuse on scrap paper: WHO, the three clues that prove it, the motive in one sentence</div>
     </div>
 </section>
 
@@ -290,7 +300,7 @@ kbd { font-family: 'JetBrains Mono', monospace; background: var(--surface-hover)
 
 <section class="screen" id="wallScreen">
     <div class="wall-wrap">
-        <div class="wall-title">Evidence Wall · everything unlocked so far</div>
+        <div class="wall-title">Evidence Wall · everything unlocked so far · click any card to re-read it</div>
         <div id="wallBody"></div>
     </div>
 </section>
@@ -387,7 +397,7 @@ var REVEALS = [
       body: "Ms. Tremblay radioed floor checks at <b>2:35, 2:47, 2:59</b>, each confirmed by the front office operator. Second keyholder cleared." },
     { phase: 3, phaseName: "P4 · RECORDS", tag: "RECORD", color: "red",
       title: "The announcement",
-      body: "At <b>3:35 PM</b>, Ms. Callahan posted in the carnival group chat: <b>\"Update: we collected $270 in the raffle tonight. Heartbreaking news.\"</b> Nobody has counted the box. Ask your teams: how does anyone announce a total for a box that is missing, and why is that total LOWER than the $312 the stubs already prove?" },
+      body: "At <b>3:35 PM</b>, Ms. Callahan posted in the carnival group chat: <b>\"Update: we collected $310 in the raffle tonight. Heartbreaking news.\"</b> Nobody has counted the box. Ask your teams: how does anyone announce an exact total for a box that is missing — and why is it <b>$42 short</b> of the $352 the stubs and float already prove?" },
     { phase: 4, phaseName: "P5 · THE TIGHTENING", tag: "CAMERA", color: "red",
       title: "Zoom on the coat",
       body: "The camera still, enhanced: navy coat with a <b>torn left cuff</b>. This morning's setup photo on the carnival feed shows <b>Ms. Callahan</b> pinning posters, wearing the same navy coat. Torn left cuff." },
@@ -401,7 +411,7 @@ var STEPS = [
     { n: "STEP 2", t: "Clear two keyholders", b: "The library log clears <b>Farron</b> (2:20 to 3:28, 18 witnesses). The walkie log clears <b>Tremblay</b> (2:35, 2:47, 2:59). One keyholder is left standing." },
     { n: "STEP 3", t: "The camera never blinked", b: "2:58 PM: orange volunteer lanyard, navy coat with a <b>torn left cuff</b>. The morning setup photo shows Callahan in exactly that coat. Her statement says she <b>never left the lobby</b>. The camera says otherwise. One of them is lying, and cameras do not know how." },
     { n: "STEP 4", t: "She signed her own alibi", b: "The <b>BACK AT 3:15</b> sign on the office door and the raffle poster come from the same pen: same letters, same snowflake. She wrote a note asking everyone to please not notice the office was empty." },
-    { n: "STEP 5", t: "The math catches her", b: "Stubs already proved <b>$312</b> was sold, plus the $40 float makes <b>$352</b>. Yet at 3:35, with the box gone and never counted, she announced: <b>\"we collected $270.\"</b> Nobody can announce a total for a box nobody can count. The $42 gap was the hole she needed the 'theft' to explain: she had lost that much of the cash days earlier and had no honest way back." },
+    { n: "STEP 5", t: "The math catches her", b: "Stubs already proved <b>$312</b> was sold, plus the $40 float makes <b>$352</b>. Yet at 3:35, with the box gone and never counted, she announced: <b>\"we collected $310.\"</b> Nobody can announce an exact total for a box nobody can count — unless they knew exactly what was inside it. The $42 gap ($352 − $310) was cash she had lost days earlier; the 'theft' buried her mistake and gave her no honest way back." },
     { n: "STEP 6", t: "Why the staff room bin", b: "She dumped the empty box <b>20 metres from her own table</b>, stubs still inside. Her 'I searched the whole school' missed one recycling bin, because she knew exactly what was inside it: nothing worth finding." },
     { n: "STEP 7", t: "Every red herring was a small lie", b: "<b>Okafor</b> closed early and lied to hide free cocoa for volunteers. <b>Marcus</b> walked past for a jacket and his reputation did the accusing. <b>Priya</b> was at the hockey game by 2:50. <b>Farron</b> really was stuck in a budget meeting. Each suspect hid something small. Only one hid the box." }
 ];
@@ -412,13 +422,34 @@ var ACCUSATION_CARD = {
     body: "On scrap paper, every team writes: <b>WHO</b> took the box · <b>the three clues</b> that prove it · <b>the motive</b> in one sentence. No hedging, one name. Then press SOLUTION and walk the chain." };
 
 (function () {
+    var STORE_KEY = "whodunit_unlocked_v1";
+    var cards = REVEALS.concat([ACCUSATION_CARD]);
     var unlocked = 0;
     var accusationSeen = false;
     var solutionOpen = false;
+    var cardIdx = -1;
+    var stepIdx = -1;
+    var stepEls = [];
+    var stepBtnEl = null;
+    var verdictEl = null;
     var timerLeft = 480;
+    var PRESETS = [300, 480, 600, 900];
+    var presetIdx = 1;
     var timerRun = null;
 
     function $(id) { return document.getElementById(id); }
+    function fmt(t) { var m = Math.floor(t / 60), s = t % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
+    function persist() { try { localStorage.setItem(STORE_KEY, String(unlocked)); } catch (e) {} }
+    function restore() {
+        try {
+            var v = parseInt(localStorage.getItem(STORE_KEY) || "0", 10);
+            if (!isNaN(v) && v > 0 && v <= REVEALS.length) {
+                unlocked = v;
+                if (v >= REVEALS.length) { accusationSeen = true; }
+            }
+        } catch (e) {}
+        cardIdx = unlocked - 1;
+    }
 
     function renderPhaseStrip() {
         var strip = $("phaseStrip");
@@ -451,11 +482,14 @@ var ACCUSATION_CARD = {
             var quote = interviewed[i]
                 ? '<div class="sus-quote">' + s.statement + '</div>'
                 : '<div class="sus-quote pending">Not yet interviewed.</div>';
+            var verdict = solutionOpen
+                ? '<div class="badge ' + (s.verdict === "guilt" ? "red" : "green") + '">' + (s.verdict === "guilt" ? "TOOK THE BOX" : "CLEARED") + '</div>'
+                : "";
             card.innerHTML =
                 '<div class="sus-top"><div class="sus-name">' + s.name + '</div>' +
                 '<div class="badge ' + s.badge + '">' + s.badgeText + '</div></div>' +
                 '<div class="sus-role">' + s.role + '</div>' +
-                '<div class="sus-motive">' + s.motive + '</div>' + quote;
+                '<div class="sus-motive">' + s.motive + '</div>' + quote + verdict;
             grid.appendChild(card);
         });
     }
@@ -468,7 +502,7 @@ var ACCUSATION_CARD = {
             return;
         }
         var groups = {};
-        REVEALS.slice(0, unlocked).forEach(function (r) {
+        REVEALS.slice(0, unlocked).forEach(function (r, i) {
             if (!groups[r.phase]) {
                 var g = document.createElement("div");
                 g.className = "wall-group";
@@ -481,6 +515,8 @@ var ACCUSATION_CARD = {
             }
             var item = document.createElement("div");
             item.className = "wall-item t-" + r.color;
+            item.dataset.idx = String(i);
+            item.title = "Click to re-read this clue";
             item.innerHTML = '<div class="wi-head"><span class="ev-tag t-' + r.color + '">' + r.tag + '</span><span class="wi-title">' + r.title + '</span></div>' +
                 '<div class="wi-body">' + r.body + '</div>';
             groups[r.phase].appendChild(item);
@@ -490,11 +526,15 @@ var ACCUSATION_CARD = {
     function renderNext() {
         renderPhaseStrip();
         renderSuspects();
-        if (unlocked < REVEALS.length) {
-            $("nextHint").textContent = (REVEALS.length - unlocked) + " clues to unlock · next: " + REVEALS[unlocked].phaseName;
+        var left = REVEALS.length - unlocked;
+        if (left > 0) {
+            $("nextHint").textContent = left + " clues to unlock · next: " + REVEALS[unlocked].phaseName;
+        } else if (!accusationSeen) {
+            $("nextHint").textContent = "all clues unlocked · next: team accusations";
         } else {
-            $("nextHint").textContent = "all clues unlocked";
+            $("nextHint").textContent = "all clues unlocked · accusations done · press SOLUTION";
         }
+        $("progressFill").style.width = (unlocked / REVEALS.length * 100) + "%";
     }
 
     function showCard(r) {
@@ -503,22 +543,25 @@ var ACCUSATION_CARD = {
             '<div class="ev-tag-row"><span class="ev-tag t-' + r.color + '">' + r.tag + '</span><span class="ev-tag" style="background:var(--surface-hover);color:var(--text-muted);border:1px solid var(--border-dark);">' + r.phaseName + '</span><span class="new-stamp">NEW</span></div>' +
             '<div class="ev-title">' + r.title + '</div>' +
             '<div class="ev-body">' + r.body + '</div>' +
-            '<div class="ev-close">tap anywhere or press space to continue</div>';
+            '<div class="ev-close">tap / space / → : next · ← : previous · esc : close</div>';
         $("overlay").classList.add("show");
     }
 
+    function closeOverlay() { $("overlay").classList.remove("show"); }
+
     function next() {
-        if ($("overlay").classList.contains("show")) { $("overlay").classList.remove("show"); return; }
-        if (unlocked < REVEALS.length) {
-            var r = REVEALS[unlocked];
-            unlocked = unlocked + 1;
-            showCard(r);
-            renderNext();
-        } else {
-            showCard(ACCUSATION_CARD);
-            accusationSeen = true;
-            renderNext();
-        }
+        if (cardIdx >= cards.length - 1) { closeOverlay(); return; }
+        cardIdx = cardIdx + 1;
+        if (cardIdx < REVEALS.length) { unlocked = Math.max(unlocked, cardIdx + 1); }
+        else { accusationSeen = true; }
+        persist();
+        showCard(cards[cardIdx]);
+        renderNext();
+    }
+
+    function prev() {
+        if (cardIdx > 0) { cardIdx = cardIdx - 1; showCard(cards[cardIdx]); }
+        else { closeOverlay(); }
     }
 
     function showScreen(id) {
@@ -529,28 +572,57 @@ var ACCUSATION_CARD = {
 
     function buildReveal() {
         var wrap = $("revWrap");
-        wrap.innerHTML = '<div class="wall-title">The Solution · walk it one step at a time, ask teams what they had</div>';
+        wrap.innerHTML = '<div class="wall-title">The Solution · walk it one step at a time, ask teams what they had</div>' +
+            '<div class="rev-hint" id="revHint">space / → / button : reveal next step · ' + STEPS.length + ' steps, then the verdicts</div>';
+        stepBtnEl = document.createElement("button");
+        stepBtnEl.className = "big-reveal-btn";
+        stepBtnEl.style.alignSelf = "flex-start";
+        stepBtnEl.textContent = "REVEAL STEP 1 OF " + STEPS.length;
+        stepBtnEl.addEventListener("click", advanceStep);
+        wrap.appendChild(stepBtnEl);
+        stepEls = [];
         STEPS.forEach(function (st) {
             var d = document.createElement("div");
-            d.className = "rev-step";
+            d.className = "rev-step hidden";
             d.innerHTML = '<div class="rs-n">' + st.n + '</div><div class="rs-t">' + st.t + '</div><div class="rs-b">' + st.b + '</div>';
             wrap.appendChild(d);
+            stepEls.push(d);
         });
-        var vg = document.createElement("div");
-        vg.className = "verdict-grid";
+        verdictEl = document.createElement("div");
+        verdictEl.className = "verdict-grid hidden";
         SUSPECTS.forEach(function (s) {
             var v = document.createElement("div");
             v.className = "verdict-card " + (s.verdict === "guilt" ? "v-guilt" : "v-clear");
             v.innerHTML = '<div class="vc-name">' + s.name + '</div><div class="vc-verdict">' + (s.verdict === "guilt" ? "TOOK THE BOX" : "CLEARED") + '</div><div class="vc-why">' + s.why + '</div>';
-            vg.appendChild(v);
+            verdictEl.appendChild(v);
         });
-        wrap.appendChild(vg);
+        wrap.appendChild(verdictEl);
+        stepIdx = -1;
+    }
+
+    function advanceStep() {
+        if (stepIdx >= STEPS.length) { return; }
+        stepIdx = stepIdx + 1;
+        if (stepIdx < STEPS.length) {
+            stepEls[stepIdx].classList.remove("hidden");
+            stepEls[stepIdx].scrollIntoView({ block: "nearest" });
+            $("revHint").textContent = "step " + (stepIdx + 1) + " of " + STEPS.length + " · space / → : next";
+            stepBtnEl.textContent = "REVEAL STEP " + (stepIdx + 2) + " OF " + STEPS.length;
+        } else {
+            verdictEl.classList.remove("hidden");
+            verdictEl.scrollIntoView({ block: "nearest" });
+            $("revHint").textContent = "all steps revealed · verdicts below · esc : back to case";
+            stepBtnEl.textContent = "ALL STEPS REVEALED";
+        }
     }
 
     function openSolution() {
-        buildReveal();
-        solutionOpen = true;
+        if (!solutionOpen) {
+            buildReveal();
+            solutionOpen = true;
+        }
         showScreen("revealScreen");
+        renderSuspects();
         $("revealBtn").classList.remove("confirm");
         $("revealBtn").textContent = "Solution";
     }
@@ -571,22 +643,54 @@ var ACCUSATION_CARD = {
     $("suspectsBtn").addEventListener("click", function () { showScreen("suspectsScreen"); });
     $("wallBtn").addEventListener("click", function () { renderWall(); showScreen("wallScreen"); });
     $("homeBtn").addEventListener("click", function () { showScreen("caseScreen"); });
+    $("wallBody").addEventListener("click", function (ev) {
+        var it = ev.target.closest(".wall-item");
+        if (!it) { return; }
+        var i = parseInt(it.dataset.idx, 10);
+        if (isNaN(i) || i >= cards.length) { return; }
+        cardIdx = i;
+        if (i < REVEALS.length) { unlocked = Math.max(unlocked, i + 1); persist(); renderNext(); }
+        showCard(cards[i]);
+    });
+
+    $("resetBtn").addEventListener("click", function () {
+        var btn = $("resetBtn");
+        if (btn.classList.contains("confirm")) {
+            try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+            unlocked = 0; accusationSeen = false; solutionOpen = false; cardIdx = -1; stepIdx = -1;
+            stopTimer(); timerLeft = PRESETS[presetIdx]; drawTimer();
+            closeOverlay(); renderNext(); showScreen("caseScreen");
+            btn.classList.remove("confirm"); btn.textContent = "Reset";
+        } else {
+            btn.classList.add("confirm"); btn.textContent = "Sure?";
+            setTimeout(function () { btn.classList.remove("confirm"); btn.textContent = "Reset"; }, 3500);
+        }
+    });
 
     document.addEventListener("keydown", function (ev) {
-        if (ev.key === " ") { ev.preventDefault(); next(); }
-        else if (ev.key === "Escape") { $("overlay").classList.remove("show"); showScreen("caseScreen"); }
-        else if (ev.key.toLowerCase() === "s") { showScreen("suspectsScreen"); }
-        else if (ev.key.toLowerCase() === "w") { renderWall(); showScreen("wallScreen"); }
-        else if (ev.key.toLowerCase() === "r") { $("revealBtn").click(); }
+        var k = ev.key;
+        if ($("overlay").classList.contains("show")) {
+            if (k === " " || k === "ArrowRight") { ev.preventDefault(); next(); }
+            else if (k === "ArrowLeft") { ev.preventDefault(); prev(); }
+            else if (k === "Escape") { closeOverlay(); }
+            return;
+        }
+        if (k === "Escape") { showScreen("caseScreen"); return; }
+        if ($("revealScreen").classList.contains("on")) {
+            if (k === " " || k === "ArrowRight") { ev.preventDefault(); advanceStep(); }
+            return;
+        }
+        if (k === " ") { ev.preventDefault(); next(); }
+        else if (k.toLowerCase() === "s") { showScreen("suspectsScreen"); }
+        else if (k.toLowerCase() === "w") { renderWall(); showScreen("wallScreen"); }
+        else if (k.toLowerCase() === "r") { $("revealBtn").click(); }
     });
 
     function drawTimer() {
-        var m = Math.floor(timerLeft / 60);
-        var s = timerLeft % 60;
         var el = $("timerPill");
-        el.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+        el.textContent = fmt(timerLeft);
         el.className = "timer-pill" + (timerRun ? " running" : "") + (timerLeft === 0 && !timerRun ? " done" : "");
-        $("timerBtn").textContent = timerRun ? "Stop Timer" : "Start 8:00";
+        $("timerBtn").textContent = timerRun ? "Stop Timer" : "Start " + fmt(PRESETS[presetIdx]);
     }
     function stopTimer() {
         if (timerRun) { clearInterval(timerRun); timerRun = null; }
@@ -594,7 +698,7 @@ var ACCUSATION_CARD = {
     }
     $("timerBtn").addEventListener("click", function () {
         if (timerRun) { stopTimer(); return; }
-        if (timerLeft === 0) { timerLeft = 480; }
+        if (timerLeft === 0) { timerLeft = PRESETS[presetIdx]; }
         timerRun = setInterval(function () {
             timerLeft = timerLeft - 1;
             if (timerLeft <= 0) { timerLeft = 0; stopTimer(); return; }
@@ -602,8 +706,44 @@ var ACCUSATION_CARD = {
         }, 1000);
         drawTimer();
     });
+    $("timerPill").addEventListener("click", function () {
+        if (timerRun) { return; }
+        presetIdx = (presetIdx + 1) % PRESETS.length;
+        timerLeft = PRESETS[presetIdx];
+        drawTimer();
+    });
 
+    restore();
     renderNext();
+    drawTimer();
+
+    if (location.hash === "#selftest") {
+        var i;
+        for (i = 0; i < cards.length; i++) { next(); }
+        closeOverlay();
+        openSolution();
+        while (stepIdx < STEPS.length) { advanceStep(); }
+        renderWall();
+        showScreen("wallScreen");
+        var seen = Math.min(cardIdx + 1, cards.length);
+        var preRestore = unlocked;
+        try { localStorage.setItem(STORE_KEY, "7"); } catch (e) {}
+        restore();
+        var marker = document.createElement("div");
+        marker.id = "selftest-marker";
+        marker.textContent = "SELFTEST restoreCheck=" + preRestore + "->" + unlocked + "/cardIdx" + cardIdx +
+            " cardsSeen=" + seen + "/" + cards.length +
+            " unlocked=" + unlocked + " accusation=" + accusationSeen +
+            " wallItems=" + document.querySelectorAll("#wallBody .wall-item").length +
+            " susCards=" + document.querySelectorAll("#susGrid .sus-card").length +
+            " susVerdictBadges=" + document.querySelectorAll("#susGrid .badge.red, #susGrid .badge.green").length +
+            " stepsShown=" + document.querySelectorAll(".rev-step:not(.hidden)").length + "/" + STEPS.length +
+            " verdictsShown=" + document.querySelectorAll(".verdict-card").length +
+            " phaseChips=" + document.querySelectorAll(".phase-chip").length +
+            " progressWidth=" + $("progressFill").style.width +
+            " hint=" + $("nextHint").textContent;
+        document.body.appendChild(marker);
+    }
 })();
 </script>
 </body>
