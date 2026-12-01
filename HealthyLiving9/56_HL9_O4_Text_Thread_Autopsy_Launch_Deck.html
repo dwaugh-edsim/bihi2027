@@ -1,231 +1,702 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HL9 O4: Text-Thread Autopsy - Launch Deck</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Roboto+Slab:wght@700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
-<style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HL9 O4: Text-Thread Autopsy - Launch Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Roboto+Slab:wght@700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
     :root {
-        --text-main:#0f172a; --text-muted:#475569; --bg:#e2e8f0;
-        --accent:#2563eb; --amber:#b45309; --red:#b91c1c; --green:#15803d;
-        --line:#cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --bg: #e2e8f0;
+      --accent: #2563eb;
+      --amber: #b45309;
+      --red: #b91c1c;
+      --green: #15803d;
+      --line: #cbd5e1;
     }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:'Inter',-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--text-main); background:var(--bg); line-height:1.45; }
 
-    .top-toolbar { position:sticky; top:0; z-index:50; background:#0f172a; color:#fff; padding:10px 18px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-    .tb-title { font-family:'Roboto Slab',serif; font-weight:800; font-size:1rem; }
-    .tb-count { font-family:'JetBrains Mono',monospace; font-size:.8rem; color:#94a3b8; margin-left:auto; }
-    .progress-container { height:4px; background:#1e293b; }
-    .progress-bar-fill { height:100%; background:var(--accent); width:0; transition:width .18s ease; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    .stage { max-width:1280px; margin:26px auto 30px auto; padding:0 20px; }
-    .slide { background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 6px 22px rgba(15,23,42,.10); padding:64px 72px; display:none; min-height:620px; }
-    .slide.active { display:block; }
+    body {
+      font-family: 'Inter', -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-main);
+      background: var(--bg);
+      line-height: 1.45;
+    }
 
-    .slide-num { font-family:'JetBrains Mono',monospace; font-size:.82rem; font-weight:800; letter-spacing:.1em; color:var(--text-muted); text-transform:uppercase; margin-bottom:26px; }
+    .top-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-    .big { font-family:'Roboto Slab',serif; font-size:4.2rem; font-weight:900; line-height:1.15; }
-    .big-sub { font-size:1.25rem; color:var(--text-muted); font-weight:600; margin-top:14px; }
+    .tb-title {
+      font-family: 'Roboto Slab', serif;
+      font-weight: 800;
+      font-size: 1rem;
+    }
 
-    .pill-row { display:flex; gap:14px; flex-wrap:wrap; margin-top:36px; }
-    .word-card { flex:1; min-width:220px; border:2px solid var(--line); border-radius:10px; padding:22px 24px; }
-    .word-card .w { font-family:'Roboto Slab',serif; font-size:1.9rem; font-weight:900; }
-    .word-card .d { font-size:1.15rem; color:var(--text-muted); margin-top:8px; font-weight:600; }
-    .word-card .x { font-size:1.2rem; font-weight:700; font-style:italic; margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
-    .setup-line { font-size:1.3rem; color:var(--text-muted); font-weight:600; font-style:italic; margin-top:18px; }
-    .setup-line b { color:var(--text-main); font-style:normal; }
-    .wc-pass { border-top:8px solid var(--amber); }
-    .wc-agg  { border-top:8px solid var(--red); }
-    .wc-assert { border-top:8px solid var(--green); }
+    .tb-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem;
+      color: #94a3b8;
+      margin-left: auto;
+    }
 
-    .formula { font-family:'Roboto Slab',serif; font-size:2.6rem; font-weight:900; line-height:1.6; margin-top:20px; }
-    .formula .blank { color:var(--accent); border-bottom:4px solid var(--accent); padding:0 18px; }
+    .progress-container {
+      height: 4px;
+      background: #1e293b;
+    }
 
-    .tech-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:34px; }
-    .tech-card { border:2px solid var(--line); border-radius:10px; padding:26px 24px; }
-    .tech-card .n { font-family:'JetBrains Mono',monospace; font-size:.8rem; font-weight:800; color:var(--accent); letter-spacing:.08em; }
-    .tech-card .t { font-family:'Roboto Slab',serif; font-size:1.75rem; font-weight:800; margin:8px 0 12px 0; }
-    .tech-card .x { font-size:1.25rem; color:var(--text-muted); font-weight:600; font-style:italic; }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0;
+      transition: width .18s ease;
+    }
 
-    .steps { margin-top:36px; }
-    .step-row { display:flex; align-items:baseline; gap:20px; padding:16px 0; border-bottom:1px solid var(--line); }
-    .step-row:last-child { border-bottom:none; }
-    .step-k { font-family:'JetBrains Mono',monospace; font-size:1.5rem; font-weight:800; color:var(--accent); min-width:60px; }
-    .step-v { font-family:'Roboto Slab',serif; font-size:2rem; font-weight:800; }
-    .step-d { font-size:1.05rem; color:var(--text-muted); font-weight:600; margin-left:auto; text-align:right; max-width:520px; }
+    .stage {
+      max-width: 1280px;
+      margin: 14px auto 12px auto;
+      padding: 0 20px;
+    }
 
-    .nav-foot { max-width:1280px; margin:0 auto 40px auto; padding:0 20px; display:flex; justify-content:space-between; align-items:center; gap:14px; }
-    .nav-btn { background:#fff; border:1.5px solid var(--line); border-radius:8px; padding:11px 22px; cursor:pointer; font-weight:700; font-size:.9rem; color:var(--text-main); }
-    .nav-btn:hover:not(:disabled) { background:#f1f5f9; border-color:var(--text-main); }
-    .nav-btn:disabled { opacity:.4; cursor:default; }
-    .nav-outcome { font-size:.82rem; color:var(--text-muted); font-weight:600; display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line); padding:6px 14px; border-radius:6px; }
-    .nav-outcome-tag { font-family:'JetBrains Mono',monospace; font-size:.72rem; font-weight:800; background:#f1f5f9; color:var(--accent); border:1px solid #bfdbfe; padding:2px 6px; border-radius:3px; }
+    .slide {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 6px 22px rgba(15, 23, 42, .10);
+      padding: 36px 48px;
+      display: none;
+      min-height: 500px;
+    }
 
-    .course-pill { font-family:'JetBrains Mono',monospace; font-size:.85rem; font-weight:800; background:#eff6ff; color:var(--accent); border:1.5px solid #bfdbfe; padding:4px 12px; border-radius:6px; letter-spacing:.08em; text-transform:uppercase; display:inline-block; margin-bottom:26px; }
+    .slide.active {
+      display: block;
+    }
 
-    .outcome-box { margin-top:36px; border-top:2px solid var(--line); padding-top:18px; }
-    .outcome-tag { font-family:'JetBrains Mono',monospace; font-size:.78rem; font-weight:800; letter-spacing:.08em; color:var(--accent); text-transform:uppercase; margin-bottom:8px; }
-    .outcome-text { font-size:1.02rem; color:var(--text-muted); font-weight:600; }
-    .outcome-focus { font-size:1.02rem; margin-top:6px; }
+    .slide-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: .1em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 26px;
+    }
 
-    .pc-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:24px; }
-    .pc-col { border:2px solid var(--line); border-radius:10px; padding:22px 24px; background:#fff; }
-    .pc-col.pc-text { border-top:8px solid var(--accent); }
-    .pc-col.pc-live { border-top:8px solid var(--green); }
-    .pc-head { font-family:'Roboto Slab',serif; font-size:1.65rem; font-weight:900; margin-bottom:14px; }
-    .pc-lbl { font-family:'JetBrains Mono',monospace; font-size:.76rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; margin-top:12px; margin-bottom:6px; }
-    .pc-lbl.pro { color:var(--green); }
-    .pc-lbl.con { color:var(--red); }
-    .pc-list { list-style:none; font-size:1.06rem; font-weight:600; color:var(--text-main); display:flex; flex-direction:column; gap:6px; }
-    .pc-list li::before { content:"• "; font-weight:900; color:var(--text-muted); }
-    .switch-bar { margin-top:20px; background:#f8fafc; border:2px solid #bfdbfe; border-radius:10px; padding:14px 20px; font-size:1.06rem; font-weight:600; color:var(--text-main); }
-    .switch-bar b { color:var(--accent); }
+    .big {
+      font-family: 'Roboto Slab', serif;
+      font-size: 4.2rem;
+      font-weight: 900;
+      line-height: 1.15;
+    }
 
-    .debate-split { display:grid; grid-template-columns:1.05fr 1fr; gap:24px; align-items:start; margin-top:12px; }
-    .clip-wrap { background:#fff; border:2px solid var(--line); border-radius:10px; padding:12px 14px; box-shadow:0 4px 14px rgba(15,23,42,.08); }
-    .clip-img { display:block; width:100%; height:auto; border-radius:4px; }
-    .clip-img.tall { max-height:470px; width:auto; max-width:100%; margin:0 auto; }
-    .debate-stack { display:flex; flex-direction:column; gap:12px; }
-    .debate-card { border:2px solid var(--line); border-left:6px solid var(--accent); border-radius:10px; padding:12px 16px; background:#f8fafc; }
-    .debate-card .dk { font-family:'JetBrains Mono',monospace; font-size:.7rem; font-weight:800; color:var(--accent); text-transform:uppercase; letter-spacing:.08em; margin-bottom:3px; }
-    .debate-card .dq { font-family:'Roboto Slab',serif; font-size:1.12rem; font-weight:800; color:var(--text-main); margin-bottom:4px; line-height:1.2; }
-    .debate-card .dn { font-size:.92rem; color:var(--text-muted); font-weight:600; line-height:1.35; }
+    .big-sub {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 14px;
+    }
 
-    .launch-split { display:grid; grid-template-columns:1.2fr 310px; gap:28px; align-items:center; }
-    .launch-art { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:12px; border:2px solid var(--line); box-shadow:0 6px 18px rgba(15,23,42,.12); background:#f8fafc; }
-    .top-split { display:grid; grid-template-columns:1fr 185px; gap:24px; align-items:center; }
-    @media (max-width:980px) { .launch-split, .top-split { grid-template-columns:1fr; } .launch-art { max-width:260px; margin:0 auto; } }
+    .pill-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 36px;
+    }
 
-    @media print { .top-toolbar,.nav-foot,.progress-container { display:none; } .slide { display:block !important; page-break-after:always; box-shadow:none; min-height:auto; } }
-</style>
+    .word-card {
+      flex: 1;
+      min-width: 220px;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      padding: 22px 24px;
+    }
+
+    .word-card .w {
+      font-family: 'Roboto Slab', serif;
+      font-size: 1.9rem;
+      font-weight: 900;
+    }
+
+    .word-card .d {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    .word-card .x {
+      font-size: 1.2rem;
+      font-weight: 700;
+      font-style: italic;
+      margin-top: 14px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .setup-line {
+      font-size: 1.3rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-style: italic;
+      margin-top: 18px;
+    }
+
+    .setup-line b {
+      color: var(--text-main);
+      font-style: normal;
+    }
+
+    .wc-pass {
+      border-top: 8px solid var(--amber);
+    }
+
+    .wc-agg {
+      border-top: 8px solid var(--red);
+    }
+
+    .wc-assert {
+      border-top: 8px solid var(--green);
+    }
+
+    .formula {
+      font-family: 'Roboto Slab', serif;
+      font-size: 2.6rem;
+      font-weight: 900;
+      line-height: 1.6;
+      margin-top: 20px;
+    }
+
+    .formula .blank {
+      color: var(--accent);
+      border-bottom: 4px solid var(--accent);
+      padding: 0 18px;
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 34px;
+    }
+
+    .tech-card {
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      padding: 26px 24px;
+    }
+
+    .tech-card .n {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: .08em;
+    }
+
+    .tech-card .t {
+      font-family: 'Roboto Slab', serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin: 8px 0 12px 0;
+    }
+
+    .tech-card .x {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-style: italic;
+    }
+
+    .steps {
+      margin-top: 36px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .step-row:last-child {
+      border-bottom: none;
+    }
+
+    .step-k {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 60px;
+    }
+
+    .step-v {
+      font-family: 'Roboto Slab', serif;
+      font-size: 2rem;
+      font-weight: 800;
+    }
+
+    .step-d {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-left: auto;
+      text-align: right;
+      max-width: 520px;
+    }
+
+    .nav-foot {
+      max-width: 1280px;
+      margin: 0 auto 40px auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-btn {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 22px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: .9rem;
+      color: var(--text-main);
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: #f1f5f9;
+      border-color: var(--text-main);
+    }
+
+    .nav-btn:disabled {
+      opacity: .4;
+      cursor: default;
+    }
+
+    .nav-outcome {
+      font-size: .82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--line);
+      padding: 6px 14px;
+      border-radius: 6px;
+    }
+
+    .nav-outcome-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    .course-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .85rem;
+      font-weight: 800;
+      background: #eff6ff;
+      color: var(--accent);
+      border: 1.5px solid #bfdbfe;
+      padding: 4px 12px;
+      border-radius: 6px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      display: inline-block;
+      margin-bottom: 26px;
+    }
+
+    .outcome-box {
+      margin-top: 36px;
+      border-top: 2px solid var(--line);
+      padding-top: 18px;
+    }
+
+    .outcome-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .outcome-text {
+      font-size: 1.02rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .outcome-focus {
+      font-size: 1.02rem;
+      margin-top: 6px;
+    }
+
+    .pc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 24px;
+    }
+
+    .pc-col {
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      padding: 22px 24px;
+      background: #fff;
+    }
+
+    .pc-col.pc-text {
+      border-top: 8px solid var(--accent);
+    }
+
+    .pc-col.pc-live {
+      border-top: 8px solid var(--green);
+    }
+
+    .pc-head {
+      font-family: 'Roboto Slab', serif;
+      font-size: 1.65rem;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .pc-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+
+    .pc-lbl.pro {
+      color: var(--green);
+    }
+
+    .pc-lbl.con {
+      color: var(--red);
+    }
+
+    .pc-list {
+      list-style: none;
+      font-size: 1.06rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pc-list li::before {
+      content: "• ";
+      font-weight: 900;
+      color: var(--text-muted);
+    }
+
+    .switch-bar {
+      margin-top: 20px;
+      background: #f8fafc;
+      border: 2px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px 20px;
+      font-size: 1.06rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .switch-bar b {
+      color: var(--accent);
+    }
+
+    .debate-split {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+      align-items: stretch;
+      margin-top: 8px;
+    }
+
+    .clip-wrap {
+      background: #fff;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, .08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clip-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+
+    .clip-img.tall {
+      max-height: 395px;
+      width: auto;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .debate-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .debate-card {
+      border: 2px solid var(--line);
+      border-left: 6px solid var(--accent);
+      border-radius: 10px;
+      padding: 9px 14px;
+      background: #f8fafc;
+    }
+
+    .debate-card .dk {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .66rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 2px;
+    }
+
+    .debate-card .dq {
+      font-family: 'Roboto Slab', serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 2px;
+      line-height: 1.18;
+    }
+
+    .debate-card .dn {
+      font-size: .86rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.28;
+    }
+
+    .launch-split {
+      display: grid;
+      grid-template-columns: 1.2fr 310px;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .launch-art {
+      width: 100%;
+      aspect-ratio: 1/1;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 2px solid var(--line);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, .12);
+      background: #f8fafc;
+    }
+
+    .top-split {
+      display: grid;
+      grid-template-columns: 1fr 185px;
+      gap: 24px;
+      align-items: center;
+    }
+
+    @media (max-width:980px) {
+
+      .launch-split,
+      .top-split {
+        grid-template-columns: 1fr;
+      }
+
+      .launch-art {
+        max-width: 260px;
+        margin: 0 auto;
+      }
+    }
+
+    @media print {
+
+      .top-toolbar,
+      .nav-foot,
+      .progress-container {
+        display: none;
+      }
+
+      .slide {
+        display: block !important;
+        page-break-after: always;
+        box-shadow: none;
+        min-height: auto;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<div class="top-toolbar">
+  <div class="top-toolbar">
     <div class="tb-title">HL9 &middot; Text-Thread Autopsy</div>
     <div class="tb-count" id="count"></div>
-</div>
-<div class="progress-container"><div class="progress-bar-fill" id="prog"></div></div>
+  </div>
+  <div class="progress-container">
+    <div class="progress-bar-fill" id="prog"></div>
+  </div>
 
-<div class="stage" id="deck"></div>
+  <div class="stage" id="deck"></div>
 
-<div class="nav-foot">
+  <div class="nav-foot">
     <button class="nav-btn" id="prev">&larr; Back</button>
-    <div class="nav-outcome"><span class="nav-outcome-tag">O4</span> Select language for needs &amp; disagreement &middot; Reflect on language online vs offline</div>
+    <div class="nav-outcome"><span class="nav-outcome-tag">O4</span> Select language for needs &amp; disagreement
+      &middot; Reflect on language online vs offline</div>
     <button class="nav-btn" id="next">Next &rarr;</button>
-</div>
+  </div>
 
-<script>
-var DECK = [
+  <script>
+    var DECK = [
 
-  // 1 TITLE
-  '<div class="slide"><div class="launch-split">' +
-  '<div><div class="course-pill">HL9 &middot; O4 Communication &middot; Text Threads</div>' +
-  '<div class="big">Saying no<br>is hard.</div>' +
-  '<div class="big-sub">Today we practice how.</div></div>' +
-  '<img class="launch-art" src="assets/launch_hero.jpg" alt="Teen holding smartphone calmly in school hallway">' +
-  '</div>' +
-  '<div class="outcome-box"><div class="outcome-tag">Outcome 4 &middot; Communication in Healthy Relationships</div>' +
-  '<div class="outcome-text">&ldquo;Learners will develop communication skills that support the growth and maintenance of healthy relationships.&rdquo;</div>' +
-  '<div class="outcome-focus">Focus: <b>Select language to use when expressing needs, disagreement, and perspectives</b> &middot; <b>Reflect on the impacts of language used online and offline.</b></div></div></div>',
+      // 1 TITLE
+      '<div class="slide"><div class="launch-split">' +
+      '<div><div class="course-pill">HL9 &middot; O4 Communication &middot; Text Threads</div>' +
+      '<div class="big">Saying no<br>is hard.</div>' +
+      '<div class="big-sub">Today we practice how.</div></div>' +
+      '<img class="launch-art" src="assets/launch_hero.jpg" alt="Teen holding smartphone calmly in school hallway">' +
+      '</div>' +
+      '<div class="outcome-box"><div class="outcome-tag">Outcome 4 &middot; Communication in Healthy Relationships</div>' +
+      '<div class="outcome-text">&ldquo;Learners will develop communication skills that support the growth and maintenance of healthy relationships.&rdquo;</div>' +
+      '<div class="outcome-focus">Focus: <b>Select language to use when expressing needs, disagreement, and perspectives</b> &middot; <b>Reflect on the impacts of language used online and offline.</b></div></div></div>',
 
-  // 2 WHY TEXT IS HARD
-  '<div class="slide"><div class="slide-num">Why texts are the hardest place to say no</div>' +
-  '<div class="big" style="font-size:3.4rem;">Saying &ldquo;no&rdquo; over text<br>plays by different rules.</div>' +
-  '<div class="pill-row">' +
-  '<div class="word-card"><div class="w">NO VOICE</div><div class="d">You hear a friendly or casual tone in your head, but the reader only sees flat words on a screen.</div><div class="x">&ldquo;k&rdquo; or &ldquo;nah&rdquo; can read as cold, angry, or rude</div></div>' +
-  '<div class="word-card"><div class="w">NO FACE</div><div class="d">There is no smile, shrug, or body language to soften a boundary, so a normal &ldquo;no&rdquo; gets misread as hostility and sparks a fight.</div><div class="x">What you meant &ne; what they heard</div></div>' +
-  '<div class="word-card"><div class="w">IT STAYS</div><div class="d">Unlike a hallway talk that fades, a text can be screenshotted into a group chat, so people either cave in to avoid drama or snap back and leave permanent receipts.</div><div class="x">One bad text can travel the whole school</div></div>' +
-  '</div></div>',
+      // 2 WHY TEXT IS HARD
+      '<div class="slide"><div class="slide-num">Why texts are the hardest place to say no</div>' +
+      '<div class="big" style="font-size:3.4rem;">Saying &ldquo;no&rdquo; over text<br>plays by different rules.</div>' +
+      '<div class="pill-row">' +
+      '<div class="word-card"><div class="w">NO VOICE</div><div class="d">You hear a friendly or casual tone in your head, but the reader only sees flat words on a screen.</div><div class="x">&ldquo;k&rdquo; or &ldquo;nah&rdquo; can read as cold, angry, or rude</div></div>' +
+      '<div class="word-card"><div class="w">NO FACE</div><div class="d">There is no smile, shrug, or body language to soften a boundary, so a normal &ldquo;no&rdquo; gets misread as hostility and sparks a fight.</div><div class="x">What you meant &ne; what they heard</div></div>' +
+      '<div class="word-card"><div class="w">IT STAYS</div><div class="d">Unlike a hallway talk that fades, a text can be screenshotted into a group chat, so people either cave in to avoid drama or snap back and leave permanent receipts.</div><div class="x">One bad text can travel the whole school</div></div>' +
+      '</div></div>',
 
-  // 3 ONLINE VS IN-PERSON PROS & CONS
-  '<div class="slide"><div class="slide-num">Class talk &middot; Online vs. in-person</div>' +
-  '<div class="big" style="font-size:3.1rem;">Text isn&rsquo;t all bad. Both have pros and cons.</div>' +
-  '<div class="pc-grid">' +
-    '<div class="pc-col pc-text">' +
+      // 3 ONLINE VS IN-PERSON PROS & CONS
+      '<div class="slide"><div class="slide-num">Class talk &middot; Online vs. in-person</div>' +
+      '<div class="big" style="font-size:3.1rem;">Text isn&rsquo;t all bad. Both have pros and cons.</div>' +
+      '<div class="pc-grid">' +
+      '<div class="pc-col pc-text">' +
       '<div class="pc-head">Text / Online</div>' +
       '<div class="pc-lbl pro">Pros</div>' +
       '<ul class="pc-list">' +
-        '<li>Built-in pause button: time to cool down and draft a clear &ldquo;no&rdquo;</li>' +
-        '<li>Less physical pressure or intimidation</li>' +
-        '<li>Receipts: creates proof if someone is pressuring or harassing you</li>' +
+      '<li>Built-in pause button: time to cool down and draft a clear &ldquo;no&rdquo;</li>' +
+      '<li>Less physical pressure or intimidation</li>' +
+      '<li>Receipts: creates proof if someone is pressuring or harassing you</li>' +
       '</ul>' +
       '<div class="pc-lbl con">Cons</div>' +
       '<ul class="pc-list">' +
-        '<li>No vocal tone or body language (&ldquo;k&rdquo; starts fights)</li>' +
-        '<li>Easier to type harsher things than you&rsquo;d ever say face-to-face</li>' +
-        '<li>Permanent and shareable (screenshots, group-chat pile-ons)</li>' +
+      '<li>No vocal tone or body language (&ldquo;k&rdquo; starts fights)</li>' +
+      '<li>Easier to type harsher things than you&rsquo;d ever say face-to-face</li>' +
+      '<li>Permanent and shareable (screenshots, group-chat pile-ons)</li>' +
       '</ul>' +
-    '</div>' +
-    '<div class="pc-col pc-live">' +
+      '</div>' +
+      '<div class="pc-col pc-live">' +
       '<div class="pc-head">In-Person / Voice</div>' +
       '<div class="pc-lbl pro">Pros</div>' +
       '<ul class="pc-list">' +
-        '<li>Voice and facial cues prevent tone misunderstandings</li>' +
-        '<li>Faster empathy and real conflict repair</li>' +
-        '<li>Can&rsquo;t be screenshotted and dropped into a group chat</li>' +
+      '<li>Voice and facial cues prevent tone misunderstandings</li>' +
+      '<li>Faster empathy and real conflict repair</li>' +
+      '<li>Can&rsquo;t be screenshotted and dropped into a group chat</li>' +
       '</ul>' +
       '<div class="pc-lbl con">Cons</div>' +
       '<ul class="pc-list">' +
-        '<li>On-the-spot pressure: harder to say no when someone is right there</li>' +
-        '<li>Easy to blurt something out when emotions spike</li>' +
-        '<li>No written record if someone later denies what they said</li>' +
+      '<li>On-the-spot pressure: harder to say no when someone is right there</li>' +
+      '<li>Easy to blurt something out when emotions spike</li>' +
+      '<li>No written record if someone later denies what they said</li>' +
       '</ul>' +
-    '</div>' +
-  '</div>' +
-  '<div class="switch-bar"><b>Discuss:</b> When should a text thread switch to a call or in-person talk, and when is it smarter to keep it in text?</div>' +
-  '</div>',
+      '</div>' +
+      '</div>' +
+      '<div class="switch-bar"><b>Discuss:</b> When should a text thread switch to a call or in-person talk, and when is it smarter to keep it in text?</div>' +
+      '</div>',
 
-  // 4 REAL-WORLD DEBATE: THE TEXT BREAKUP
-  '<div class="slide" style="padding:44px 56px;"><div class="slide-num" style="margin-bottom:14px;">Class debate &middot; Ending a relationship over text (in the news this week)</div>' +
-  '<div class="debate-split">' +
-    '<div class="clip-wrap"><img class="clip-img tall" src="assets/text_breakup_article.jpg" alt="News article: Is getting dumped by text message the new normal? Published Nov 29, 2026"></div>' +
-    '<div class="debate-stack">' +
-      '<div class="clip-wrap" style="padding:10px 14px;"><img class="clip-img" src="assets/ask_lisi_text_breakup.png" alt="Newspaper headline: My daughter\'s boyfriend broke up with her by text. Is this normal now? Ask Lisi"></div>' +
+      // 4 REAL-WORLD DEBATE: THE TEXT BREAKUP
+      '<div class="slide" style="padding:26px 40px;"><div class="slide-num" style="margin-bottom:10px;">Class debate &middot; Ending a relationship over text (in the news this week)</div>' +
+      '<div class="debate-split">' +
+      '<div class="clip-wrap"><img class="clip-img tall" src="assets/text_breakup_article.jpg" alt="News article: Is getting dumped by text message the new normal? Published Nov 29, 2026"></div>' +
+      '<div class="debate-stack">' +
+      '<div class="clip-wrap" style="padding:8px 12px;"><img class="clip-img" style="max-height:110px;width:auto;margin:0 auto;" src="assets/ask_lisi_text_breakup.png" alt="Newspaper headline: My daughter\'s boyfriend broke up with her by text. Is this normal now? Ask Lisi"></div>' +
       '<div class="debate-card"><div class="dk">Question 1</div><div class="dq">Normal now, or disrespectful?</div><div class="dn">Does it depend on how long two people dated, or is a text breakup always a dodge?</div></div>' +
       '<div class="debate-card"><div class="dk">Question 2</div><div class="dq">When is text actually the safer choice?</div><div class="dn">What if the other person gets aggressive, won&rsquo;t accept &ldquo;no,&rdquo; or makes in-person feel unsafe?</div></div>' +
       '<div class="debate-card"><div class="dk">Question 3</div><div class="dq">What words actually work?</div><div class="dn">How do you end things clearly and respectfully without ghosting, attacking, or leaving false hope?</div></div>' +
-    '</div>' +
-  '</div></div>',
+      '</div>' +
+      '</div></div>',
 
-  // 5 THREE WAYS A REPLY LANDS
-  '<div class="slide"><div class="top-split">' +
-  '<div><div class="slide-num">Three ways a reply lands</div>' +
-  '<div class="big" style="font-size:3.1rem;">One pushy text, three ways to reply</div>' +
-  '<div class="setup-line"><b>The setup:</b> a friend keeps pushing: &ldquo;just come for 10 minutes&rdquo;</div></div>' +
-  '<img class="launch-art" src="assets/launch_three_ways.jpg" alt="Teen weighing how to reply to incoming text messages">' +
-  '</div>' +
-  '<div class="pill-row">' +
-  '<div class="word-card wc-pass"><div class="w">GIVING IN</div><div class="d">Passive: you drop your boundary just to stop the pressure, even though you do not want to go.</div><div class="x">&ldquo;fine&hellip; 10 minutes&hellip;&rdquo;</div></div>' +
-  '<div class="word-card wc-agg"><div class="w">ATTACKING</div><div class="d">Aggressive: you snap back and insult the other person, turning a simple no into a fight.</div><div class="x">&ldquo;stop texting me, you&rsquo;re annoying&rdquo;</div></div>' +
-  '<div class="word-card wc-assert"><div class="w">CLEAR AND CALM</div><div class="d">Assertive: you hold your boundary in plain words without apologizing or attacking.</div><div class="x">&ldquo;can&rsquo;t tonight. see you at school&rdquo;</div></div>' +
-  '</div></div>',
+      // 5 THREE WAYS A REPLY LANDS
+      '<div class="slide"><div class="top-split">' +
+      '<div><div class="slide-num">Three ways a reply lands</div>' +
+      '<div class="big" style="font-size:3.1rem;">One pushy text, three ways to reply</div>' +
+      '<div class="setup-line"><b>The setup:</b> a friend keeps pushing: &ldquo;just come for 10 minutes&rdquo;</div></div>' +
+      '<img class="launch-art" src="assets/launch_three_ways.jpg" alt="Teen weighing how to reply to incoming text messages">' +
+      '</div>' +
+      '<div class="pill-row">' +
+      '<div class="word-card wc-pass"><div class="w">GIVING IN</div><div class="d">Passive: you drop your boundary just to stop the pressure, even though you do not want to go.</div><div class="x">&ldquo;fine&hellip; 10 minutes&hellip;&rdquo;</div></div>' +
+      '<div class="word-card wc-agg"><div class="w">ATTACKING</div><div class="d">Aggressive: you snap back and insult the other person, turning a simple no into a fight.</div><div class="x">&ldquo;stop texting me, you&rsquo;re annoying&rdquo;</div></div>' +
+      '<div class="word-card wc-assert"><div class="w">CLEAR AND CALM</div><div class="d">Assertive: you hold your boundary in plain words without apologizing or attacking.</div><div class="x">&ldquo;can&rsquo;t tonight. see you at school&rdquo;</div></div>' +
+      '</div></div>',
 
-  // 6 THE AUTOPSY STEPS
-  '<div class="slide"><div class="slide-num">The autopsy &middot; four steps</div>' +
-  '<div class="big" style="font-size:3.4rem;">How the Text-Thread Autopsy works</div>' +
-  '<div class="launch-split" style="margin-top:16px;">' +
-  '<div class="steps" style="margin-top:0;">' +
-  '<div class="step-row"><div class="step-k">1</div><div class="step-v">Open your table packet</div><div class="step-d">All 6 chats are right at your desk (no wall walk today). Work in pairs, about 4 to 5 minutes per chat.</div></div>' +
-  '<div class="step-row"><div class="step-k">2</div><div class="step-v">Read what they want</div><div class="step-d">One line on your sheet: what is this person actually asking for?</div></div>' +
-  '<div class="step-row"><div class="step-k">3</div><div class="step-v">Write your reply</div><div class="step-d">What you would actually send. Two lines on your sheet.</div></div>' +
-  '<div class="step-row"><div class="step-k">4</div><div class="step-v">Circle how it lands</div><div class="step-d">Giving in / Attacking / Clear and calm.</div></div>' +
-  '</div>' +
-  '<img class="launch-art" src="assets/launch_pair_work.jpg" alt="Two classmates working together on the text packet and worksheet">' +
-  '</div></div>',
+      // 6 THE AUTOPSY STEPS
+      '<div class="slide"><div class="slide-num">The autopsy &middot; four steps</div>' +
+      '<div class="big" style="font-size:3.4rem;">How the Text-Thread Autopsy works</div>' +
+      '<div class="launch-split" style="margin-top:16px;">' +
+      '<div class="steps" style="margin-top:0;">' +
+      '<div class="step-row"><div class="step-k">1</div><div class="step-v">Open your table packet</div><div class="step-d">All 6 chats are right at your desk (no wall walk today). Work in pairs, about 4 to 5 minutes per chat.</div></div>' +
+      '<div class="step-row"><div class="step-k">2</div><div class="step-v">Read what they want</div><div class="step-d">One line on your sheet: what is this person actually asking for?</div></div>' +
+      '<div class="step-row"><div class="step-k">3</div><div class="step-v">Write your reply</div><div class="step-d">What you would actually send. Two lines on your sheet.</div></div>' +
+      '<div class="step-row"><div class="step-k">4</div><div class="step-v">Circle how it lands</div><div class="step-d">Giving in / Attacking / Clear and calm.</div></div>' +
+      '</div>' +
+      '<img class="launch-art" src="assets/launch_pair_work.jpg" alt="Two classmates working together on the text packet and worksheet">' +
+      '</div></div>',
 
-  // 7 THE RULES
-  '<div class="slide"><div class="slide-num">The rules</div>' +
-  '<div class="big" style="font-size:3.4rem;">Three ground rules before we start</div>' +
-  '<div class="steps">' +
-  '<div class="step-row"><div class="step-k">&#9733;</div><div class="step-v">Never share real chats</div><div class="step-d">every chat today is invented. keep it that way: yours and anyone&rsquo;s</div></div>' +
-  '<div class="step-row"><div class="step-k">&#9998;</div><div class="step-v">Write first, talk after</div><div class="step-d">your own reply is on paper before anyone shows you a good one</div></div>' +
-  '<div class="step-row"><div class="step-k">&#9635;</div><div class="step-v">Sheets collected, then reveal</div><div class="step-d">the reveal deck shows the good versions, after your sheet is in</div></div>' +
-  '</div></div>',
+      // 7 THE RULES
+      '<div class="slide"><div class="slide-num">The rules</div>' +
+      '<div class="big" style="font-size:3.4rem;">Three ground rules before we start</div>' +
+      '<div class="steps">' +
+      '<div class="step-row"><div class="step-k">&#9733;</div><div class="step-v">Never share real chats</div><div class="step-d">every chat today is invented. keep it that way: yours and anyone&rsquo;s</div></div>' +
+      '<div class="step-row"><div class="step-k">&#9998;</div><div class="step-v">Write first, talk after</div><div class="step-d">your own reply is on paper before anyone shows you a good one</div></div>' +
+      '<div class="step-row"><div class="step-k">&#9635;</div><div class="step-v">Sheets collected, then reveal</div><div class="step-d">the reveal deck shows the good versions, after your sheet is in</div></div>' +
+      '</div></div>',
 
   // 8 HOW TODAY RUNS
   '<div class="slide"><div class="slide-num">How today runs &middot; 60 min</div>' +
@@ -243,31 +714,32 @@ var DECK = [
   '<div class="switch-bar" style="margin-top:26px;"><b>Important:</b> You do NOT owe an excuse or an alternative when someone pushes a hard boundary (like Chat 3). Sometimes <b>&ldquo;No, I&rsquo;m not going&rdquo;</b> is the whole reply.<br><span style="color:var(--text-muted);font-size:.95rem;">Sheets in at 0:40 (marked /12) before the reveal deck opens.</span></div></div>'
 ];
 
-var cur = 0;
-function render() {
-  document.getElementById('deck').innerHTML = DECK.join('');
-}
-function show(i) {
-  var s = document.querySelectorAll('.slide');
-  if (i < 0) i = 0;
-  if (i >= s.length) i = s.length - 1;
-  for (var k = 0; k < s.length; k++) s[k].classList.remove('active');
-  s[i].classList.add('active');
-  cur = i;
-  document.getElementById('prog').style.width = ((i + 1) / s.length * 100) + '%';
-  document.getElementById('count').textContent = (i + 1) + ' / ' + s.length;
-  document.getElementById('prev').disabled = (i === 0);
-  document.getElementById('next').disabled = (i === s.length - 1);
-}
-function step(d) { show(cur + d); }
-document.getElementById('prev').onclick = function() { step(-1); };
-document.getElementById('next').onclick = function() { step(1); };
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); step(1); }
-  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
-});
-render();
-show(0);
-</script>
+    var cur = 0;
+    function render() {
+      document.getElementById('deck').innerHTML = DECK.join('');
+    }
+    function show(i) {
+      var s = document.querySelectorAll('.slide');
+      if (i < 0) i = 0;
+      if (i >= s.length) i = s.length - 1;
+      for (var k = 0; k < s.length; k++) s[k].classList.remove('active');
+      s[i].classList.add('active');
+      cur = i;
+      document.getElementById('prog').style.width = ((i + 1) / s.length * 100) + '%';
+      document.getElementById('count').textContent = (i + 1) + ' / ' + s.length;
+      document.getElementById('prev').disabled = (i === 0);
+      document.getElementById('next').disabled = (i === s.length - 1);
+    }
+    function step(d) { show(cur + d); }
+    document.getElementById('prev').onclick = function () { step(-1); };
+    document.getElementById('next').onclick = function () { step(1); };
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); step(1); }
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+    });
+    render();
+    show(0);
+  </script>
 </body>
+
 </html>
