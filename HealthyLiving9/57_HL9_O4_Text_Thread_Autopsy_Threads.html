@@ -1,162 +1,462 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HL9 O4: Text-Thread Autopsy - The Chats</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Roboto+Slab:wght@700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
-<style>
-    :root { --text-dark:#000000; --text-muted:#3a3a3a; --border:#000000; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:'Inter',-apple-system,sans-serif; color:var(--text-dark); background:#dde3ea; line-height:1.4; padding:18px; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HL9 O4: Text-Thread Autopsy - The Chats</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Roboto+Slab:wght@700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --text-dark: #000000;
+            --text-muted: #3a3a3a;
+            --border: #000000;
+        }
 
-    .bar { max-width:960px; margin:0 auto 16px auto; background:#fff; border:2px solid var(--border); padding:10px 16px; border-radius:6px; display:flex; justify-content:space-between; align-items:center; gap:16px; }
-    .btn-print { background:#000; color:#fff; border:2px solid #000; padding:8px 16px; font-weight:700; border-radius:4px; cursor:pointer; font-size:.9rem; }
-    .bar-note { font-size:.82rem; color:var(--text-muted); }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-    .page { max-width:960px; margin:0 auto 22px auto; background:#fff; border:2px solid var(--border); padding:20px 24px; box-shadow:0 4px 12px rgba(0,0,0,.13); page-break-after:always; }
-    .page:last-of-type { page-break-after:auto; }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            color: var(--text-dark);
+            background: #dde3ea;
+            line-height: 1.4;
+            padding: 18px;
+        }
 
-    .page-header { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2.5px solid var(--text-dark); padding-bottom:8px; margin-bottom:12px; }
-    .page-header h1 { font-family:'Roboto Slab',Georgia,serif; font-size:1.25rem; font-weight:800; }
-    .page-header p { font-size:.8rem; color:var(--text-muted); margin-top:2px; }
-    .outcome-line { font-size:.68rem; color:#333; margin-top:3px; max-width:640px; }
-    .side-tag { text-align:right; font-family:'JetBrains Mono',monospace; font-size:.74rem; font-weight:800; border:1.5px solid #000; padding:3px 8px; background:#f0f0f0; white-space:nowrap; }
+        .bar {
+            max-width: 960px;
+            margin: 0 auto 16px auto;
+            background: #fff;
+            border: 2px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
 
-    .thread { border:2px dashed #555; border-radius:8px; padding:14px 16px; margin-bottom:14px; background:#fff; break-inside:avoid; }
-    .thread:last-of-type { margin-bottom:0; }
-    .t-head { display:flex; align-items:baseline; gap:10px; margin-bottom:8px; }
-    .t-num { font-family:'JetBrains Mono',monospace; font-size:.72rem; font-weight:800; background:#efefef; border:1.5px solid #000; border-radius:4px; padding:1px 8px; letter-spacing:.06em; }
-    .t-title { font-family:'Roboto Slab',Georgia,serif; font-size:1.15rem; font-weight:800; }
-    .t-where { margin-left:auto; font-size:.72rem; color:#333; font-style:italic; }
+        .btn-print {
+            background: #000;
+            color: #fff;
+            border: 2px solid #000;
+            padding: 8px 16px;
+            font-weight: 700;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: .9rem;
+        }
 
-    .chat { border:1.5px solid #999; border-radius:8px; background:#fafafa; padding:10px 12px; }
-    .bub { border:2px solid #000; border-radius:10px; padding:5px 10px 6px 10px; margin:5px 0; max-width:82%; background:#fff; font-size:.88rem; }
-    .bub .who { display:block; font-family:'JetBrains Mono',monospace; font-size:.6rem; font-weight:800; letter-spacing:.05em; margin-bottom:2px; color:#000; }
-    .bub.in { margin-right:auto; border-radius:10px 10px 10px 2px; }
-    .bub.out { margin-left:auto; border-radius:10px 2px 10px 10px; background:#ededed; text-align:left; }
-    .bub.star { outline:3px solid #000; outline-offset:2px; }
-    .bub.star .who::after { content:"  \2605 REPLY TO THIS"; }
+        .bar-note {
+            font-size: .82rem;
+            color: var(--text-muted);
+        }
 
-    .teach-strip { border:1.5px solid var(--border); border-radius:6px; background:#f8f8f8; padding:8px 12px; font-size:.78rem; margin-top:12px; }
-    .teach-strip b { font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:.05em; }
+        .page {
+            max-width: 960px;
+            margin: 0 auto 22px auto;
+            background: #fff;
+            border: 2px solid var(--border);
+            padding: 20px 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .13);
+            page-break-after: always;
+        }
 
-    .sheet-foot { display:flex; justify-content:space-between; gap:12px; border-top:1px solid #ccc; margin-top:14px; padding-top:6px; font-size:6.5pt; color:#555; }
-    .sheet-foot .mid { font-style:italic; text-align:center; }
+        .page:last-of-type {
+            page-break-after: auto;
+        }
 
-    @media print {
-        body { background:#fff; padding:0; }
-        .bar { display:none; }
-        .page { border:none; box-shadow:none; max-width:100%; margin:0; padding:12mm 10mm; }
-        .thread { border:2px dashed #999; }
-    }
-</style>
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2.5px solid var(--text-dark);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+
+        .page-header h1 {
+            font-family: 'Roboto Slab', Georgia, serif;
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .page-header p {
+            font-size: .8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .outcome-line {
+            font-size: .68rem;
+            color: #333;
+            margin-top: 3px;
+            max-width: 640px;
+        }
+
+        .side-tag {
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .74rem;
+            font-weight: 800;
+            border: 1.5px solid #000;
+            padding: 3px 8px;
+            background: #f0f0f0;
+            white-space: nowrap;
+        }
+
+        .thread {
+            border: 2px dashed #555;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            background: #fff;
+            break-inside: avoid;
+        }
+
+        .thread:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .t-head {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .t-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .72rem;
+            font-weight: 800;
+            background: #efefef;
+            border: 1.5px solid #000;
+            border-radius: 4px;
+            padding: 1px 8px;
+            letter-spacing: .06em;
+        }
+
+        .t-title {
+            font-family: 'Roboto Slab', Georgia, serif;
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        .t-where {
+            margin-left: auto;
+            font-size: .72rem;
+            color: #333;
+            font-style: italic;
+        }
+
+        .chat {
+            border: 1.5px solid #999;
+            border-radius: 8px;
+            background: #fafafa;
+            padding: 10px 12px;
+        }
+
+        .bub {
+            border: 2px solid #000;
+            border-radius: 10px;
+            padding: 5px 10px 6px 10px;
+            margin: 5px 0;
+            max-width: 82%;
+            background: #fff;
+            font-size: .88rem;
+        }
+
+        .bub .who {
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .6rem;
+            font-weight: 800;
+            letter-spacing: .05em;
+            margin-bottom: 2px;
+            color: #000;
+        }
+
+        .bub.in {
+            margin-right: auto;
+            border-radius: 10px 10px 10px 2px;
+        }
+
+        .bub.out {
+            margin-left: auto;
+            border-radius: 10px 2px 10px 10px;
+            background: #ededed;
+            text-align: left;
+        }
+
+        .bub.star {
+            outline: 3px solid #000;
+            outline-offset: 2px;
+        }
+
+        .bub.star .who::after {
+            content: "  \2605 REPLY TO THIS";
+        }
+
+        .teach-strip {
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            background: #f8f8f8;
+            padding: 8px 12px;
+            font-size: .78rem;
+            margin-top: 12px;
+        }
+
+        .teach-strip b {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .72rem;
+            letter-spacing: .05em;
+        }
+
+        .sheet-foot {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            border-top: 1px solid #ccc;
+            margin-top: 14px;
+            padding-top: 6px;
+            font-size: 6.5pt;
+            color: #555;
+        }
+
+        .sheet-foot .mid {
+            font-style: italic;
+            text-align: center;
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+                margin: 0;
+            }
+
+            .bar {
+                display: none;
+            }
+
+            .page {
+                border: none;
+                box-shadow: none;
+                max-width: none;
+                margin: 0;
+                width: 210mm;
+                height: 297mm;
+                padding: 10mm 12mm 9mm 12mm;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                overflow: hidden;
+                page-break-after: always;
+                break-after: page;
+            }
+
+            .page:last-of-type {
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            .page-header {
+                padding-bottom: 5px;
+                margin-bottom: 7px;
+            }
+
+            .page-header h1 {
+                font-size: 1.12rem;
+            }
+
+            .page-header p {
+                font-size: .72rem;
+            }
+
+            .outcome-line {
+                font-size: .62rem;
+                line-height: 1.25;
+            }
+
+            .thread {
+                border: 1.5px solid #333;
+                padding: 8px 11px;
+                margin-bottom: 7px;
+            }
+
+            .t-head {
+                margin-bottom: 5px;
+            }
+
+            .t-title {
+                font-size: 1.02rem;
+            }
+
+            .chat {
+                padding: 6px 9px;
+            }
+
+            .bub {
+                padding: 3px 8px 4px 8px;
+                margin: 3.5px 0;
+                font-size: .82rem;
+                line-height: 1.25;
+            }
+
+            .bub .who {
+                font-size: .56rem;
+                margin-bottom: 1px;
+            }
+
+            .teach-strip {
+                padding: 6px 10px;
+                font-size: .73rem;
+                margin-top: 4px;
+            }
+
+            .sheet-foot {
+                margin-top: 6px;
+                padding-top: 4px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-<div class="bar">
-    <div class="bar-note"><b>Teacher:</b> print 1 double-sided sheet (2 pages = all 6 chats) per pair or table pod. No cutting or wall walk needed. All chats are invented.</div>
-    <button class="btn-print" onclick="window.print()">Print</button>
-</div>
+    <div class="bar">
+        <div class="bar-note"><b>Teacher:</b> print 1 double-sided sheet (2 pages = all 6 chats) per pair or table pod.
+            No cutting or wall walk needed. All chats are invented.</div>
+        <button class="btn-print" onclick="window.print()">Print</button>
+    </div>
 
-<div class="page">
-    <div class="page-header">
-        <div class="header-title-block">
-            <h1>Text-Thread Autopsy: The Chats</h1>
-            <p>Healthy Living 9 &middot; O4 Communication &middot; Saying no is hard: today we practice how</p>
-        <p class="outcome-line">O4: Learners will develop communication skills that support the growth and maintenance of healthy relationships. Focus: Select language to use when expressing needs, disagreement, and perspectives &middot; Reflect on the impacts of language used online and offline.</p>
+    <div class="page">
+        <div class="page-header">
+            <div class="header-title-block">
+                <h1>Text-Thread Autopsy: The Chats</h1>
+                <p>Healthy Living 9 &middot; O4 Communication &middot; Saying no is hard: today we practice how</p>
+                <p class="outcome-line">O4: Learners will develop communication skills that support the growth and
+                    maintenance of healthy relationships. Focus: Select language to use when expressing needs,
+                    disagreement, and perspectives &middot; Reflect on the impacts of language used online and offline.
+                </p>
+            </div>
+            <div class="side-tag">TABLE PACKET &middot; CHATS 1-3</div>
         </div>
-        <div class="side-tag">TABLE PACKET &middot; CHATS 1-3</div>
-    </div>
 
-    <div class="thread">
-        <div class="t-head"><span class="t-num">CHAT 1</span><span class="t-title">The &ldquo;K&rdquo;</span><span class="t-where">1-on-1 text &middot; Sam &amp; you (you were at dinner, tapped fast)</span></div>
-        <div class="chat">
-            <div class="bub in"><span class="who">SAM</span>guess what!! i made the team!!</div>
-            <div class="bub in"><span class="who">SAM</span>tell me!! say something!!</div>
-            <div class="bub out"><span class="who">YOU</span>k</div>
-            <div class="bub in"><span class="who">SAM</span>??? rude much</div>
-            <div class="bub in star"><span class="who">SAM</span>seriously. answer me properly.</div>
+        <div class="thread">
+            <div class="t-head"><span class="t-num">CHAT 1</span><span class="t-title">The &ldquo;K&rdquo;</span><span
+                    class="t-where">1-on-1 text &middot; Sam &amp; you (you were at dinner, tapped fast)</span></div>
+            <div class="chat">
+                <div class="bub in"><span class="who">SAM</span>guess what!! i made the team!!</div>
+                <div class="bub in"><span class="who">SAM</span>tell me!! say something!!</div>
+                <div class="bub out"><span class="who">YOU</span>k</div>
+                <div class="bub in"><span class="who">SAM</span>??? rude much</div>
+                <div class="bub in star"><span class="who">SAM</span>seriously. answer me properly.</div>
+            </div>
         </div>
-    </div>
 
-    <div class="thread">
-        <div class="t-head"><span class="t-num">CHAT 2</span><span class="t-title">The Movie Plan</span><span class="t-where">group chat &middot; Alex, Marcus, and you (Priya)</span></div>
-        <div class="chat">
-            <div class="bub in"><span class="who">ALEX</span>movie thursday 7pm my place</div>
-            <div class="bub out"><span class="who">YOU (PRIYA)</span>can&rsquo;t, mom said no to school nights</div>
-            <div class="bub in"><span class="who">ALEX</span>come on priya it&rsquo;s just a movie</div>
-            <div class="bub in"><span class="who">MARCUS</span>yeah priya come, everyone&rsquo;s going</div>
-            <div class="bub in star"><span class="who">ALEX</span>priya?? say yes</div>
+        <div class="thread">
+            <div class="t-head"><span class="t-num">CHAT 2</span><span class="t-title">The Movie Plan</span><span
+                    class="t-where">group chat &middot; Alex, Marcus, and you (Priya)</span></div>
+            <div class="chat">
+                <div class="bub in"><span class="who">ALEX</span>movie thursday 7pm my place</div>
+                <div class="bub out"><span class="who">YOU (PRIYA)</span>can&rsquo;t, mom said no to school nights</div>
+                <div class="bub in"><span class="who">ALEX</span>come on priya it&rsquo;s just a movie</div>
+                <div class="bub in"><span class="who">MARCUS</span>yeah priya come, everyone&rsquo;s going</div>
+                <div class="bub in star"><span class="who">ALEX</span>priya?? say yes</div>
+            </div>
         </div>
-    </div>
 
-    <div class="thread">
-        <div class="t-head"><span class="t-num">CHAT 3</span><span class="t-title">The Party Text</span><span class="t-where">1-on-1 text &middot; from someone older you barely know</span></div>
-        <div class="chat">
-            <div class="bub in"><span class="who">???</span>party saturday, lake house, parents away</div>
-            <div class="bub in"><span class="who">???</span>older crew is bringing drinks + vapes lol</div>
-            <div class="bub in star"><span class="who">???</span>you coming or what</div>
+        <div class="thread">
+            <div class="t-head"><span class="t-num">CHAT 3</span><span class="t-title">The Party Text</span><span
+                    class="t-where">1-on-1 text &middot; from someone older you barely know</span></div>
+            <div class="chat">
+                <div class="bub in"><span class="who">???</span>party saturday, lake house, parents away</div>
+                <div class="bub in"><span class="who">???</span>older crew is bringing drinks + vapes lol</div>
+                <div class="bub in star"><span class="who">???</span>you coming or what</div>
+            </div>
         </div>
-    </div>
 
-    <div class="teach-strip"><b>&#9733; = THE MESSAGE YOU REPLY TO.</b> On your sheet: what do they actually want (one line), then your reply (two lines), then circle how your reply lands. All chats are made up: never post or share real ones.</div>
+        <div class="teach-strip"><b>&#9733; = THE MESSAGE YOU REPLY TO.</b> On your sheet: what do they actually want
+            (one line), then your reply (two lines), then circle how your reply lands. All chats are made up: never post
+            or share real ones.</div>
 
-    <div class="sheet-foot">
-        <div>HL9 &middot; O4 &middot; Text-Thread Autopsy: The Chats</div>
-        <div class="mid">made with GLM5.3, Minimax 3 and Gemini</div>
-        <div>table packet &middot; p1/2</div>
-    </div>
-</div>
-
-<div class="page">
-    <div class="page-header">
-        <div class="header-title-block">
-            <h1>Text-Thread Autopsy: The Chats</h1>
-            <p>Healthy Living 9 &middot; O4 Communication &middot; Saying no is hard: today we practice how</p>
-        <p class="outcome-line">O4: Learners will develop communication skills that support the growth and maintenance of healthy relationships. Focus: Select language to use when expressing needs, disagreement, and perspectives &middot; Reflect on the impacts of language used online and offline.</p>
-        </div>
-        <div class="side-tag">TABLE PACKET &middot; CHATS 4-6</div>
-    </div>
-
-    <div class="thread">
-        <div class="t-head"><span class="t-num">CHAT 4</span><span class="t-title">The Joke That Landed Wrong</span><span class="t-where">class group chat &middot; after the bell (Riley is in the chat)</span></div>
-        <div class="chat">
-            <div class="bub in"><span class="who">MARCUS</span>did you see what riley wore today, so bad lol</div>
-            <div class="bub in"><span class="who">JORDAN</span>haha everyone in 3rd period was laughing, even you</div>
-            <div class="bub in star"><span class="who">RILEY</span>seriously?? you too??</div>
+        <div class="sheet-foot">
+            <div>HL9 &middot; O4 &middot; Text-Thread Autopsy: The Chats</div>
+            <div class="mid">made with GLM5.3, Minimax 3 and Gemini</div>
+            <div>table packet &middot; p1/2</div>
         </div>
     </div>
 
-    <div class="thread">
-        <div class="t-head"><span class="t-num">CHAT 5</span><span class="t-title">The Family Group Chat</span><span class="t-where">family chat &middot; Mom, Dad, Uncle, you</span></div>
-        <div class="chat">
-            <div class="bub in"><span class="who">MOM</span>where r u</div>
-            <div class="bub in"><span class="who">UNCLE</span>out past curfew??</div>
-            <div class="bub in star"><span class="who">MOM</span>answer your mother</div>
+    <div class="page">
+        <div class="page-header">
+            <div class="header-title-block">
+                <h1>Text-Thread Autopsy: The Chats</h1>
+                <p>Healthy Living 9 &middot; O4 Communication &middot; Saying no is hard: today we practice how</p>
+                <p class="outcome-line">O4: Learners will develop communication skills that support the growth and
+                    maintenance of healthy relationships. Focus: Select language to use when expressing needs,
+                    disagreement, and perspectives &middot; Reflect on the impacts of language used online and offline.
+                </p>
+            </div>
+            <div class="side-tag">TABLE PACKET &middot; CHATS 4-6</div>
+        </div>
+
+        <div class="thread">
+            <div class="t-head"><span class="t-num">CHAT 4</span><span class="t-title">The Joke That Landed
+                    Wrong</span><span class="t-where">class group chat &middot; after the bell (Riley is in the
+                    chat)</span></div>
+            <div class="chat">
+                <div class="bub in"><span class="who">MARCUS</span>did you see what riley wore today, so bad lol</div>
+                <div class="bub in"><span class="who">JORDAN</span>haha everyone in 3rd period was laughing, even you
+                </div>
+                <div class="bub in star"><span class="who">RILEY</span>seriously?? you too??</div>
+            </div>
+        </div>
+
+        <div class="thread">
+            <div class="t-head"><span class="t-num">CHAT 5</span><span class="t-title">The Family Group Chat</span><span
+                    class="t-where">family chat &middot; Mom, Dad, Uncle, you</span></div>
+            <div class="chat">
+                <div class="bub in"><span class="who">MOM</span>where r u</div>
+                <div class="bub in"><span class="who">UNCLE</span>out past curfew??</div>
+                <div class="bub in star"><span class="who">MOM</span>answer your mother</div>
+            </div>
+        </div>
+
+        <div class="thread">
+            <div class="t-head"><span class="t-num">CHAT 6</span><span class="t-title">The 10 Minutes</span><span
+                    class="t-where">1-on-1 text &middot; Sam &amp; you</span></div>
+            <div class="chat">
+                <div class="bub out"><span class="who">YOU</span>can&rsquo;t tonight</div>
+                <div class="bub in"><span class="who">SAM</span>just come for 10 min</div>
+                <div class="bub in"><span class="who">SAM</span>10 min then my mom can drive you home</div>
+                <div class="bub in star"><span class="who">SAM</span>please??</div>
+            </div>
+        </div>
+
+        <div class="teach-strip"><b>CHAT 6 GETS TWO REPLIES ON YOUR SHEET:</b> your answer to &ldquo;please??&rdquo; AND
+            what you send when they ask again. Same situation, twice: what changes?</div>
+
+        <div class="sheet-foot">
+            <div>HL9 &middot; O4 &middot; Text-Thread Autopsy: The Chats</div>
+            <div class="mid">made with GLM5.3, Minimax 3 and Gemini</div>
+            <div>table packet &middot; p2/2</div>
         </div>
     </div>
-
-    <div class="thread">
-        <div class="t-head"><span class="t-num">CHAT 6</span><span class="t-title">The 10 Minutes</span><span class="t-where">1-on-1 text &middot; Sam &amp; you</span></div>
-        <div class="chat">
-            <div class="bub out"><span class="who">YOU</span>can&rsquo;t tonight</div>
-            <div class="bub in"><span class="who">SAM</span>just come for 10 min</div>
-            <div class="bub in"><span class="who">SAM</span>10 min then my mom can drive you home</div>
-            <div class="bub in star"><span class="who">SAM</span>please??</div>
-        </div>
-    </div>
-
-    <div class="teach-strip"><b>CHAT 6 GETS TWO REPLIES ON YOUR SHEET:</b> your answer to &ldquo;please??&rdquo; AND what you send when they ask again. Same situation, twice: what changes?</div>
-
-    <div class="sheet-foot">
-        <div>HL9 &middot; O4 &middot; Text-Thread Autopsy: The Chats</div>
-        <div class="mid">made with GLM5.3, Minimax 3 and Gemini</div>
-        <div>table packet &middot; p2/2</div>
-    </div>
-</div>
 
 </body>
+
 </html>
