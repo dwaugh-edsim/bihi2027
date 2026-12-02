@@ -2519,9 +2519,10 @@
 
       var Q = new URLSearchParams(location.search);
       var OFFPROD = location.hostname !== 'dwaugh-edsim.github.io';
+      var TRY_MODE = Q.has('try');
       var DEMO = Q.has('demo') && OFFPROD;
       var SELFTEST = Q.has('selftest') && OFFPROD;
-      var skipNet = DEMO || SELFTEST;
+      var skipNet = TRY_MODE || DEMO || SELFTEST;
 
       function returnUrl() {
         return location.origin.indexOf(ALLOWED_ORIGIN) === 0 ? location.href.split('#')[0] : null;
@@ -3059,7 +3060,10 @@
         });
         startLeaderboardPoll();
 
-        if (identity && identity.email && identity.sig) {
+        if (TRY_MODE) {
+          identity = { email: 'guest.teacher@preview', ts: Date.now(), sig: 'demo' };
+          enterApp();
+        } else if (identity && identity.email && identity.sig) {
           enterApp();
         } else {
           el('gate').style.display = 'flex';
@@ -3109,12 +3113,19 @@
       function enterApp() {
         el('gate').style.display = 'none';
         el('app').style.display = 'flex';
-        el('hudWho').textContent = skipNet ? 'Demo Ex.' : GEO_ENGINE.formatDisplayName(identity.email);
-        var isTeacher = skipNet || (identity && identity.email && identity.email.toLowerCase() === 'dwaugh@gnspes.ca');
+        el('hudWho').textContent = TRY_MODE ? 'Guest Teacher' : (skipNet ? 'Demo Ex.' : GEO_ENGINE.formatDisplayName(identity.email));
+        var isTeacher = !TRY_MODE && (skipNet || (identity && identity.email && identity.email.toLowerCase() === 'dwaugh@gnspes.ca'));
         el('teacherResetBtn').style.display = isTeacher ? 'inline-block' : 'none';
         el('teacherPassBtn').style.display = isTeacher ? 'inline-block' : 'none';
         el('teacherPanelBtn').style.display = isTeacher ? 'inline-block' : 'none';
+        if (TRY_MODE) {
+          var secEl = el('sectionSel');
+          if (secEl && secEl.parentElement) secEl.parentElement.style.display = 'none';
+        }
         restoreFromServer();
+        if (TRY_MODE) {
+          state.section = 'Preview';
+        }
         if (Q.get('autostart') && OFFPROD) {
           setTimeout(startRound, 200);
           return;
@@ -3444,7 +3455,13 @@
         var box = el('boardList');
         if (!box) return;
 
-        if (el('boardControls')) el('boardControls').style.display = boardTab === 'class' ? 'flex' : 'none';
+        if (el('boardControls')) el('boardControls').style.display = (boardTab === 'class' && !TRY_MODE) ? 'flex' : 'none';
+
+        if (TRY_MODE) {
+          if (el('boardCount')) el('boardCount').textContent = 'Preview';
+          box.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);padding:8px 4px">Teacher Preview mode — class leaderboard and student names are hidden.</div>';
+          return;
+        }
         if (el('boardScoreLegend')) el('boardScoreLegend').style.display = boardTab === 'class' ? 'block' : 'none';
         if (el('boardPrivacyRow')) el('boardPrivacyRow').style.display = boardTab === 'class' ? 'flex' : 'none';
 
@@ -3468,7 +3485,13 @@
           return;
         }
 
-        if (el('boardControls')) el('boardControls').style.display = boardTab === 'class' ? 'flex' : 'none';
+        if (el('boardControls')) el('boardControls').style.display = (boardTab === 'class' && !TRY_MODE) ? 'flex' : 'none';
+
+        if (TRY_MODE) {
+          if (el('boardCount')) el('boardCount').textContent = 'Preview';
+          box.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);padding:8px 4px">Teacher Preview mode — class leaderboard and student names are hidden.</div>';
+          return;
+        }
 
         if (remoteLeaderboard && remoteLeaderboard.length) {
           if (el('boardCount')) {
