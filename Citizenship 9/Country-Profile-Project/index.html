@@ -1751,7 +1751,8 @@
 
     var Q = new URLSearchParams(location.search);
     var OFFPROD = location.hostname !== "dwaugh-edsim.github.io";
-    var SKIPNET = Q.has("demo") && OFFPROD;
+    var TRY_MODE = Q.has("try");
+    var SKIPNET = TRY_MODE || (Q.has("demo") && OFFPROD);
 
     var identity = null;
     var selectedSection = "";
@@ -2069,6 +2070,25 @@
             if (p && p.email && p.sig) identity = p;
           }
         } catch (e) {}
+      }
+      if (TRY_MODE) {
+        identity = { email: "guest.teacher@preview", ts: Date.now(), sig: "demo" };
+        displayName = "Guest Teacher";
+        selectedSection = "Preview";
+        document.getElementById("app-who").textContent = displayName;
+        document.getElementById("app-sec-pill").textContent = "Teacher Preview";
+        var secSel = document.getElementById("bid-section");
+        if (secSel) {
+          secSel.innerHTML = '<option value="Preview">Teacher Preview (no class)</option>';
+          secSel.value = "Preview";
+          secSel.disabled = true;
+        }
+        setSync("Teacher Preview", "warn");
+        showScreen("app");
+        renderPublishedAwards();
+        var hashTab = (location.hash || "").replace(/^#/, "");
+        showTab(VALID_TABS.indexOf(hashTab) >= 0 ? hashTab : "overview");
+        return;
       }
       if (SKIPNET) {
         identity = { email: "preview.student@gnspes.ca", ts: Date.now(), sig: "demo" };

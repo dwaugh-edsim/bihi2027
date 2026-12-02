@@ -663,7 +663,8 @@ const Clinic = (function(){
 
   const Q = new URLSearchParams(location.search);
   const OFFPROD = location.hostname !== 'dwaugh-edsim.github.io';
-  const SKIPNET = (Q.has('demo') && OFFPROD) || !HAS_VAULT;
+  const TRY_MODE = Q.has('try');
+  const SKIPNET = TRY_MODE || (Q.has('demo') && OFFPROD) || !HAS_VAULT;
 
   const CAFE_ASSET_BASE = '../../HealthyLiving8/Unit%202%20-%20Nutrition/CafeteriaRush/assets/';
   const DEPTS = {
@@ -722,6 +723,12 @@ const Clinic = (function(){
     const m = (location.hash||'').match(/[#&]r8id=([^&]+)/);
     if(m){ try{ const parsed=JSON.parse(atobUrl(m[1])); if(parsed && parsed.email && parsed.sig){ identity=parsed; sessionStorage.setItem(ID_KEY, JSON.stringify(identity)); } }catch(e){} history.replaceState(null,'',location.pathname+location.search); }
     if(!identity){ try{ const s=sessionStorage.getItem(ID_KEY); if(s){ const parsed=JSON.parse(s); if(parsed && parsed.email && parsed.sig) identity=parsed; else sessionStorage.removeItem(ID_KEY); } }catch(e){} }
+    if(TRY_MODE){
+      identity = { email:'guest.teacher@preview', ts:Date.now(), sig:'demo' };
+      profile.section = 'Preview';
+      showApp();
+      return;
+    }
     if(SKIPNET){ identity = { email:'preview.doctor@gnspes.ca', ts:Date.now(), sig:'demo' }; }
     if(identity && identity.email && identity.sig){ showApp(); }
     else {
@@ -760,9 +767,15 @@ const Clinic = (function(){
   function showApp(){
     el('gate').style.display='none';
     el('app').style.display='flex';
-    el('who').textContent = formatDisplayName(identity.email);
+    el('who').textContent = TRY_MODE ? 'Guest Teacher' : formatDisplayName(identity.email);
     const sel = el('sectionSel');
-    sel.innerHTML = '<option value="">Section?</option>' + SECTIONS.map(s=>'<option>'+s+'</option>').join('');
+    if(TRY_MODE){
+      profile.section = 'Preview';
+      sel.style.display = 'none';
+      if(el('secWarn')) el('secWarn').style.display = 'none';
+    } else {
+      sel.innerHTML = '<option value="">Section?</option>' + SECTIONS.map(s=>'<option>'+s+'</option>').join('');
+    }
     const syncSecUi = ()=>{
       const missing = !profile.section;
       sel.classList.toggle('need', missing);
@@ -770,9 +783,10 @@ const Clinic = (function(){
     };
     sel.onchange = ()=>{ profile.section = sel.value; syncSecUi(); saveProfile(); loadLeaderboard(); };
     if(SKIPNET){
-      setSync('PREVIEW MODE','warn');
+      setSync(TRY_MODE ? 'TEACHER PREVIEW' : 'PREVIEW MODE','warn');
       syncSecUi();
       updateLobbyStats();
+      loadLeaderboard();
       goLobby();
       return;
     }
@@ -834,7 +848,9 @@ const Clinic = (function(){
   function loadLeaderboard(){
     const box = el('lbList');
     if(SKIPNET){
-      box.innerHTML = '<div style="color:var(--muted);font-size:.82rem">Preview Mode active. Deploy <code>oncall_vault.gs</code> and paste its /exec URL to enable live class leaderboards!</div>';
+      box.innerHTML = TRY_MODE
+        ? '<div style="color:var(--muted);font-size:.82rem">Teacher Preview mode — class leaderboard and student names are hidden.</div>'
+        : '<div style="color:var(--muted);font-size:.82rem">Preview Mode active. Deploy <code>oncall_vault.gs</code> and paste its /exec URL to enable live class leaderboards!</div>';
       return;
     }
     el('lbTitle').textContent = 'Class Leaderboard' + (profile.section ? ' · ' + profile.section : '');
