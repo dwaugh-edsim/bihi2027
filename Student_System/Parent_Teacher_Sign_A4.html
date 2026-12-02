@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mr Waugh - Parent-Teacher Sign (A4)</title>
+  <style>
+    :root {
+      --ink: #000000;
+      --paper: #ffffff;
+      --muted: #3f3f46;
+      --tint: #f4f4f5;
+      --rule: #d4d4d8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #27272a;
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+      min-height: 100vh;
+    }
+
+    /* Screen-only toolbar */
+    .toolbar {
+      position: sticky;
+      top: 12px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      width: 100%;
+      max-width: 297mm;
+      background: #18181b;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+    }
+
+    .toolbar-info {
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .toolbar-info span {
+      color: #a1a1aa;
+      font-weight: 400;
+      margin-left: 8px;
+      font-size: 0.82rem;
+    }
+
+    .btn-print {
+      background: #ffffff;
+      color: #000000;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 18px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-print:hover {
+      background: #e4e4e7;
+    }
+
+    /* Exact A4 Landscape Sheet */
+    .sheet {
+      width: 297mm;
+      height: 210mm;
+      background: var(--paper);
+      padding: 12mm 14mm 10mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Outer architectural double frame */
+    .frame {
+      flex: 1;
+      border: 3.5px solid var(--ink);
+      padding: 10mm 12mm 8mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .frame::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px solid var(--ink);
+      pointer-events: none;
+    }
+
+    /* Top Header Band */
+    .top-band {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 4.5mm;
+    }
+
+    .event-pill {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 11pt;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 2.2mm 5mm;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .room-tag {
+      font-size: 13pt;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 1.8mm 5mm;
+    }
+
+    /* Hero Name Block */
+    .hero {
+      text-align: center;
+      padding: 6mm 0 5mm;
+    }
+
+    .hero-name {
+      font-size: 86pt;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .hero-rule {
+      width: 58mm;
+      height: 2.2mm;
+      background: var(--ink);
+      margin: 5mm auto 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Courses Grid */
+    .courses {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7mm;
+      margin: 2mm 0 4mm;
+    }
+
+    .course-card {
+      border: 2.5px solid var(--ink);
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6mm 4mm;
+      position: relative;
+    }
+
+    .course-card-bar {
+      width: 100%;
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 10pt;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 1.8mm 0;
+      position: absolute;
+      top: 0;
+      left: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .course-code {
+      margin-top: 5mm;
+      font-size: 38pt;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+
+    .course-title {
+      margin-top: 2mm;
+      font-size: 13pt;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* Bottom Footer inside frame */
+    .bottom-band {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1.5px solid var(--ink);
+      padding-top: 3.5mm;
+      font-size: 11pt;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .welcome-msg {
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5pt;
+      font-weight: 700;
+    }
+
+    .ai-note {
+      font-size: 7.5pt;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        min-height: 0;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .sheet {
+        box-shadow: none;
+        width: 297mm;
+        height: 210mm;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div class="toolbar-info">
+      Mr Waugh - Parent-Teacher Sign
+      <span>A4 Landscape, Black &amp; White</span>
+    </div>
+    <button class="btn-print" onclick="window.print()">Print Sign (A4)</button>
+  </div>
+
+  <main class="sheet">
+    <div class="frame">
+      <header class="top-band">
+        <div class="event-pill">Parent-Teacher</div>
+        <div class="room-tag">Room 8</div>
+      </header>
+
+      <section class="hero">
+        <h1 class="hero-name">Mr Waugh</h1>
+        <div class="hero-rule"></div>
+      </section>
+
+      <section class="courses" aria-label="Courses taught">
+        <div class="course-card">
+          <div class="course-card-bar">Grade 8</div>
+          <div class="course-code">HL8</div>
+          <div class="course-title">Healthy Living 8</div>
+        </div>
+
+        <div class="course-card">
+          <div class="course-card-bar">Grade 9</div>
+          <div class="course-code">Cit 9</div>
+          <div class="course-title">Citizenship 9</div>
+        </div>
+
+        <div class="course-card">
+          <div class="course-card-bar">Grade 9</div>
+          <div class="course-code">HL9</div>
+          <div class="course-title">Healthy Living 9</div>
+        </div>
+      </section>
+
+      <footer class="bottom-band">
+        <div class="welcome-msg">Welcome! Please come on in.</div>
+        <div class="ai-note">made with GLM5.3, Minimax 3 and Gemini</div>
+      </footer>
+    </div>
+  </main>
+
+</body>
+</html>
