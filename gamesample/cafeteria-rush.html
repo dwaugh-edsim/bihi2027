@@ -1,0 +1,2832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base href="../HealthyLiving8/Unit%202%20-%20Nutrition/CafeteriaRush/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cafeteria Rush - HL8 &amp; HL9 Nutrition &amp; Food Labels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Roboto+Slab:wght@700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f4f2ec; --surface:#ffffff; --panel:#fcfbf8; --line:#d8d3c8;
+    --ink:#18181b; --muted:#57534e;
+    --accent:#1d4ed8; --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
+    --veg:#16a34a; --pro:#dc2626; --grain:#d97706; --drink:#0284c7;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; background:var(--bg); color:var(--ink); font-family:'Inter',system-ui,sans-serif; }
+  button, input, select { font-family:inherit; }
+
+  /* START SCREEN - ARCADE KITCHEN */
+  #startScreen {
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
+    background:
+      linear-gradient(160deg, rgba(15, 23, 42, 0.72) 0%, rgba(120, 53, 15, 0.58) 100%),
+      url('assets/splash_hero.jpg') center/cover no-repeat fixed;
+  }
+  .start-card {
+    max-width:940px; width:100%; background:#ffffff; border:3px solid #18181b;
+    border-radius:22px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  .splash-banner {
+    position:relative; height:215px; overflow:hidden;
+    background:url('assets/splash_hero.jpg') center 42%/cover no-repeat;
+    display:flex; flex-direction:column; justify-content:flex-end; padding:22px 30px;
+  }
+  .splash-banner::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(15,23,42,0.12) 0%, rgba(15,23,42,0.78) 85%, rgba(15,23,42,0.92) 100%);
+  }
+  .splash-banner > * { position:relative; z-index:2; }
+  .pill-top {
+    display:inline-flex; align-items:center; gap:6px; align-self:flex-start;
+    font-family:'JetBrains Mono',monospace; font-size:.72rem; font-weight:800;
+    background:#fbbf24; color:#18181b; border:2px solid #18181b; padding:4px 11px;
+    border-radius:999px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px;
+    box-shadow:0 3px 0 #18181b;
+  }
+  .start-card h1 {
+    font-family:'Roboto Slab',serif; font-size:clamp(2rem, 4.4vw, 2.85rem); font-weight:900;
+    line-height:1.05; color:#fff; text-shadow:0 3px 12px rgba(0,0,0,.55);
+  }
+  .splash-chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .sp-chip {
+    font-family:'JetBrains Mono',monospace; font-size:.7rem; font-weight:800;
+    background:rgba(255,255,255,0.18); backdrop-filter:blur(6px); color:#fff;
+    border:1px solid rgba(255,255,255,0.35); padding:3px 10px; border-radius:999px;
+  }
+  .start-body { padding:22px 30px 26px; }
+  .start-sub { font-size:.96rem; color:var(--muted); font-weight:600; margin-top:0; max-width:780px; }
+
+  .auth-bar {
+    margin-top:14px; padding:12px 14px; background:#f8fafc; border:2px solid #e2e8f0;
+    border-radius:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .howto-strip {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px;
+  }
+  @media (max-width:760px) { .howto-strip { grid-template-columns:1fr; } }
+  .howto-step {
+    background:#fffbeb; border:1.5px solid #fde68a; border-radius:10px; padding:10px 12px;
+    font-size:.8rem; font-weight:600; color:#451a03; line-height:1.38;
+  }
+  .howto-step b { display:block; font-family:'JetBrains Mono',monospace; font-size:.7rem; text-transform:uppercase; color:#b45309; margin-bottom:2px; }
+  .coach-bar {
+    display:none; background:linear-gradient(90deg, #fef3c7 0%, #fde68a 100%);
+    border:2px solid #d97706; border-radius:12px; padding:7px 12px;
+    font-size:.81rem; font-weight:800; color:#78350f;
+    align-items:center; gap:10px; box-shadow:0 3px 10px rgba(217,119,6,0.18);
+  }
+  .coach-bar.show { display:flex; }
+  .coach-avatar {
+    width:42px; height:42px; border-radius:50%; object-fit:cover;
+    border:2.5px solid #b45309; background:#fff; flex-shrink:0;
+    box-shadow:0 2px 6px rgba(0,0,0,0.2);
+  }
+  .tier-badge-sm {
+    width:22px; height:22px; border-radius:50%; object-fit:cover;
+    border:1.5px solid rgba(255,255,255,0.55); vertical-align:middle; margin-right:6px;
+  }
+  .hud-chip.tier { display:inline-flex; align-items:center; }
+  .tier-toast {
+    position:fixed; top:58px; left:50%; transform:translateX(-50%) translateY(-18px);
+    z-index:160; display:none; align-items:center; gap:12px;
+    background:linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color:#fff;
+    border:3px solid #fbbf24; border-radius:16px; padding:10px 18px;
+    box-shadow:0 14px 36px rgba(0,0,0,0.45);
+    opacity:0; transition:transform .28s ease, opacity .28s ease;
+  }
+  .tier-toast.show { display:flex; opacity:1; transform:translateX(-50%) translateY(0); }
+  .tier-toast img { width:52px; height:52px; border-radius:50%; border:2.5px solid #fbbf24; object-fit:cover; }
+  .tier-toast .tt-k { font-family:'JetBrains Mono',monospace; font-size:.68rem; font-weight:800; color:#fbbf24; text-transform:uppercase; }
+  .tier-toast .tt-v { font-family:'Roboto Slab',serif; font-size:1.08rem; font-weight:900; }
+  .score-burst {
+    position:absolute; left:50%; top:46%; transform:translate(-50%,-50%);
+    pointer-events:none; z-index:40; font-family:'Roboto Slab',serif; font-weight:900;
+    font-size:2rem; color:#fef08a; text-shadow:0 3px 0 #14532d, 0 6px 18px rgba(0,0,0,0.45);
+    animation:burstUp .95s ease-out forwards;
+  }
+  @keyframes burstUp {
+    0% { opacity:0; transform:translate(-50%,-20%) scale(0.6); }
+    25% { opacity:1; transform:translate(-50%,-55%) scale(1.12); }
+    100% { opacity:0; transform:translate(-50%,-125%) scale(0.98); }
+  }
+  .confetti-bit {
+    position:absolute; width:9px; height:9px; border-radius:2px; pointer-events:none; z-index:39;
+    animation:confFall .9s ease-out forwards;
+  }
+  @keyframes confFall {
+    0% { opacity:1; transform:translate(0,0) rotate(0deg) scale(1); }
+    100% { opacity:0; transform:translate(var(--dx), var(--dy)) rotate(340deg) scale(0.5); }
+  }
+  @keyframes readyPulse {
+    0%, 100% { box-shadow:0 4px 0 #14532d, 0 0 0 0 rgba(34,197,94,0.55); }
+    50% { box-shadow:0 4px 0 #14532d, 0 0 0 9px rgba(34,197,94,0); }
+  }
+  .btn-serve.ready { animation:readyPulse 1.25s infinite; }
+  .ceramic-plate.plate-ready {
+    box-shadow:
+      0 0 0 5px #4ade80,
+      0 0 28px rgba(74,222,128,0.55),
+      0 12px 28px rgba(0,0,0,0.45),
+      inset 0 0 0 2px #cbd5e1;
+  }
+  .nf-diet {
+    margin-top:9px; padding:8px 10px; border-radius:6px; font-size:.79rem; font-weight:700;
+    background:#eff6ff; border-left:4px solid var(--accent); color:#1e3a8a; line-height:1.4;
+  }
+  .nf-diet.warn { background:#fef2f2; border-left-color:var(--bad); color:#7f1d1d; }
+  .chef-inp {
+    padding:8px 12px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:.9rem;
+    font-weight:700; background:#fff;
+  }
+  .btn-signin {
+    background:#2563eb; color:#fff; border:2px solid #1e40af; border-radius:9px; padding:8px 15px;
+    font-weight:800; font-size:.86rem; cursor:pointer; box-shadow:0 2px 0 #1e40af;
+  }
+  .btn-signin:hover { filter:brightness(1.08); transform:translateY(-1px); }
+  .auth-status { font-family:'JetBrains Mono',monospace; font-size:.75rem; font-weight:800; color:var(--ok); }
+
+  .mode-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:16px; }
+  @media (max-width:760px) { .mode-grid { grid-template-columns:1fr; } .splash-banner { height:185px; padding:18px 20px; } .start-body { padding:18px 20px; } }
+  .mode-btn {
+    text-align:left; background:#fff; border:2.5px solid #18181b; border-radius:14px;
+    padding:16px 18px; cursor:pointer; box-shadow:0 4px 0 #18181b;
+    transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+    display:flex; flex-direction:column;
+  }
+  .mode-btn:hover { transform:translateY(-3px); box-shadow:0 7px 0 #18181b; }
+  .mode-btn:active { transform:translateY(1px); box-shadow:0 2px 0 #18181b; }
+  .mode-btn.primary {
+    background:linear-gradient(135deg, #ea580c 0%, #c2410c 100%); color:#fff;
+    border-color:#7c2d12; box-shadow:0 4px 0 #7c2d12;
+  }
+  .mode-btn.primary:hover { box-shadow:0 7px 0 #7c2d12; filter:brightness(1.04); }
+  .mode-btn.ladder { background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-color:#15803d; box-shadow:0 4px 0 #15803d; }
+  .mode-btn.ladder:hover { box-shadow:0 7px 0 #15803d; }
+  .mode-btn.practice { background:linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-color:#1d4ed8; box-shadow:0 4px 0 #1d4ed8; }
+  .mode-btn.practice:hover { box-shadow:0 7px 0 #1d4ed8; }
+  .mode-btn .m-tag { font-family:'JetBrains Mono',monospace; font-size:.69rem; font-weight:800; text-transform:uppercase; color:var(--warn); }
+  .mode-btn.primary .m-tag { color:#fef08a; }
+  .mode-btn.ladder .m-tag { color:#15803d; }
+  .mode-btn.practice .m-tag { color:#1d4ed8; }
+  .mode-btn h3 { font-family:'Roboto Slab',serif; font-size:1.25rem; font-weight:900; margin:4px 0 6px; }
+  .mode-btn p { font-size:.84rem; color:var(--muted); font-weight:600; line-height:1.4; flex:1; }
+  .mode-btn.primary p { color:#ffedd5; }
+  .mode-go {
+    margin-top:10px; font-family:'JetBrains Mono',monospace; font-size:.72rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:.06em; opacity:.9;
+  }
+
+  .outcome-foot {
+    margin-top:18px; padding-top:12px; border-top:1.5px solid var(--line);
+    font-size:.81rem; color:var(--muted); font-weight:600;
+  }
+  .outcome-foot b { color:var(--ink); }
+
+  /* GAME HUD & ARENA */
+  #gameScreen {
+    display:none; height:100vh; flex-direction:column; overflow:hidden;
+    background:
+      linear-gradient(180deg, rgba(15,23,42,0.38) 0%, rgba(15,23,42,0.52) 100%),
+      url('assets/kitchen_bg.jpg?v=20261127a') center/cover no-repeat;
+    transition:box-shadow .3s ease;
+  }
+  #gameScreen.fever {
+    box-shadow:inset 0 0 0 5px #f59e0b, inset 0 0 42px rgba(245,158,11,0.42);
+  }
+  .hud-chip.fever {
+    display:none; background:linear-gradient(90deg, #f59e0b, #ef4444); color:#fff;
+    border-color:#fef08a; animation:feverPulse .8s ease-in-out infinite alternate;
+  }
+  #gameScreen.fever .hud-chip.fever { display:inline-flex; }
+  @keyframes feverPulse { from { transform:scale(1); } to { transform:scale(1.06); } }
+
+  /* CUSTOMER SPEECH BUBBLE + PATIENCE BAR + TASTE STARS */
+  .cust-bubble {
+    margin-top:6px; padding:5px 10px; border-radius:9px;
+    background:#f8fafc; border:1.5px solid #cbd5e1;
+    font-size:.77rem; font-weight:700; color:#334155;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+  }
+  .cust-bubble.yum { background:#dcfce7; border-color:#16a34a; color:#14532d; }
+  .cust-bubble.warn { background:#fef3c7; border-color:#d97706; color:#78350f; }
+  .cust-bubble.mad { background:#fee2e2; border-color:#dc2626; color:#7f1d1d; }
+  .patience-track {
+    height:6px; width:100%; background:#e2e8f0; border-radius:999px;
+    overflow:hidden; margin-top:7px; display:none;
+  }
+  .patience-track.show { display:block; }
+  .patience-fill {
+    height:100%; width:100%; background:#16a34a;
+    transition:width .9s linear, background-color .3s ease;
+  }
+  .patience-fill.mid { background:#f59e0b; }
+  .patience-fill.low { background:#dc2626; }
+  .taste-pill {
+    font-family:'JetBrains Mono',monospace; font-size:.7rem; font-weight:800;
+    padding:3px 9px; border-radius:999px; border:1.5px solid rgba(255,255,255,0.22);
+    background:rgba(15,23,42,0.7); color:#fef08a; white-space:nowrap;
+  }
+  .taste-pill.yum { background:#15803d; border-color:#4ade80; color:#fff; }
+  .taste-pill.ok { background:#1e3a8a; border-color:#60a5fa; color:#e0f2fe; }
+  .taste-pill.gross { background:#991b1b; border-color:#f87171; color:#fef2f2; animation:feverPulse .6s ease-in-out infinite alternate; }
+  .food-card.restock { opacity:.48; background:#f1f5f9; border-style:dashed; }
+  .food-card.restock .fc-add { background:#94a3b8; cursor:not-allowed; }
+  .restock-tag {
+    display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.6rem; font-weight:800;
+    background:#e2e8f0; color:#475569; padding:1px 5px; border-radius:4px; margin-right:4px;
+  }
+
+  /* LABEL SHOWDOWN DUEL MODAL */
+  .duel-card-wrap { max-width:700px; width:100%; background:#fff; border:3px solid #18181b; border-radius:16px; padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,.55); }
+  .duel-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0; }
+  @media (max-width:640px) { .duel-grid { grid-template-columns:1fr; } }
+  .duel-opt {
+    text-align:left; background:#f8fafc; border:2.5px solid #cbd5e1; border-radius:13px;
+    padding:12px; cursor:pointer; transition:transform .12s, border-color .12s, background .12s;
+  }
+  .duel-opt:hover:not(:disabled) { transform:translateY(-2px); border-color:var(--accent); background:#eff6ff; }
+  .duel-opt.ok { border-color:var(--ok); background:#dcfce7; }
+  .duel-opt.bad { border-color:var(--bad); background:#fee2e2; }
+  .duel-top { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .duel-top img { width:54px; height:54px; border-radius:10px; object-fit:cover; border:2px solid #cbd5e1; background:#fff; }
+  .duel-name { font-family:'Roboto Slab',serif; font-weight:900; font-size:.98rem; line-height:1.2; }
+  .duel-stats { font-family:'JetBrains Mono',monospace; font-size:.71rem; color:#334155; display:grid; gap:3px; }
+  .duel-ing { font-size:.73rem; color:#57534e; margin-top:6px; border-top:1px dashed #cbd5e1; padding-top:5px; }
+
+  /* CUSTOMER PREF CHIPS + CHEF CAREER CARD + TROPHY TOAST */
+  .cust-prefs { display:flex; gap:6px; flex-wrap:wrap; margin-top:5px; }
+  .pref-chip {
+    font-family:'JetBrains Mono',monospace; font-size:.66rem; font-weight:800;
+    padding:2px 7px; border-radius:999px; border:1px solid;
+  }
+  .pref-chip.like { background:#dcfce7; border-color:#86efac; color:#14532d; }
+  .pref-chip.dislike { background:#fee2e2; border-color:#fca5a5; color:#7f1d1d; }
+
+  .chef-card {
+    margin-top:12px; padding:12px 14px; border-radius:12px;
+    background:#f8fafc; border:2px solid #cbd5e1;
+  }
+  .chef-card-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .chef-lvl-wrap { display:flex; align-items:center; gap:10px; }
+  .hat-badge {
+    width:38px; height:38px; border-radius:50%; border:2.5px solid #18181b;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono',monospace; font-size:.74rem; font-weight:900;
+    box-shadow:0 3px 0 #18181b; flex-shrink:0;
+  }
+  .xp-track { height:8px; width:100%; background:#e2e8f0; border-radius:999px; overflow:hidden; margin:8px 0 6px; border:1px solid #cbd5e1; }
+  .xp-fill { height:100%; background:linear-gradient(90deg, #16a34a, #2563eb); width:0%; transition:width .35s ease; }
+  .trophy-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(128px, 1fr)); gap:6px; margin-top:8px; }
+  .trophy-tile {
+    padding:6px 8px; border-radius:8px; border:1.5px solid #fbbf24; background:#fffbeb;
+    font-size:.71rem; font-weight:800; color:#78350f; display:flex; align-items:center; gap:6px;
+  }
+  .trophy-tile.locked { border-color:#cbd5e1; background:#f1f5f9; color:#94a3b8; filter:grayscale(1); opacity:.68; }
+  .trophy-dot { width:10px; height:10px; border-radius:50%; background:#f59e0b; flex-shrink:0; }
+  .trophy-tile.locked .trophy-dot { background:#94a3b8; }
+
+  .tier-toast.trophy { top:124px; border-color:#4ade80; }
+  .lb-row.me { background:#dcfce7; border-radius:6px; padding:6px 8px; color:#14532d; }
+  .end-career {
+    background:#f0fdf4; border:2px solid #86efac; border-radius:12px; padding:10px 14px;
+    margin-bottom:14px; font-size:.86rem; font-weight:700; color:#14532d;
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .hud {
+    background:linear-gradient(90deg, #0f172a 0%, #1e293b 100%); color:#fff;
+    padding:8px 16px; display:flex; align-items:center;
+    gap:10px; flex-wrap:wrap; flex-shrink:0; border-bottom:3px solid #ea580c;
+  }
+  .hud-brand { font-family:'Roboto Slab',serif; font-weight:900; font-size:1.04rem; letter-spacing:.02em; color:#fef08a; }
+  .hud-chip {
+    font-family:'JetBrains Mono',monospace; font-size:.8rem; font-weight:800;
+    background:#1e293b; border:1.5px solid #475569; padding:4px 10px; border-radius:8px;
+  }
+  .hud-chip.tier { color:#f472b6; border-color:#be185d; background:rgba(190,24,93,0.16); }
+  .hud-chip.timer { color:#fbbf24; border-color:#d97706; background:rgba(217,119,6,0.16); }
+  .hud-chip.timer.paused { color:#fde68a; border-color:#f59e0b; background:rgba(245,158,11,0.34); }
+  .hud-chip.score { color:#4ade80; border-color:#16a34a; background:rgba(22,163,74,0.16); }
+  .hud-chip.streak { color:#38bdf8; border-color:#0284c7; background:rgba(2,132,199,0.16); }
+  .hud-chip.sync { color:#94a3b8; font-size:.72rem; }
+  .hud-chip.sync.ok { color:#4ade80; border-color:#16a34a; }
+  .hud-spacer { flex:1; }
+  .hud-btn {
+    background:#334155; color:#f1f5f9; border:1px solid #64748b; border-radius:7px;
+    padding:5px 11px; font-size:.78rem; font-weight:700; cursor:pointer;
+  }
+  .hud-btn:hover { background:#475569; color:#fff; }
+
+  .arena {
+    flex:1; display:grid; grid-template-columns:1.08fr 1.12fr; gap:14px;
+    padding:10px 14px; overflow:hidden; min-height:0;
+  }
+  @media (max-width:960px) {
+    #gameScreen { height:auto; overflow:auto; }
+    .arena { grid-template-columns:1fr; overflow:visible; }
+  }
+
+  /* LEFT: TICKET + REAL CERAMIC PLATE TRAY */
+  .left-col { display:flex; flex-direction:column; gap:8px; min-height:0; overflow-y:auto; padding-right:2px; }
+  .curveball-bar {
+    display:none; background:linear-gradient(90deg, #fef2f2 0%, #fee2e2 100%);
+    border:2px solid var(--bad); border-radius:12px;
+    padding:7px 12px; font-size:.81rem; font-weight:700; color:#7f1d1d;
+    box-shadow:0 3px 10px rgba(185,28,28,0.18); align-items:center; gap:10px;
+  }
+  .curveball-bar.show { display:flex; }
+  .cb-ico {
+    width:44px; height:44px; border-radius:10px; object-fit:cover;
+    border:2px solid var(--bad); background:#fff; flex-shrink:0;
+  }
+  .curveball-bar b { font-family:'JetBrains Mono',monospace; font-size:.73rem; text-transform:uppercase; display:block; margin-bottom:2px; }
+
+  .ticket {
+    background:#fffdf0; border:2px solid #18181b; border-top:6px solid #f59e0b; border-radius:12px;
+    padding:10px 13px; box-shadow:0 4px 14px rgba(15,23,42,.10);
+  }
+  .ticket.boss { background:#fffbeb; border-color:#b45309; border-top-color:#dc2626; box-shadow:0 0 0 3px rgba(220,38,38,.18); }
+  .ticket-row { display:flex; align-items:flex-start; gap:11px; }
+  .t-avatar {
+    width:62px; height:62px; border-radius:14px; object-fit:cover;
+    border:2.5px solid #f59e0b; background:#fff; flex-shrink:0;
+    box-shadow:0 3px 10px rgba(15,23,42,0.18);
+  }
+  .ticket.boss .t-avatar { border-color:#dc2626; box-shadow:0 0 0 3px rgba(220,38,38,0.22); }
+  .ticket-main { flex:1; min-width:0; }
+  .ticket-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:3px; }
+  .t-badge {
+    font-family:'JetBrains Mono',monospace; font-size:.68rem; font-weight:800;
+    background:#18181b; color:#fbbf24; padding:2px 8px; border-radius:4px; text-transform:uppercase;
+  }
+  .ticket.boss .t-badge { background:#dc2626; color:#fff; }
+  .t-cust { font-size:.78rem; font-weight:700; color:var(--muted); }
+  .ticket h2 { font-family:'Roboto Slab',serif; font-size:1.18rem; font-weight:900; }
+  .ticket-brief { font-size:.83rem; font-weight:600; color:#3f3f46; margin-top:2px; }
+  .spec-list { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+  .spec-pill {
+    font-family:'JetBrains Mono',monospace; font-size:.69rem; font-weight:800;
+    padding:3px 8px; border-radius:6px; border:1.5px solid var(--line); background:#fff; color:var(--ink);
+  }
+  .spec-pill.ok { border-color:var(--ok); background:#dcfce7; color:#14532d; }
+  .spec-pill.bad { border-color:var(--bad); background:#fee2e2; color:#991b1b; }
+  .spec-pill.bonus { border-color:var(--accent); background:#dbeafe; color:#1e40af; }
+
+  /* REAL CAFETERIA TRAY + CERAMIC CANADA'S FOOD GUIDE PLATE */
+  .plate-box {
+    flex:1;
+    background:linear-gradient(145deg, #334155 0%, #1e293b 100%);
+    border:3px solid #0f172a;
+    border-radius:18px;
+    padding:10px 14px 12px;
+    display:flex; flex-direction:column; gap:8px; min-height:265px;
+    box-shadow:inset 0 2px 10px rgba(255,255,255,0.12), 0 8px 20px rgba(15,23,42,0.22);
+    transition:box-shadow .15s, border-color .15s;
+    position:relative;
+  }
+  .plate-box.drag-over {
+    border-color:#38bdf8;
+    box-shadow:0 0 0 4px rgba(56,189,248,0.45), inset 0 2px 14px rgba(56,189,248,0.25);
+  }
+  .plate-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .plate-head h3 { font-family:'Roboto Slab',serif; font-size:.92rem; font-weight:800; color:#f8fafc; }
+  .plate-totals {
+    font-family:'JetBrains Mono',monospace; font-size:.7rem; font-weight:800;
+    color:#fef08a; background:rgba(15,23,42,0.55); padding:3px 9px; border-radius:999px;
+    border:1px solid rgba(255,255,255,0.14);
+  }
+
+  .tray-surface {
+    flex:1; display:flex; align-items:center; justify-content:center; gap:16px; min-height:220px;
+  }
+  @media (max-width:620px) { .tray-surface { flex-direction:column; gap:10px; } }
+
+  /* THE REAL CERAMIC DINNER PLATE */
+  .ceramic-plate {
+    position:relative;
+    width:min(290px, 100%);
+    aspect-ratio:1 / 1;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 28%, #ffffff 0%, #f8fafc 68%, #e2e8f0 100%);
+    border:10px solid #f1f5f9;
+    box-shadow:
+      0 12px 28px rgba(0,0,0,0.45),
+      inset 0 0 0 2px #cbd5e1,
+      inset 0 6px 14px rgba(15,23,42,0.08);
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    grid-template-rows:1fr 1fr;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .plate-sec {
+    position:relative;
+    padding:10px 8px 8px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    overflow:hidden;
+  }
+  /* Left half = 1/2 Veg & Fruit */
+  .plate-sec.veg {
+    grid-column:1; grid-row:1 / span 2;
+    background:rgba(22,163,74,0.08);
+    border-right:2px dashed rgba(100,116,139,0.4);
+    padding-left:14px;
+  }
+  /* Top-right = 1/4 Whole Grains */
+  .plate-sec.grain {
+    grid-column:2; grid-row:1;
+    background:rgba(217,119,6,0.08);
+    border-bottom:2px dashed rgba(100,116,139,0.4);
+    padding-right:12px; padding-top:14px;
+  }
+  /* Bottom-right = 1/4 Protein */
+  .plate-sec.protein {
+    grid-column:2; grid-row:2;
+    background:rgba(220,38,38,0.08);
+    padding-right:12px; padding-bottom:14px;
+  }
+  .z-lbl {
+    font-family:'JetBrains Mono',monospace; font-size:.58rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:.04em; color:#475569;
+    background:rgba(255,255,255,0.85); padding:2px 6px; border-radius:999px;
+    pointer-events:none; text-align:center;
+  }
+  .plate-sec.veg .z-lbl { color:#15803d; }
+  .plate-sec.grain .z-lbl { color:#b45309; }
+  .plate-sec.protein .z-lbl { color:#b91c1c; }
+
+  .plate-items {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:5px;
+    max-width:100%;
+  }
+
+  /* DRINK COASTER + SIDES BESIDE THE PLATE */
+  .coaster-col {
+    display:flex; flex-direction:column; align-items:center; gap:8px; width:136px; flex-shrink:0;
+  }
+  .drink-coaster {
+    width:128px; min-height:128px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #e0f2fe 0%, #bae6fd 100%);
+    border:4px solid #38bdf8;
+    box-shadow:0 8px 18px rgba(0,0,0,0.35), inset 0 2px 6px rgba(255,255,255,0.6);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:10px 8px; gap:4px;
+  }
+  .drink-coaster .z-lbl { color:#0369a1; }
+  .tray-tip {
+    font-family:'JetBrains Mono',monospace; font-size:.6rem; color:#94a3b8;
+    text-align:center; line-height:1.35;
+  }
+
+  /* PLATED FOOD TOKENS */
+  @keyframes popFood {
+    0% { transform:scale(0.45); opacity:0; }
+    70% { transform:scale(1.09); opacity:1; }
+    100% { transform:scale(1); opacity:1; }
+  }
+  .plate-token {
+    position:relative; display:inline-flex; flex-direction:column; align-items:center;
+    cursor:pointer; animation:popFood .2s ease-out;
+  }
+  .plate-token img {
+    width:46px; height:46px; border-radius:50%; object-fit:cover;
+    border:2.5px solid #fff; box-shadow:0 3px 8px rgba(15,23,42,0.32);
+    transition:transform .12s ease, border-color .12s ease;
+    background:#fff;
+  }
+  .plate-token:hover img { transform:scale(1.1); border-color:#ef4444; }
+  .plate-token .pt-name {
+    font-size:.58rem; font-weight:800; color:#18181b;
+    background:rgba(255,255,255,0.92); padding:1px 5px; border-radius:4px;
+    max-width:74px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    margin-top:-6px; z-index:2; box-shadow:0 1px 3px rgba(0,0,0,0.18);
+  }
+  .plate-token .pt-x {
+    position:absolute; top:-3px; right:-3px; width:16px; height:16px; border-radius:50%;
+    background:#dc2626; color:#fff; font-size:.68rem; font-weight:900;
+    display:none; align-items:center; justify-content:center; line-height:1;
+    box-shadow:0 1px 4px rgba(0,0,0,0.3);
+  }
+  .plate-token:hover .pt-x { display:flex; }
+  .plate-token.trap img { border-color:var(--bad); box-shadow:0 0 0 2px var(--bad), 0 3px 10px rgba(185,28,28,.45); }
+  .plate-token.trap .pt-name { background:#fee2e2; color:#7f1d1d; }
+  .tray-empty { font-size:.64rem; color:#94a3b8; font-style:italic; text-align:center; }
+
+  .serve-bar { display:flex; gap:10px; align-items:center; }
+  .btn-clear {
+    background:#fff; color:var(--ink); border:2px solid #cbd5e1; border-radius:10px;
+    padding:10px 15px; font-weight:800; font-size:.86rem; cursor:pointer;
+  }
+  .btn-clear:hover { border-color:var(--ink); background:#f8fafc; }
+  .btn-serve {
+    flex:1; background:linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    color:#fff; border:2.5px solid #14532d; border-radius:10px;
+    padding:11px 18px; font-family:'Roboto Slab',serif; font-weight:900; font-size:1.08rem;
+    cursor:pointer; letter-spacing:.02em; box-shadow:0 4px 0 #14532d;
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .btn-serve:hover { filter:brightness(1.06); transform:translateY(-1px); box-shadow:0 5px 0 #14532d; }
+  .btn-serve:active { transform:translateY(2px); box-shadow:0 2px 0 #14532d; }
+
+  /* Chromebook / 1366x768 fit at 100% zoom (no Ctrl- needed) */
+  @media (max-height:760px) and (min-width:961px) {
+    .hud { padding:5px 12px; gap:7px; }
+    .hud-brand { font-size:.94rem; }
+    .hud-chip { padding:3px 8px; font-size:.74rem; }
+    .hud-btn { padding:4px 9px; font-size:.74rem; }
+    .arena { padding:6px 12px; gap:10px; }
+    .left-col { gap:6px; }
+    .ticket { padding:7px 10px; border-top-width:4px; }
+    .t-avatar { width:46px; height:46px; border-radius:10px; }
+    .ticket h2 { font-size:1.02rem; }
+    .ticket-brief { font-size:.77rem; }
+    .cust-bubble { margin-top:4px; padding:4px 8px; font-size:.74rem; }
+    .spec-list { margin-top:5px; gap:4px; }
+    .spec-pill { padding:2px 6px; font-size:.64rem; }
+    .coach-bar { padding:5px 10px; font-size:.76rem; }
+    .plate-box { min-height:0; padding:6px 10px 8px; gap:5px; border-radius:14px; }
+    .plate-head h3 { font-size:.84rem; }
+    .tray-surface { min-height:0; gap:12px; }
+    .ceramic-plate { width:min(220px, 33vh, 100%); border-width:7px; }
+    .plate-sec { padding:6px 5px; gap:2px; }
+    .plate-sec.veg { padding-left:10px; }
+    .plate-sec.grain { padding-right:8px; padding-top:10px; }
+    .plate-sec.protein { padding-right:8px; padding-bottom:10px; }
+    .z-lbl { font-size:.52rem; padding:1px 5px; }
+    .coaster-col { width:108px; gap:5px; }
+    .drink-coaster { width:100px; min-height:100px; padding:6px; }
+    .plate-token img { width:36px; height:36px; }
+    .plate-token .pt-name { font-size:.52rem; max-width:62px; }
+    .serve-bar { gap:8px; flex-shrink:0; }
+    .btn-clear { padding:7px 12px; font-size:.8rem; }
+    .btn-serve { padding:8px 14px; font-size:.96rem; }
+    .feedback-banner { padding:6px 10px; font-size:.78rem; }
+  }
+
+  .feedback-banner {
+    display:none; border-radius:10px; padding:9px 13px; font-size:.84rem; font-weight:800; line-height:1.4;
+  }
+  .feedback-banner.show { display:block; animation:popFood .22s ease; }
+  .feedback-banner.pass { background:#dcfce7; border:2px solid var(--ok); color:#14532d; }
+  .feedback-banner.fail { background:#fee2e2; border:2px solid var(--bad); color:#7f1d1d; }
+
+  /* RIGHT: PANTRY */
+  .right-col {
+    display:flex; flex-direction:column; gap:8px; min-height:0;
+    background:rgba(255,255,255,0.95); border:2px solid #cbd5e1; border-radius:16px; padding:11px;
+    box-shadow:0 6px 20px rgba(15,23,42,0.08);
+  }
+  .pantry-controls { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .search-inp {
+    flex:1; min-width:150px; padding:7px 11px; border:1.5px solid var(--line);
+    border-radius:8px; font-size:.86rem; font-weight:600;
+  }
+  .search-inp:focus { outline:none; border-color:var(--accent); }
+  .cat-tabs { display:flex; gap:5px; flex-wrap:wrap; }
+  .cat-tab {
+    background:#f4f4f5; color:var(--ink); border:1.5px solid var(--line); border-radius:6px;
+    padding:4px 9px; font-size:.74rem; font-weight:800; cursor:pointer;
+  }
+  .cat-tab.active { background:#18181b; color:#fff; border-color:#18181b; }
+  .tag-tab {
+    background:#fff; color:var(--muted); border:1px dashed var(--line); border-radius:6px;
+    padding:4px 8px; font-size:.72rem; font-weight:700; cursor:pointer;
+  }
+  .tag-tab.active { background:#eff6ff; color:var(--accent); border-color:var(--accent); border-style:solid; }
+
+  .pantry-grid {
+    flex:1; overflow-y:auto; display:grid; grid-template-columns:1fr 1fr; gap:7px;
+    align-content:start; padding-right:4px;
+  }
+  .food-card {
+    background:#fafaf9; border:1.5px solid var(--line); border-radius:9px; padding:7px 9px;
+    display:flex; align-items:center; gap:8px; cursor:grab; transition:border-color .12s, background .12s;
+  }
+  .food-card:hover { border-color:var(--accent); background:#eff6ff; }
+  .food-card.sold-out { opacity:.42; pointer-events:none; background:#f4f4f5; }
+  .fc-ico { width:44px; height:44px; border-radius:8px; object-fit:cover; background:#fff; border:1px solid var(--line); flex-shrink:0; }
+  .tray-ico { width:24px; height:24px; border-radius:5px; object-fit:cover; background:#fff; border:1px solid var(--line); flex-shrink:0; }
+  .nf-ico { width:54px; height:54px; border-radius:10px; object-fit:cover; background:#fff; border:1.5px solid var(--line); flex-shrink:0; }
+  .nf-title-row { display:flex; align-items:center; gap:12px; border-bottom:6px solid #000; padding-bottom:8px; }
+  .nf-title-row .nf-title { border-bottom:none; padding-bottom:0; }
+  .fc-info { flex:1; min-width:0; }
+  .fc-name { font-size:.8rem; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fc-meta { font-family:'JetBrains Mono',monospace; font-size:.66rem; color:var(--muted); margin-top:2px; }
+  .fc-add {
+    background:#18181b; color:#fff; border:none; border-radius:6px; width:28px; height:28px;
+    font-weight:900; font-size:1rem; cursor:pointer; flex-shrink:0;
+  }
+  .fc-add:hover { background:var(--ok); }
+  .fc-inspect {
+    width:24px; height:24px; border-radius:50%; border:1.5px solid var(--line);
+    background:#fff; color:var(--muted); font-weight:900; font-size:.72rem; font-style:italic;
+    cursor:pointer; flex-shrink:0; line-height:1;
+  }
+  .fc-inspect:hover { border-color:var(--accent); color:var(--accent); }
+  @media (pointer:coarse) {
+    .fc-add { width:38px; height:38px; font-size:1.25rem; }
+    .fc-inspect { width:34px; height:34px; font-size:.85rem; }
+    .food-card { padding:9px 10px; gap:10px; }
+    .hud-btn { padding:9px 14px; font-size:.86rem; }
+  }
+
+  .best-strip {
+    display:none; margin-top:12px; padding:10px 14px; border-radius:10px;
+    background:#f0fdf4; border:2px solid #bbf7d0; color:#14532d;
+    font-size:.86rem; font-weight:700; align-items:center; gap:14px; flex-wrap:wrap;
+  }
+  .best-strip .bs-k {
+    font-family:'JetBrains Mono',monospace; font-size:.68rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:.07em; color:#15803d;
+  }
+  .mode-btn.continue {
+    width:100%; margin-top:14px; text-align:left;
+    background:linear-gradient(135deg, #fefce8 0%, #fef9c3 100%);
+    border-color:#ca8a04; box-shadow:0 4px 0 #ca8a04;
+  }
+  .mode-btn.continue:hover { box-shadow:0 7px 0 #ca8a04; }
+  .mode-btn.continue .m-tag { color:#a16207; }
+
+  /* MODALS (LABEL + INSPECTOR POP-QUIZ) */
+  .modal-bg {
+    display:none; position:fixed; inset:0; background:rgba(24,24,27,.68); z-index:100;
+    align-items:center; justify-content:center; padding:18px;
+  }
+  .modal-bg.open { display:flex; }
+  .nf-card {
+    background:#fff; border:3px solid #000; border-radius:10px; max-width:440px; width:100%;
+    padding:18px 20px; box-shadow:0 20px 50px rgba(0,0,0,.35);
+  }
+  .nf-title { font-family:'Roboto Slab',serif; font-size:1.3rem; font-weight:900; }
+  .nf-serv { font-size:.84rem; font-weight:700; padding:6px 0; border-bottom:3px solid #000; display:flex; justify-content:space-between; }
+  .nf-cal { font-size:1.2rem; font-weight:900; padding:6px 0; border-bottom:4px solid #000; display:flex; justify-content:space-between; }
+  .nf-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #d4d4d8; font-size:.85rem; font-weight:600; }
+  .dv-tag { font-family:'JetBrains Mono',monospace; font-weight:800; padding:1px 6px; border-radius:4px; }
+  .dv-low { background:#dcfce7; color:#15803d; }
+  .dv-mid { background:#fef3c7; color:#92400e; }
+  .dv-high { background:#fee2e2; color:#b91c1c; }
+  .nf-ing { font-size:.77rem; color:#3f3f46; margin-top:9px; line-height:1.45; background:#f4f4f5; padding:8px 10px; border-radius:6px; }
+  .nf-tags { display:flex; gap:5px; flex-wrap:wrap; margin-top:8px; }
+  .nf-tag { font-family:'JetBrains Mono',monospace; font-size:.66rem; font-weight:800; padding:2px 6px; border-radius:4px; background:#eff6ff; color:var(--accent); }
+  .nf-actions { display:flex; gap:10px; margin-top:14px; }
+  .nf-actions button { flex:1; padding:10px; border-radius:8px; font-weight:800; cursor:pointer; font-size:.9rem; }
+
+  .quiz-opt {
+    display:block; width:100%; text-align:left; padding:10px 12px; margin-top:8px;
+    border:2px solid var(--line); border-radius:8px; background:#fff; font-weight:700; font-size:.88rem; cursor:pointer;
+  }
+  .quiz-opt:hover { border-color:var(--accent); background:#eff6ff; }
+  .quiz-opt.ok { border-color:var(--ok); background:#dcfce7; }
+  .quiz-opt.bad { border-color:var(--bad); background:#fee2e2; }
+
+  /* END SCREEN */
+  #endScreen {
+    display:none; min-height:100vh; align-items:center; justify-content:center; padding:24px;
+    background:
+      linear-gradient(160deg, rgba(15,23,42,0.72) 0%, rgba(20,83,45,0.62) 100%),
+      url('assets/victory_banner.jpg') center/cover no-repeat fixed;
+  }
+  .end-card {
+    max-width:760px; width:100%; background:#fff; border:3px solid #18181b;
+    border-radius:20px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  .end-banner {
+    position:relative; height:175px;
+    background:url('assets/victory_banner.jpg') center/cover no-repeat;
+    display:flex; align-items:flex-end; gap:16px; padding:18px 28px;
+  }
+  .end-banner::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(15,23,42,0.12) 0%, rgba(15,23,42,0.84) 100%);
+  }
+  .end-banner > * { position:relative; z-index:2; }
+  .end-medal {
+    width:82px; height:82px; border-radius:50%; object-fit:cover;
+    border:3.5px solid #fbbf24; background:#0f172a; flex-shrink:0;
+    box-shadow:0 6px 20px rgba(0,0,0,0.5);
+  }
+  .end-body { padding:22px 30px 28px; }
+  .end-rank { font-family:'JetBrains Mono',monospace; font-size:.8rem; font-weight:800; color:#fde047; text-transform:uppercase; letter-spacing:.06em; }
+  .end-score { font-family:'Roboto Slab',serif; font-size:2.65rem; font-weight:900; color:#fff; line-height:1.05; text-shadow:0 3px 12px rgba(0,0,0,0.5); }
+  .end-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:16px 0 18px; }
+  .end-stat { background:#fafaf9; border:1.5px solid var(--line); border-radius:10px; padding:10px 12px; text-align:center; }
+  .end-stat .k { font-family:'JetBrains Mono',monospace; font-size:.64rem; text-transform:uppercase; color:var(--muted); font-weight:800; }
+  .end-stat .v { font-family:'Roboto Slab',serif; font-size:1.3rem; font-weight:900; margin-top:2px; }
+  .lb-box { border-top:2px solid var(--ink); padding-top:14px; margin-top:14px; }
+  .lb-row { display:flex; justify-content:space-between; padding:6px 4px; border-bottom:1px solid var(--line); font-size:.86rem; font-weight:700; }
+</style>
+</head>
+<body>
+
+<!-- START SCREEN -->
+<div id="startScreen">
+  <div class="start-card">
+    <div class="splash-banner">
+      <div class="pill-top" id="splashPill">HL8 &amp; HL9 &middot; Room 8 Kitchen Arcade</div>
+      <h1>Cafeteria Rush</h1>
+      <div class="splash-chips">
+        <span class="sp-chip">122 Real Foods</span>
+        <span class="sp-chip">42 Lunch Tickets</span>
+        <span class="sp-chip">15 Regular Customers</span>
+        <span class="sp-chip">Showdowns + Label Detective</span>
+      </div>
+    </div>
+    <div class="start-body">
+      <p class="start-sub">Plate balanced Canada's Food Guide lunches under lunch-rush pressure! Read real Canadian Nutrition Facts labels, keep 15 picky regular customers happy, dodge sneaky traps, and climb from Prep Cook to Iron Chef.</p>
+
+      <div class="howto-strip">
+        <div class="howto-step"><b>Step 1 &middot; Read Ticket &amp; Likes</b>Check the order's target pills plus the customer's likes, dislikes, and live patience bar.</div>
+        <div class="howto-step"><b>Step 2 &middot; Inspect &amp; Plate</b>Click a food to read its Nutrition Label, <b>+</b> to add it, or drag it onto the plate. Watch the 1-5 star Taste meter!</div>
+        <div class="howto-step"><b>Step 3 &middot; Ring Bell &amp; Serve!</b>Turn every spec pill <b>GREEN</b> before patience runs out, win Showdowns &amp; One-Swap Fixes, and unlock Chef trophies!</div>
+      </div>
+
+      <div class="auth-bar">
+        <button class="btn-signin" id="signInBtn" onclick="Game.signIn()">Sign in with @gnspes.ca</button>
+        <select class="chef-inp" id="secSel" style="width:140px;">
+          <option value="">Section...</option>
+          <optgroup label="Grade 8 (HL8)">
+            <option value="Sample">Sample</option>
+            <option value="Sample">Sample</option>
+            <option value="Sample">Sample</option>
+            <option value="Sample">Sample</option>
+          </optgroup>
+          <optgroup label="Grade 9 (HL9)">
+            <option value="Sample">Sample</option>
+            <option value="Sample">Sample</option>
+            <option value="Sample">Sample</option>
+          </optgroup>
+        </select>
+        <input class="chef-inp" id="chefName" maxlength="24" placeholder="Chef nickname (optional)" style="width:200px;">
+        <span class="auth-status" id="authStatus">Guest mode (sign in to save to teacher dashboard)</span>
+      </div>
+      <div class="best-strip" id="bestStrip"></div>
+      <div id="chefCard"></div>
+
+      <button class="mode-btn continue" id="continueBtn" style="display:none" onclick="Game.resume()">
+        <div class="m-tag">Saved Shift &middot; Lunch Rush</div>
+        <h3>Continue Where You Left Off</h3>
+        <p id="continueInfo"></p>
+        <span class="mode-go">Resume Shift &rarr;</span>
+      </button>
+
+      <div class="mode-grid">
+        <button class="mode-btn primary" onclick="Game.start('rush')">
+          <div class="m-tag">Timed Race &middot; 5:00</div>
+          <h3>Lunch Rush</h3>
+          <p>Climb Tiers 1 to 4 in 5 minutes. Streak multipliers (x1.5 to x3), Kitchen Fever (+15s), Showdowns, and Label Detective!</p>
+          <span class="mode-go">Start Shift &rarr;</span>
+        </button>
+        <button class="mode-btn ladder" onclick="Game.start('sprint')">
+          <div class="m-tag">Competition &middot; 10 Tickets</div>
+          <h3>10-Ticket Ladder</h3>
+          <p>Progress from Prep Cook basics through One-Swap Fixes, Trap Audits, and an Iron Chef Boss finale.</p>
+          <span class="mode-go">Climb the Ladder &rarr;</span>
+        </button>
+        <button class="mode-btn practice" onclick="Game.start('practice')">
+          <div class="m-tag">No Timer &middot; All 42 Orders</div>
+          <h3>Practice Kitchen</h3>
+          <p>Read labels and test swaps at your own pace with zero clock pressure and no restock locks.</p>
+          <span class="mode-go">Open Kitchen &rarr;</span>
+        </button>
+      </div>
+
+      <div class="lb-box" style="margin-top:14px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.74rem;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Class Leaderboard (Top 10)</div>
+        <div id="startClassLb"><div style="font-size:.82rem;color:var(--muted);font-weight:600;">Sign in with @gnspes.ca to join your class leaderboard.</div></div>
+      </div>
+
+      <div class="outcome-foot">
+        <span id="outcomeFootText"><b>HL8 CO2 / HL9 CO1:</b> Analyse &amp; evaluate health behaviours that promote short-term, long-term, and 5-dimension health. Remember: <b>5% DV or less is a little, 15% DV or more is a lot.</b></span>
+        <span style="float:right;"><a href="intro_deck.html" style="color:var(--accent);font-weight:800;text-decoration:none;">3-min intro deck &rarr;</a></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="gameScreen">
+  <div class="hud">
+    <div class="hud-brand">CAFETERIA RUSH</div>
+    <div class="hud-chip tier" id="hTier">TIER 1 &middot; PREP COOK</div>
+    <div class="hud-chip timer" id="hTimer">05:00</div>
+    <div class="hud-chip score" id="hScore">0 PTS</div>
+    <div class="hud-chip streak" id="hStreak">STREAK x1</div>
+    <div class="hud-chip fever" id="hFever">FEVER MODE!</div>
+    <div class="hud-chip" id="hServed">SERVED: 0</div>
+    <div class="hud-chip sync" id="hSync">LOCAL</div>
+    <div class="hud-spacer"></div>
+    <button class="hud-btn" id="inspectBtn" style="background:#fef3c7;color:#92400e;border:1.5px solid #f59e0b;font-weight:900;" onclick="Game.openInspection()">CO2 Audit (+500)</button>
+    <button class="hud-btn" id="muteBtn" onclick="Game.toggleMute()">SFX: ON</button>
+    <button class="hud-btn" onclick="Game.openGuide()">? Guide</button>
+    <button class="hud-btn" onclick="Game.skipOrder()">Skip (-50)</button>
+    <button class="hud-btn" onclick="Game.confirmEnd()">End Shift</button>
+  </div>
+
+  <div class="arena">
+    <!-- LEFT: CURVEBALL + TICKET + PLATE -->
+    <div class="left-col">
+      <div class="coach-bar" id="coachBar"></div>
+      <div class="curveball-bar" id="cbBar"></div>
+
+      <div class="ticket" id="ticketCard">
+        <div class="ticket-row">
+          <img class="t-avatar" id="tAvatar" src="assets/customers/cust_01.jpg?v=20261127a" alt="Customer">
+          <div class="ticket-main">
+            <div class="ticket-top">
+              <span class="t-badge" id="tNum">TICKET #1</span>
+              <span class="t-cust" id="tCust">Customer</span>
+            </div>
+            <div class="cust-prefs" id="custPrefs"></div>
+            <h2 id="tTitle">Order Title</h2>
+            <div class="ticket-brief" id="tBrief">Order instructions</div>
+          </div>
+        </div>
+        <div class="cust-bubble" id="custBubble"><span id="custQuote">"Make it healthy AND tasty, Chef!"</span></div>
+        <div class="patience-track" id="patienceTrack"><div class="patience-fill" id="patienceFill"></div></div>
+        <div class="spec-list" id="tSpecs"></div>
+      </div>
+
+      <div class="feedback-banner" id="fbBanner"></div>
+
+      <div class="plate-box" id="plateDrop">
+        <div class="plate-head">
+          <h3>Your Cafeteria Tray</h3>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="taste-pill" id="tasteBadge">TASTE: ---</span>
+            <div class="plate-totals" id="plateTotals">$0.00 &middot; 0g Pro &middot; 0g Fib</div>
+          </div>
+        </div>
+        <div class="tray-surface">
+          <div class="ceramic-plate" aria-label="Canada's Food Guide Dinner Plate">
+            <div class="plate-sec veg">
+              <div class="z-lbl">1/2 Veg &amp; Fruit</div>
+              <div class="plate-items" id="z_veg"></div>
+            </div>
+            <div class="plate-sec grain">
+              <div class="z-lbl">1/4 Grains</div>
+              <div class="plate-items" id="z_grain"></div>
+            </div>
+            <div class="plate-sec protein">
+              <div class="z-lbl">1/4 Protein</div>
+              <div class="plate-items" id="z_protein"></div>
+            </div>
+          </div>
+          <div class="coaster-col">
+            <div class="drink-coaster">
+              <div class="z-lbl">Drink &amp; Sides</div>
+              <div class="plate-items" id="z_drink"></div>
+            </div>
+            <div class="tray-tip">Click any plated food to take it off</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="serve-bar">
+        <button class="btn-clear" id="clearBtn" onclick="Game.clearTray()">Clear Tray</button>
+        <button class="btn-serve" id="serveBtn" onclick="Game.serve()">RING BELL &amp; SERVE! &rarr;</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: 90-FOOD PANTRY -->
+    <div class="right-col">
+      <div class="pantry-controls">
+        <input class="search-inp" id="searchInp" placeholder="Search 122 foods (shawarma, salmon, lentils, boba, oats)...">
+        <button class="tag-tab" data-tag="nut-free" onclick="Game.toggleTag(this)">Nut-Free</button>
+        <button class="tag-tab" data-tag="vegetarian" onclick="Game.toggleTag(this)">Veggie</button>
+        <button class="tag-tab" data-tag="dairy-free" onclick="Game.toggleTag(this)">Dairy-Free</button>
+        <button class="tag-tab" data-tag="gluten-free" onclick="Game.toggleTag(this)">GF</button>
+        <button class="tag-tab" data-tag="global" onclick="Game.toggleTag(this)">Global</button>
+      </div>
+      <div class="cat-tabs" id="catTabs">
+        <button class="cat-tab active" data-cat="all" onclick="Game.setCat(this)">All (122)</button>
+        <button class="cat-tab" data-cat="veg" onclick="Game.setCat(this)">Veg &amp; Fruit</button>
+        <button class="cat-tab" data-cat="protein" onclick="Game.setCat(this)">Proteins</button>
+        <button class="cat-tab" data-cat="grain" onclick="Game.setCat(this)">Grains</button>
+        <button class="cat-tab" data-cat="main" onclick="Game.setCat(this)">Hot Mains</button>
+        <button class="cat-tab" data-cat="drink" onclick="Game.setCat(this)">Drinks</button>
+        <button class="cat-tab" data-cat="side" onclick="Game.setCat(this)">Snacks &amp; Sides</button>
+      </div>
+      <div class="pantry-grid" id="pantryGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- NUTRITION FACTS MODAL -->
+<div class="modal-bg" id="labelModal" onclick="if(event.target===this) Game.closeLabel()">
+  <div class="nf-card" id="nfBody"></div>
+</div>
+
+<!-- HEALTH INSPECTOR POP-QUIZ MODAL -->
+<div class="modal-bg" id="quizModal">
+  <div class="nf-card" id="quizBody"></div>
+</div>
+
+<!-- LABEL SHOWDOWN DUEL MODAL -->
+<div class="modal-bg" id="duelModal">
+  <div class="duel-card-wrap" id="duelBody"></div>
+</div>
+
+<!-- LABEL DETECTIVE MODAL -->
+<div class="modal-bg" id="detectiveModal">
+  <div class="duel-card-wrap" id="detectiveBody"></div>
+</div>
+
+<!-- TIER-UP TOAST -->
+<div class="tier-toast" id="tierToast">
+  <img id="ttImg" src="assets/badges/tier_2.jpg" alt="Tier Badge">
+  <div>
+    <div class="tt-k">KITCHEN PROMOTION!</div>
+    <div class="tt-v" id="ttName">TIER 2 &middot; LINE CHEF</div>
+  </div>
+</div>
+
+<!-- TROPHY UNLOCK TOAST -->
+<div class="tier-toast trophy" id="trophyToast">
+  <img id="trImg" src="assets/badges/tier_4.jpg" alt="Trophy Badge">
+  <div>
+    <div class="tt-k" style="color:#4ade80;">TROPHY UNLOCKED!</div>
+    <div class="tt-v" id="trName">First Tray</div>
+  </div>
+</div>
+
+<!-- HOW TO PLAY GUIDE MODAL -->
+<div class="modal-bg" id="guideModal" onclick="if(event.target===this) Game.closeGuide()">
+  <div class="nf-card" style="max-width:560px;max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;align-items:center;gap:12px;border-bottom:4px solid #000;padding-bottom:10px;margin-bottom:10px;">
+      <img src="assets/customers/cust_16.jpg" alt="Chef Coach" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:2.5px solid #18181b;flex-shrink:0;">
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:800;color:var(--warn);text-transform:uppercase;">HEAD CHEF BRIEFING</div>
+        <div style="font-family:'Roboto Slab',serif;font-size:1.35rem;font-weight:900;">Chef's Quick Guide</div>
+      </div>
+    </div>
+    <div style="font-size:.84rem;line-height:1.48;display:flex;flex-direction:column;gap:8px;">
+      <div><b>1. Canada's Food Guide Plate:</b> Aim for <b>1/2 Veg &amp; Fruit</b>, <b>1/4 Whole Grains</b>, <b>1/4 Protein</b>, and a smart drink (water, plain milk, kefir, or unsweetened soy).</div>
+      <div><b>2. Read the Labels:</b> Click any food card (or <b>i</b> on touch screens) to open its Nutrition Facts. <b>5% DV or less = a little</b>, <b>15% DV or more = a lot</b>.</div>
+      <div><b>3. Taste Stars (1 to 5):</b> Healthy food only works if people want to eat it! Earn <b>4 stars (+25)</b> or <b>5 stars (+75 YUM)</b> with colourful veg + a main/dip + customer likes. Avoid fish with sweet breakfast foods, 3+ drinks, duplicate foods, or customer dislikes. At Tier 3+, customers send back 1-2 star plates!</div>
+      <div><b>4. Regular Customers:</b> All 15 regulars have <b>Likes</b> (green chip) and <b>Dislikes</b> (red chip) right on their ticket. Match their likes for bonus taste stars!</div>
+      <div><b>5. Patience &amp; Restock Cooldown:</b> Serve before the patience bar hits zero or lose 15% of the ticket tip. In Rush and Ladder, plated foods go on a <b>1-tray Restock</b> cooldown (tap water is always available) so explore all 122 foods!</div>
+      <div><b>6. Bonus Rounds:</b> Watch for <b>One-Swap Fix</b> trays (replace only the 1 problem item for <b>+100 Surgical Swap</b>), <b>Label Showdown Duels</b>, <b>Label Detective</b> mystery labels, and <b>Health Inspector Quizzes</b>!</div>
+    </div>
+    <div class="nf-actions">
+      <button style="background:#18181b;color:#fff;border:none;" onclick="Game.closeGuide()">Got It! Back to Kitchen</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEAD CHEF'S CO2 INSPECTION MODAL -->
+<div class="modal-bg" id="inspectionModal" onclick="if(event.target===this) Game.closeInspection()">
+  <div class="nf-card" style="max-width:600px;max-height:92vh;overflow-y:auto;">
+    <div style="display:flex;align-items:center;gap:12px;border-bottom:4px solid #000;padding-bottom:10px;margin-bottom:10px;">
+      <img src="assets/inspector.jpg" alt="Health Inspector" style="width:62px;height:62px;border-radius:12px;object-fit:cover;border:2.5px solid #18181b;flex-shrink:0;">
+      <div>
+        <div id="inspKicker" style="font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:800;color:#b45309;text-transform:uppercase;">HL8 CO2 OUTCOME CHECK &middot; +500 BONUS PTS</div>
+        <div id="inspTitle" style="font-family:'Roboto Slab',serif;font-size:1.3rem;font-weight:900;">Head Chef's CO2 Inspection</div>
+      </div>
+    </div>
+    <div id="inspOutcomeBox" style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:.78rem;line-height:1.4;margin-bottom:10px;">
+      <b>HL8 Outcome CO2:</b> Analyse the relationships between health behaviours and physical, mental, emotional, social, and spiritual health. Write <b>8+ words</b> for each answer using nutrition facts from your shift.
+    </div>
+    <div id="inspLockNote" style="display:none;background:#fef3c7;border:1.5px solid #f59e0b;border-radius:8px;padding:8px 10px;font-size:.8rem;font-weight:700;color:#92400e;margin-bottom:10px;"></div>
+    <label for="inspQ1" style="display:block;font-weight:800;font-size:.84rem;margin-bottom:4px;">1. Label Trap &amp; Swap Analysis</label>
+    <div style="font-size:.76rem;color:var(--muted);margin-bottom:5px;">Name one trap food from your shift (e.g., granola bar, ramen, iced coffee, chips, juice, energy drink). What specific Nutrition Facts or Ingredient List clue (% DV, serving size, or sugar splitting) proved it was a trap, and what healthier swap did you serve?</div>
+    <textarea id="inspQ1" rows="3" placeholder="Example: The iced coffee looked like a quick drink, but it had 59% DV sugar and 60% DV sat fat, so I swapped it for plain water and fruit..." style="width:100%;padding:8px 10px;border:2px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:.85rem;resize:vertical;"></textarea>
+    <div id="inspW1" style="font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;color:var(--muted);margin:3px 0 10px;">0 / 8+ words</div>
+
+    <label id="inspQ2Label" for="inspQ2" style="display:block;font-weight:800;font-size:.84rem;margin-bottom:4px;">2. Five Dimensions of Health Link</label>
+    <div id="inspQ2Prompt" style="font-size:.76rem;color:var(--muted);margin-bottom:5px;">How does a balanced meal vs. a high-sugar or high-caffeine trap affect TWO different dimensions of health (physical, mental, emotional, social, or spiritual)?</div>
+    <textarea id="inspQ2" rows="3" placeholder="Example: Physically, protein and whole grains give steady energy instead of a sugar crash; mentally, steady fuel helps focus in afternoon classes..." style="width:100%;padding:8px 10px;border:2px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:.85rem;resize:vertical;"></textarea>
+    <div id="inspW2" style="font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;color:var(--muted);margin:3px 0 10px;">0 / 8+ words</div>
+
+    <div id="inspMsg" style="font-size:.82rem;font-weight:800;margin-bottom:8px;"></div>
+    <div class="nf-actions">
+      <button style="background:#f4f4f5;border:1.5px solid #d4d4d8;" onclick="Game.closeInspection()">Back to Kitchen</button>
+      <button id="inspSubmitBtn" style="background:#15803d;color:#fff;border:none;" onclick="Game.submitInspection()">Submit CO2 Audit (+500 PTS)</button>
+    </div>
+  </div>
+</div>
+
+<!-- END SCREEN -->
+<div id="endScreen">
+  <div class="end-card">
+    <div class="end-banner">
+      <img class="end-medal" id="endMedal" src="assets/badges/tier_1.jpg" alt="Chef Rank Medal">
+      <div>
+        <div class="end-rank" id="endRank">HEAD NUTRITIONIST</div>
+        <div class="end-score" id="endScore">0 PTS</div>
+      </div>
+    </div>
+    <div class="end-body">
+      <p id="endNote" style="font-weight:600;color:var(--muted);margin-bottom:10px;"></p>
+      <div class="end-career" id="endCareerRow" style="display:none"></div>
+      <div id="endInspBanner" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fef3c7;border:2px solid #f59e0b;border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+        <div style="font-size:.82rem;line-height:1.35;">
+          <b id="endInspTitle" style="color:#92400e;">Complete your Head Chef's CO2 Audit for +500 Bonus Points!</b>
+          <div id="endInspSub" style="color:#78350f;font-size:.76rem;">2 short answers saved to your teacher's Room 8 report.</div>
+        </div>
+        <button id="endInspBtn" style="background:#b45309;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:800;font-size:.8rem;cursor:pointer;white-space:nowrap;" onclick="Game.openInspection()">Open CO2 Audit</button>
+      </div>
+      <div class="end-grid">
+        <div class="end-stat"><div class="k">Trays Served</div><div class="v" id="eServed">0</div></div>
+        <div class="end-stat"><div class="k">Highest Tier</div><div class="v" id="eTier">1</div></div>
+        <div class="end-stat"><div class="k">Label Quiz</div><div class="v" id="eQuiz">0/0</div></div>
+        <div class="end-stat"><div class="k">Best Streak</div><div class="v" id="eStreak">0</div></div>
+      </div>
+      <div class="lb-box">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Class Leaderboard (Top 10)</div>
+        <div id="endClassLb"><div style="font-size:.82rem;color:var(--muted);font-weight:600;">Sign in with @gnspes.ca to view your class leaderboard.</div></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:20px;">
+        <button class="btn-serve" style="flex:1" onclick="location.reload()">Play Again (New Shuffle)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="cafeteria_data.js?v=20261127b"></script>
+<script>
+window.Game = (function () {
+  const IDENTITY_URL = '';
+  const VAULT_URL    = '';
+  const TASK_NAME    = 'HL8-Cafeteria-Rush';
+
+  const { FOODS, ORDERS, CURVEBALLS, INSPECTOR_QUIZ, NUTRITION_TIPS, CUSTOMERS } = window.CAFETERIA_DATA;
+  const foodById = {};
+  FOODS.forEach(f => { foodById[f.id] = f; });
+  const orderById = {};
+  ORDERS.forEach(o => { orderById[o.id] = o; });
+  const IS_TOUCH = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
+  const CP_KEY = 'r8_caf_rush_cp';
+  const BEST_KEY = 'r8_caf_rush_best';
+  const CAREER_KEY = 'r8_caf_rush_career';
+  const CHECKPOINT_MAX_AGE_MS = 3 * 60 * 60 * 1000;
+
+  // Purge any legacy shared-Chromebook localStorage keys
+  try {
+    localStorage.removeItem('r8_caf_rush_cp');
+    localStorage.removeItem('r8_caf_rush_lb');
+  } catch (e) {}
+
+  function defaultCareer() {
+    return { xp:0, shifts:0, traps:0, detectives:0, showdowns:0, likes:0, foods:[], globals:[], trophies:{} };
+  }
+
+  let identity = null;
+  let popupRef = null;
+  let profile = { section:'', bestScore:0, bestRank:'Prep Cook', maxTier:1, totalServed:0, shifts:0, bestStreak:0, trapsCaught:0, quizRight:0, quizTotal:0, fails:0, checkpoint:null, career:defaultCareer() };
+
+  let mode = 'rush', chefName = 'Chef';
+  let queue = [], orderIdx = 0, tray = [], lastTrayIds = new Set();
+  let score = 0, streak = 0, bestStreak = 0, served = 0, fails = 0, trapsCaught = 0;
+  let quizRight = 0, quizTotal = 0, quizPool = [];
+  let activeCurveball = null, secLeft = 300, timerInt = null, orderStartMs = 0, lastTierSeen = 1;
+  let activeCat = 'all', activeTags = new Set();
+  let uiBound = false;
+  let serveLock = false;
+  let currentCust = null;
+  let patienceMax = 45;
+  let shiftSwapEarned = false;
+  let shiftEarnedTrophies = [];
+  let shiftStartLevel = 0;
+  let trophyQueue = [], trophyShowing = false;
+
+  const LEVEL_XP = [0, 800, 2000, 3800, 6000, 9000, 13000, 18000];
+  const LEVEL_TITLES = ['Dish Washer', 'Prep Cook', 'Line Cook', 'Sous Chef', 'Chef de Cuisine', 'Head Chef', 'Executive Chef', 'Iron Chef Legend'];
+  const HAT_COLORS = ['#f8fafc', '#22c55e', '#3b82f6', '#a855f7', '#ef4444', '#18181b', '#eab308', 'linear-gradient(135deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7)'];
+  const HAT_NAMES = ['White Hat', 'Green Hat', 'Blue Hat', 'Purple Hat', 'Red Hat', 'Black Hat', 'Gold Hat', 'Rainbow Legend Hat'];
+  const TROPHY_DEFS = [
+    { id:'first_tray', name:'First Tray', desc:'Serve your very first balanced lunch tray' },
+    { id:'five_star', name:'Five Star', desc:'Earn a 5-star Chef\'s Kiss taste rating' },
+    { id:'fever', name:'Fever', desc:'Trigger Kitchen Fever with a 3-tray streak' },
+    { id:'trap_buster', name:'Trap Buster', desc:'Catch 10 lifetime traps in Trap Audits' },
+    { id:'swap_surgeon', name:'Swap Surgeon', desc:'Earn a +100 Surgical Swap on a One-Swap Fix' },
+    { id:'detective', name:'Detective', desc:'Solve 3 lifetime Label Detective mysteries' },
+    { id:'showdown', name:'Showdown', desc:'Win 5 lifetime Label Showdown duels' },
+    { id:'global_explorer', name:'Global Explorer', desc:'Serve 8 different Global dishes' },
+    { id:'variety_40', name:'Variety 40', desc:'Plate 40 different foods across shifts' },
+    { id:'iron_chef', name:'Iron Chef', desc:'Reach Tier 4 (Iron Chef) in a shift' },
+    { id:'perfect_shift', name:'Perfect Shift', desc:'Finish with 6+ served, 0 send-backs, and 0 complaints' },
+    { id:'people_pleaser', name:'People Pleaser', desc:'Match 5 lifetime customers\' favourite likes' }
+  ];
+
+  function ensureCareer() {
+    if (!identity) {
+      try {
+        const raw = sessionStorage.getItem(CAREER_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') profile.career = Object.assign(defaultCareer(), parsed);
+        }
+      } catch (e) {}
+    }
+    if (!profile.career || typeof profile.career !== 'object') profile.career = defaultCareer();
+    const c = profile.career;
+    if (!Array.isArray(c.foods)) c.foods = [];
+    if (!Array.isArray(c.globals)) c.globals = [];
+    if (!c.trophies || typeof c.trophies !== 'object') c.trophies = {};
+    c.xp = Number(c.xp || 0);
+    c.shifts = Number(c.shifts || 0);
+    c.traps = Number(c.traps || 0);
+    c.detectives = Number(c.detectives || 0);
+    c.showdowns = Number(c.showdowns || 0);
+    c.likes = Number(c.likes || 0);
+    return c;
+  }
+
+  function saveGuestCareer() {
+    if (identity) return;
+    try { sessionStorage.setItem(CAREER_KEY, JSON.stringify(ensureCareer())); } catch (e) {}
+  }
+
+  function levelFromXp(xp) {
+    let idx = 0;
+    for (let i = 0; i < LEVEL_XP.length; i++) {
+      if (xp >= LEVEL_XP[i]) idx = i;
+    }
+    return idx;
+  }
+
+  function nextTrophyToast() {
+    if (trophyShowing || !trophyQueue.length) return;
+    const tr = trophyQueue.shift();
+    const el = document.getElementById('trophyToast');
+    if (!el) return;
+    trophyShowing = true;
+    document.getElementById('trName').textContent = tr.name;
+    el.classList.add('show');
+    setTimeout(() => {
+      el.classList.remove('show');
+      setTimeout(() => { trophyShowing = false; nextTrophyToast(); }, 320);
+    }, 2800);
+  }
+
+  function checkTrophies(ctx) {
+    ctx = ctx || {};
+    const c = ensureCareer();
+    const checks = {
+      first_tray: served >= 1,
+      five_star: !!ctx.fiveStar,
+      fever: !!feverActive,
+      trap_buster: c.traps >= 10,
+      swap_surgeon: !!shiftSwapEarned,
+      detective: c.detectives >= 3,
+      showdown: c.showdowns >= 5,
+      global_explorer: c.globals.length >= 8,
+      variety_40: c.foods.length >= 40,
+      iron_chef: currentTier() >= 4,
+      perfect_shift: !!ctx.finishing && served >= 6 && fails === 0 && complaints === 0,
+      people_pleaser: c.likes >= 5
+    };
+    const nowIso = new Date().toISOString().slice(0, 10);
+    TROPHY_DEFS.forEach(def => {
+      if (!c.trophies[def.id] && checks[def.id]) {
+        c.trophies[def.id] = nowIso;
+        shiftEarnedTrophies.push(def);
+        trophyQueue.push(def);
+      }
+    });
+    if (trophyQueue.length) nextTrophyToast();
+    saveGuestCareer();
+  }
+
+  function renderChefCard() {
+    const box = document.getElementById('chefCard');
+    if (!box) return;
+    const c = ensureCareer();
+    const lvl = levelFromXp(c.xp);
+    const title = LEVEL_TITLES[lvl];
+    const hatBg = HAT_COLORS[lvl];
+    const hatTxt = lvl === 0 ? '#18181b' : '#ffffff';
+    const curFloor = LEVEL_XP[lvl];
+    const nextXp = lvl + 1 < LEVEL_XP.length ? LEVEL_XP[lvl + 1] : null;
+    const pct = nextXp ? Math.max(0, Math.min(100, Math.round(((c.xp - curFloor) / (nextXp - curFloor)) * 100))) : 100;
+    const nextNote = nextXp
+      ? ('Next unlock: ' + HAT_NAMES[lvl + 1] + ' (' + LEVEL_TITLES[lvl + 1] + ') at ' + nextXp + ' XP')
+      : 'MAX CHEF RANK UNLOCKED!';
+    const tCount = Object.keys(c.trophies || {}).length;
+    box.innerHTML =
+      '<div class="chef-card">' +
+        '<div class="chef-card-head">' +
+          '<div class="chef-lvl-wrap">' +
+            '<div class="hat-badge" style="background:' + hatBg + ';color:' + hatTxt + ';">L' + (lvl + 1) + '</div>' +
+            '<div>' +
+              '<div style="font-family:\'JetBrains Mono\',monospace;font-size:.66rem;font-weight:800;color:var(--muted);text-transform:uppercase;">Chef Career &middot; ' + HAT_NAMES[lvl] + '</div>' +
+              '<div style="font-family:\'Roboto Slab\',serif;font-size:1.08rem;font-weight:900;">' + title + ' (' + c.xp + ' XP)</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="font-family:\'JetBrains Mono\',monospace;font-size:.7rem;font-weight:800;color:var(--muted);">' +
+            tCount + '/12 Trophies &middot; ' + c.foods.length + '/122 Foods' + (!identity ? ' &middot; Sign in to keep your chef career' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="xp-track"><div class="xp-fill" style="width:' + pct + '%;"></div></div>' +
+        '<div style="font-family:\'JetBrains Mono\',monospace;font-size:.68rem;font-weight:700;color:var(--muted);">' + nextNote + '</div>' +
+        '<div class="trophy-grid">' +
+          TROPHY_DEFS.map(def => {
+            const got = !!c.trophies[def.id];
+            return '<div class="trophy-tile' + (got ? '' : ' locked') + '" title="' + def.desc + (got ? ' (Unlocked ' + c.trophies[def.id] + ')' : '') + '">' +
+              '<span class="trophy-dot"></span><span>' + def.name + '</span></div>';
+          }).join('') +
+        '</div>' +
+      '</div>';
+  }
+
+  function customerAvatar(ord) {
+    const s = ((ord.customer || '') + ' ' + (ord.title || '')).toLowerCase();
+    if (/soccer|football/.test(s)) return 'cust_01';
+    if (/track|runner|sprint|cross-country|athlete/.test(s)) return 'cust_02';
+    if (/band|music|drum|choir/.test(s)) return 'cust_03';
+    if (/robot|code|stem|chess|math|gaming/.test(s)) return 'cust_04';
+    if (/drama|theatre|stage|improv/.test(s)) return 'cust_05';
+    if (/skate|board|bike|bmx/.test(s)) return 'cust_06';
+    if (/art|paint|draw|design/.test(s)) return 'cust_07';
+    if (/book|library|study|exam|test/.test(s)) return 'cust_08';
+    if (/hockey|rink|ice/.test(s)) return 'cust_09';
+    if (/science|lab|teacher|coach|staff/.test(s)) return 'cust_10';
+    if (/principal|office|vice|admin/.test(s)) return 'cust_11';
+    if (/veg|plant|eco|green|garden/.test(s)) return 'cust_12';
+    if (/global|world|cultural|intl|international|flavour/.test(s)) return 'cust_13';
+    if (/basket|volley|gym|hoop/.test(s)) return 'cust_14';
+    if (/audit|inspector|dietitian|trap|boss|master/.test(s)) return 'cust_15';
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 14;
+    return 'cust_' + String(h + 1).padStart(2, '0');
+  }
+
+  function showTierToast(t) {
+    const el = document.getElementById('tierToast');
+    if (!el) return;
+    document.getElementById('ttImg').src = 'assets/badges/tier_' + t + '.jpg';
+    document.getElementById('ttName').textContent = tierLabel(t);
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function celebrateServe(pts) {
+    const box = document.getElementById('plateDrop');
+    if (!box) return;
+    const burst = document.createElement('div');
+    burst.className = 'score-burst';
+    burst.textContent = '+' + pts + ' PTS!';
+    box.appendChild(burst);
+    setTimeout(() => burst.remove(), 980);
+    const cols = ['#fbbf24', '#4ade80', '#38bdf8', '#f472b6', '#fb923c', '#a78bfa'];
+    for (let i = 0; i < 18; i++) {
+      const bit = document.createElement('div');
+      bit.className = 'confetti-bit';
+      const ang = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.3;
+      const dist = 65 + Math.random() * 85;
+      bit.style.left = '50%';
+      bit.style.top = '48%';
+      bit.style.background = cols[i % cols.length];
+      bit.style.setProperty('--dx', Math.round(Math.cos(ang) * dist) + 'px');
+      bit.style.setProperty('--dy', Math.round(Math.sin(ang) * dist - 25) + 'px');
+      box.appendChild(bit);
+      setTimeout(() => bit.remove(), 920);
+    }
+  }
+
+  // ---- PATH B GOOGLE SIGN-IN ----
+  const ALLOWED_ORIGIN = 'https://dwaugh-edsim.github.io';
+  function atobUrl(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    return atob(s);
+  }
+  function returnUrl() {
+    return location.origin.indexOf(ALLOWED_ORIGIN) === 0 ? location.href.split('#')[0] : null;
+  }
+
+  function initAuth() {
+    try {
+      const m = (location.hash || '').match(/[#&]r8id=([^&]+)/);
+      if (m) {
+        const parsed = JSON.parse(atobUrl(m[1]));
+        if (parsed && parsed.email && parsed.sig) {
+          sessionStorage.setItem('r8id', JSON.stringify(parsed));
+          setIdentity(parsed);
+        }
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+    } catch (e) {}
+    if (!identity) {
+      try {
+        const saved = sessionStorage.getItem('r8id');
+        if (saved) {
+          const obj = JSON.parse(saved);
+          if (obj && obj.email && obj.sig) setIdentity(obj);
+        }
+      } catch (e) {}
+    }
+    window.addEventListener('message', ev => {
+      const d = ev && ev.data;
+      if (!d) return;
+      const isR8 = d.type === 'r8id' || d.type === 'R8_ID';
+      const id = (isR8 && d.id) ? d.id : (isR8 && d.email && d.sig ? { email: d.email, ts: d.ts, sig: d.sig } : (d.email && d.sig ? d : null));
+      if (id && id.email && id.sig) {
+        try { sessionStorage.setItem('r8id', JSON.stringify(id)); } catch (e) {}
+        setIdentity(id);
+        if (popupRef && !popupRef.closed) popupRef.close();
+      }
+    });
+  }
+
+  function normalizeSection(sec) {
+    const s = String(sec || '').trim().toUpperCase();
+    const m8 = s.match(/(80[1-4])/);
+    if (m8) return m8[1] + '-HE';
+    const m9 = s.match(/(90[1-3])/);
+    if (m9) return m9[1] + '-HL';
+    return '';
+  }
+
+  const URL_PARAMS = new URLSearchParams(location.search);
+  const TRY_MODE = true;
+  const URL_GRADE = '8';
+
+  function activeGrade() {
+    const sec = normalizeSection((document.getElementById('secSel') && document.getElementById('secSel').value) || profile.section);
+    if (/^90[1-3]-HL$/.test(sec)) return 9;
+    if (/^80[1-4]-HE$/.test(sec)) return 8;
+    if (URL_GRADE === '9' || URL_GRADE === 'hl9') return 9;
+    if (URL_GRADE === '8' || URL_GRADE === 'hl8') return 8;
+    return 0; // dual HL8 & HL9 until picked
+  }
+
+  function outcomeTag() {
+    return activeGrade() === 9 ? 'CO1' : 'CO2';
+  }
+
+  function applyGradeBranding() {
+    const g = activeGrade();
+    const pill = document.getElementById('splashPill');
+    const foot = document.getElementById('outcomeFootText');
+    const kicker = document.getElementById('inspKicker');
+    const title = document.getElementById('inspTitle');
+    const box = document.getElementById('inspOutcomeBox');
+    const q2Lbl = document.getElementById('inspQ2Label');
+    const q2Pr = document.getElementById('inspQ2Prompt');
+    const q2Ta = document.getElementById('inspQ2');
+    const subBtn = document.getElementById('inspSubmitBtn');
+
+    if (g === 9) {
+      if (pill) pill.innerHTML = 'HL9 &middot; Room 8 Kitchen Arcade';
+      if (foot) foot.innerHTML = '<b>HL9 Outcome CO1:</b> &ldquo;Learners will evaluate health behaviours that promote short-term and long-term health.&rdquo; Remember: <b>5% DV or less is a little, 15% DV or more is a lot.</b>';
+      if (kicker) kicker.innerHTML = 'HL9 CO1 OUTCOME CHECK &middot; +500 BONUS PTS';
+      if (title) title.textContent = "Head Chef's CO1 Inspection";
+      if (box) box.innerHTML = '<b>HL9 Outcome CO1:</b> Evaluate health behaviours that promote short-term and long-term health. Write <b>8+ words</b> for each answer using nutrition facts from your shift.';
+      if (q2Lbl) q2Lbl.textContent = '2. Short-Term & Long-Term Health Evaluation';
+      if (q2Pr) q2Pr.textContent = 'Evaluate how a balanced meal vs. a high-sugar, high-sodium, or high-caffeine trap affects BOTH short-term health (energy, focus, mood today) and long-term health (heart, sleep, habits over time).';
+      if (q2Ta) q2Ta.placeholder = 'Example: Short-term, protein and whole grains prevent an afternoon crash and keep focus steady; long-term, keeping sodium and added sugar low protects heart health and energy habits...';
+      if (subBtn) subBtn.textContent = 'Submit CO1 Audit (+500 PTS)';
+    } else {
+      if (pill) pill.innerHTML = (g === 8 ? 'HL8' : 'HL8 &amp; HL9') + ' &middot; Room 8 Kitchen Arcade';
+      if (foot) {
+        foot.innerHTML = g === 8
+          ? '<b>HL8 Outcome CO2:</b> &ldquo;Learners will analyse the relationships between health behaviours and physical, mental, emotional, social, and spiritual health.&rdquo; Remember: <b>5% DV or less is a little, 15% DV or more is a lot.</b>'
+          : '<b>HL8 CO2 / HL9 CO1:</b> Analyse &amp; evaluate health behaviours that promote short-term, long-term, and 5-dimension health. Remember: <b>5% DV or less is a little, 15% DV or more is a lot.</b>';
+      }
+      if (kicker) kicker.innerHTML = 'HL8 CO2 OUTCOME CHECK &middot; +500 BONUS PTS';
+      if (title) title.textContent = "Head Chef's CO2 Inspection";
+      if (box) box.innerHTML = '<b>HL8 Outcome CO2:</b> Analyse the relationships between health behaviours and physical, mental, emotional, social, and spiritual health. Write <b>8+ words</b> for each answer using nutrition facts from your shift.';
+      if (q2Lbl) q2Lbl.textContent = '2. Five Dimensions of Health Link';
+      if (q2Pr) q2Pr.textContent = 'How does a balanced meal vs. a high-sugar or high-caffeine trap affect TWO different dimensions of health (physical, mental, emotional, social, or spiritual)?';
+      if (q2Ta) q2Ta.placeholder = 'Example: Physically, protein and whole grains give steady energy instead of a sugar crash; mentally, steady fuel helps focus in afternoon classes...';
+      if (subBtn) subBtn.textContent = 'Submit CO2 Audit (+500 PTS)';
+    }
+    refreshInspectionUi();
+  }
+
+  function setIdentity(idObj) {
+    identity = idObj;
+    document.getElementById('authStatus').textContent = 'Signed in: ' + idObj.email;
+    document.getElementById('signInBtn').textContent = 'Signed In';
+    fetch(VAULT_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'load_assignment', email: identity.email, ts: identity.ts, sig: identity.sig, task: TASK_NAME })
+    }).then(r => r.json()).then(j => {
+      if (j && j.found && j.data) {
+        profile = Object.assign(profile, j.data);
+      }
+      const autoSec = normalizeSection(profile.section || (j && (j.rosterSection || j.section)));
+      if (autoSec) {
+        profile.section = autoSec;
+        document.getElementById('secSel').value = autoSec;
+      }
+      applyGradeBranding();
+      ensureCareer();
+      renderBestStrip();
+      renderChefCard();
+      showContinue();
+      loadClassBoard('startClassLb');
+    }).catch(() => {
+      applyGradeBranding();
+      ensureCareer();
+      renderBestStrip();
+      renderChefCard();
+      showContinue();
+      loadClassBoard('startClassLb');
+    });
+  }
+
+  function signIn() {
+    const ret = returnUrl();
+    if (!ret) {
+      document.getElementById('authStatus').textContent = 'Open the live GitHub Pages link to sign in with @gnspes.ca.';
+      return;
+    }
+    const url = IDENTITY_URL + '?return=' + encodeURIComponent(ret);
+    popupRef = window.open(url, 'r8_id', 'width=500,height=620');
+    if (!popupRef) location.href = url;
+  }
+
+  function ensureCo2Skills() {
+    if (!profile.co2Skills || typeof profile.co2Skills !== 'object') {
+      profile.co2Skills = {
+        foodGuide: { r: 0, t: 0 },
+        dvRule: { r: 0, t: 0 },
+        labelTraps: { r: 0, t: 0 },
+        nutrientDense: { r: 0, t: 0 }
+      };
+    }
+    ['foodGuide', 'dvRule', 'labelTraps', 'nutrientDense'].forEach(k => {
+      if (!profile.co2Skills[k]) profile.co2Skills[k] = { r: 0, t: 0 };
+    });
+    return profile.co2Skills;
+  }
+
+  function classifySkill(txt) {
+    const s = String(txt || '').toLowerCase();
+    if (/(% dv|5%|15%|sodium|sat fat|saturated|fibre|fiber|daily value)/.test(s)) return 'dvRule';
+    if (/(ingredient|sugar split|serving|trap|front|multigrain|juice|caffeine|energy drink|granola|ramen|swap)/.test(s)) return 'labelTraps';
+    if (/(plate|food guide|half|quarter|whole grain|water|balanced|veg)/.test(s)) return 'foodGuide';
+    return 'nutrientDense';
+  }
+
+  function recordSkill(skillKey, ok) {
+    const sk = ensureCo2Skills();
+    const k = sk[skillKey] ? skillKey : 'nutrientDense';
+    sk[k].t = (sk[k].t || 0) + 1;
+    if (ok) sk[k].r = (sk[k].r || 0) + 1;
+  }
+
+  function wordCount(s) {
+    return String(s || '').trim().split(/\s+/).filter(Boolean).length;
+  }
+
+  let shiftInspBonusAwarded = false;
+
+  function refreshInspectionUi() {
+    const done = !!(profile.co2Inspection && profile.co2Inspection.done);
+    const totalTrays = Math.max(served, profile.totalServed || 0);
+    const oc = outcomeTag();
+    const hudBtn = document.getElementById('inspectBtn');
+    if (hudBtn) {
+      if (done) {
+        hudBtn.textContent = oc + ' Audit: DONE';
+        hudBtn.style.background = '#dcfce7';
+        hudBtn.style.color = '#166534';
+        hudBtn.style.borderColor = '#16a34a';
+      } else if (totalTrays >= 4) {
+        hudBtn.textContent = oc + ' Audit (+500!)';
+        hudBtn.style.background = '#fef3c7';
+        hudBtn.style.color = '#92400e';
+        hudBtn.style.borderColor = '#f59e0b';
+      } else {
+        hudBtn.textContent = oc + ' Audit (' + totalTrays + '/4)';
+        hudBtn.style.background = '#f4f4f5';
+        hudBtn.style.color = '#52525b';
+        hudBtn.style.borderColor = '#d4d4d8';
+      }
+    }
+    const endB = document.getElementById('endInspBanner');
+    if (endB) {
+      if (done) {
+        endB.style.background = '#dcfce7';
+        endB.style.borderColor = '#16a34a';
+        document.getElementById('endInspTitle').style.color = '#166534';
+        document.getElementById('endInspTitle').textContent = 'Head Chef\'s ' + oc + ' Audit Submitted (+500 Bonus Earned)!';
+        document.getElementById('endInspSub').style.color = '#166534';
+        document.getElementById('endInspSub').textContent = 'Saved to Room 8 Vault. You can view or edit your answers anytime.';
+        document.getElementById('endInspBtn').style.background = '#15803d';
+        document.getElementById('endInspBtn').textContent = 'View / Edit Audit';
+      } else {
+        endB.style.background = '#fef3c7';
+        endB.style.borderColor = '#f59e0b';
+        document.getElementById('endInspTitle').style.color = '#92400e';
+        document.getElementById('endInspTitle').textContent = 'Complete your Head Chef\'s ' + oc + ' Audit for +500 Bonus Points!';
+        document.getElementById('endInspSub').style.color = '#78350f';
+        document.getElementById('endInspSub').textContent = '2 short answers saved to your teacher\'s Room 8 report.';
+        document.getElementById('endInspBtn').style.background = '#b45309';
+        document.getElementById('endInspBtn').textContent = 'Open ' + oc + ' Audit';
+      }
+    }
+  }
+
+  function updateInspCounts() {
+    const q1 = document.getElementById('inspQ1'), q2 = document.getElementById('inspQ2');
+    const w1 = wordCount(q1 ? q1.value : ''), w2 = wordCount(q2 ? q2.value : '');
+    const e1 = document.getElementById('inspW1'), e2 = document.getElementById('inspW2');
+    if (e1) { e1.textContent = w1 + ' / 8+ words' + (w1 >= 8 ? ' (READY)' : ''); e1.style.color = w1 >= 8 ? 'var(--ok)' : 'var(--muted)'; }
+    if (e2) { e2.textContent = w2 + ' / 8+ words' + (w2 >= 8 ? ' (READY)' : ''); e2.style.color = w2 >= 8 ? 'var(--ok)' : 'var(--muted)'; }
+  }
+
+  function openInspection() {
+    const q1 = document.getElementById('inspQ1'), q2 = document.getElementById('inspQ2');
+    const lockNote = document.getElementById('inspLockNote');
+    const msg = document.getElementById('inspMsg');
+    const totalTrays = Math.max(served, profile.totalServed || 0);
+    if (profile.co2Inspection) {
+      if (q1 && !q1.value) q1.value = profile.co2Inspection.q1 || '';
+      if (q2 && !q2.value) q2.value = profile.co2Inspection.q2 || '';
+    }
+    if (lockNote) {
+      if (totalTrays < 4 && !(profile.co2Inspection && profile.co2Inspection.done)) {
+        lockNote.style.display = 'block';
+        lockNote.textContent = 'Tip: You have served ' + totalTrays + ' of 4 trays. Serve at least 4 trays first so you have real shift traps to write about, or draft your notes now!';
+      } else {
+        lockNote.style.display = 'none';
+      }
+    }
+    if (msg) { msg.textContent = ''; msg.style.color = ''; }
+    updateInspCounts();
+    document.getElementById('inspectionModal').classList.add('open');
+  }
+
+  function closeInspection() {
+    document.getElementById('inspectionModal').classList.remove('open');
+  }
+
+  function submitInspection() {
+    const q1 = (document.getElementById('inspQ1').value || '').trim();
+    const q2 = (document.getElementById('inspQ2').value || '').trim();
+    const msg = document.getElementById('inspMsg');
+    const totalTrays = Math.max(served, profile.totalServed || 0);
+    if (totalTrays < 4 && !(profile.co2Inspection && profile.co2Inspection.done)) {
+      msg.style.color = 'var(--bad)';
+      msg.textContent = 'Serve at least 4 trays first (' + totalTrays + '/4 done) so your audit uses real shift evidence!';
+      return;
+    }
+    if (wordCount(q1) < 8 || wordCount(q2) < 8) {
+      msg.style.color = 'var(--bad)';
+      msg.textContent = 'Write at least 8 words for BOTH answers so your teacher can see your nutrition analysis.';
+      return;
+    }
+    const alreadyDone = !!(profile.co2Inspection && profile.co2Inspection.done);
+    profile.co2Inspection = { q1, q2, done: true, ts: Date.now(), bonusAwarded: true };
+    if (!alreadyDone || !shiftInspBonusAwarded) {
+      shiftInspBonusAwarded = true;
+      score += 500;
+      const es = document.getElementById('endScore');
+      if (es && document.getElementById('endScreen').style.display === 'flex') {
+        es.textContent = score + ' PTS';
+      }
+    }
+    sfx('yum');
+    updateHud();
+    refreshInspectionUi();
+    saveCheckpoint();
+    saveToVault();
+    if (document.getElementById('endScreen').style.display === 'flex') {
+      setTimeout(() => loadClassBoard('endClassLb'), 800);
+    }
+    msg.style.color = 'var(--ok)';
+    msg.textContent = outcomeTag() + ' Audit saved to Room 8 Vault! +500 Bonus Points added!';
+    setTimeout(() => closeInspection(), 950);
+  }
+
+  function saveToVault() {
+    if (TRY_MODE || !identity) return;
+    const sec = normalizeSection(document.getElementById('secSel').value || profile.section || '');
+    profile.section = sec;
+    profile.bestScore = Math.max(profile.bestScore || 0, score);
+    profile.bestRank = getRank(profile.bestScore);
+    profile.maxTier = Math.max(profile.maxTier || 1, currentTier());
+    profile.totalServed = Math.max(profile.totalServed || 0, served);
+    profile.bestStreak = Math.max(profile.bestStreak || 0, bestStreak);
+    profile.trapsCaught = Math.max(profile.trapsCaught || 0, trapsCaught);
+    profile.quizRight = Math.max(profile.quizRight || 0, quizRight);
+    profile.quizTotal = Math.max(profile.quizTotal || 0, quizTotal);
+    profile.fails = fails;
+    ensureCo2Skills();
+    ensureCareer();
+    const syncEl = document.getElementById('hSync');
+    syncEl.textContent = 'SAVING...'; syncEl.className = 'hud-chip sync';
+    const auditTag = (profile.co2Inspection && profile.co2Inspection.done) ? (', ' + outcomeTag() + ' Audit DONE') : '';
+    const summary = 'Best ' + profile.bestScore + ' (' + profile.bestRank + '), Tier ' + profile.maxTier + ', Served ' + served + auditTag;
+    const rid = 'cr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    const dataToSend = Object.assign({}, profile, { best: { overall: profile.bestScore || 0 }, xp: profile.bestScore || 0 });
+    const payload = { action: 'submit_assignment', email: identity.email, ts: identity.ts, sig: identity.sig, task: TASK_NAME, section: sec, summary, data: dataToSend, requestId: rid };
+    fetch(VAULT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+      .then(r => r.json()).then(j => {
+        if (j && (j.status === 'ok' || j.status === 'submitted_successfully')) {
+          syncEl.textContent = 'SAVED'; syncEl.className = 'hud-chip sync ok';
+        }
+      }).catch(() => {
+        try { fetch(VAULT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), keepalive: true }); } catch (e) {}
+      });
+  }
+
+  function loadClassBoard(targetElId) {
+    const box = document.getElementById(targetElId);
+    if (!box) return;
+    if (TRY_MODE) {
+      box.innerHTML = '<div style="font-size:.82rem;color:var(--muted);font-weight:600;">Teacher Preview mode — class leaderboard and student names are hidden.</div>';
+      return;
+    }
+    if (!identity) {
+      box.innerHTML = '<div style="font-size:.82rem;color:var(--muted);font-weight:600;">Sign in with @gnspes.ca to join your class leaderboard.</div>';
+      return;
+    }
+    const sec = document.getElementById('secSel').value || profile.section || '';
+    if (!sec) {
+      box.innerHTML = '<div style="font-size:.82rem;color:var(--muted);font-weight:600;">Pick your section to see your class board.</div>';
+      return;
+    }
+    box.innerHTML = '<div style="font-size:.82rem;color:var(--muted);font-weight:600;">Loading ' + sec + ' leaderboard...</div>';
+    fetch(VAULT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action:'get_leaderboard', email:identity.email, ts:identity.ts, sig:identity.sig, task:TASK_NAME, section:sec, board:'best' })
+    }).then(r => r.json()).then(j => {
+      if (j && j.status === 'auth_failed') {
+        box.innerHTML = '<div style="font-size:.82rem;color:var(--warn);font-weight:700;">Sign in again to refresh the board.</div>';
+        return;
+      }
+      if (!j || j.status !== 'ok' || !Array.isArray(j.entries) || !j.entries.length) {
+        box.innerHTML = '<div style="font-size:.82rem;color:var(--muted);font-weight:600;">No scores posted yet for ' + sec + '. Be the first Chef!</div>';
+        return;
+      }
+      box.innerHTML = j.entries.slice(0, 10).map((e, i) =>
+        '<div class="lb-row' + (e.me ? ' me' : '') + '">' +
+          '<span>#' + (i + 1) + ' ' + String(e.label || 'Chef').replace(/</g, '&lt;') + (e.me ? ' (You)' : '') + '</span>' +
+          '<span>' + (e.score || 0) + ' pts</span>' +
+        '</div>'
+      ).join('');
+    }).catch(() => {
+      box.innerHTML = '<div style="font-size:.82rem;color:var(--muted);font-weight:600;">Leaderboard unavailable right now.</div>';
+    });
+  }
+
+  // ---- PROGRESSION & SHUFFLING ----
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildProgressiveQueue() {
+    const t1 = shuffle(ORDERS.filter(o => ['ord_01','ord_02','ord_14','ord_25','ord_29'].includes(o.id)));
+    const t2 = shuffle(ORDERS.filter(o => ['ord_03','ord_05','ord_06','ord_08','ord_09','ord_10','ord_13','ord_20','ord_27','ord_32','ord_37','ord_38','ord_42'].includes(o.id)));
+    const t3 = shuffle(ORDERS.filter(o => (o.preloaded && !['ord_37','ord_38','ord_42'].includes(o.id)) || ['ord_15','ord_16','ord_19','ord_23','ord_30','ord_31','ord_34'].includes(o.id)));
+    const t4 = shuffle(ORDERS.filter(o => ['ord_12','ord_18','ord_22','ord_24','ord_35','ord_36'].includes(o.id)));
+    return [].concat(t1.slice(0, 2), t2.slice(0, 3), t3.slice(0, 3), t4, t2.slice(3), t3.slice(3), t1.slice(2));
+  }
+
+  function currentTier() {
+    if (served >= 8) return 4;
+    if (served >= 5) return 3;
+    if (served >= 2) return 2;
+    return 1;
+  }
+
+  function tierLabel(t) {
+    return t === 4 ? 'TIER 4 \u00B7 IRON CHEF (2x)' : t === 3 ? 'TIER 3 \u00B7 SOUS CHEF' : t === 2 ? 'TIER 2 \u00B7 LINE CHEF' : 'TIER 1 \u00B7 PREP COOK';
+  }
+
+  function beep(good) { sfx(good ? 'serve' : 'fail'); }
+
+  let muted = false;
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
+  }
+  function toggleMute() {
+    muted = !muted;
+    const b = document.getElementById('muteBtn');
+    if (b) b.textContent = muted ? 'SFX: OFF' : 'SFX: ON';
+  }
+  function sfx(type) {
+    if (muted) return;
+    try {
+      const ctx = getAudioCtx();
+      const now = ctx.currentTime;
+      const playTone = (freq, dur, wave, vol, delay) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = wave || 'triangle';
+        osc.frequency.setValueAtTime(freq, now + (delay || 0));
+        g.gain.setValueAtTime(vol || 0.06, now + (delay || 0));
+        g.gain.exponentialRampToValueAtTime(0.001, now + (delay || 0) + dur);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now + (delay || 0)); osc.stop(now + (delay || 0) + dur + 0.02);
+      };
+      if (type === 'plate') { playTone(520, 0.07, 'sine', 0.045, 0); }
+      else if (type === 'serve') { playTone(587, 0.12, 'triangle', 0.07, 0); playTone(880, 0.2, 'triangle', 0.07, 0.08); }
+      else if (type === 'yum') { playTone(523, 0.1, 'triangle', 0.07, 0); playTone(659, 0.1, 'triangle', 0.07, 0.07); playTone(784, 0.12, 'triangle', 0.07, 0.14); playTone(1046, 0.22, 'triangle', 0.08, 0.21); }
+      else if (type === 'fever') { playTone(440, 0.09, 'square', 0.04, 0); playTone(554, 0.09, 'square', 0.04, 0.07); playTone(659, 0.09, 'square', 0.04, 0.14); playTone(880, 0.24, 'triangle', 0.08, 0.21); }
+      else if (type === 'complain') { playTone(310, 0.16, 'sawtooth', 0.055, 0); playTone(260, 0.18, 'sawtooth', 0.055, 0.14); playTone(195, 0.28, 'sawtooth', 0.06, 0.28); }
+      else { playTone(210, 0.22, 'sawtooth', 0.06, 0); }
+    } catch (e) {}
+  }
+
+  // ---- TASTE & MEAL HARMONY ENGINE ("DOES IT TASTE GOOD?") ----
+  const LABEL_DUELS = [
+    { a:'g_multigrain', b:'g_oats', winner:'b', q:'Which breakfast grain gives real whole-grain steady energy?', note:'Warm Cinnamon Oatmeal is 100% whole grain oats (4g fibre, 2% DV sugar). "Multigrain" Honey Crunch starts with white flour and packs 16% DV sugar!' },
+    { a:'v_caesar', b:'v_salad', winner:'b', q:'Both are salads! Which one avoids the sodium and saturated fat trap?', note:'The heavy bacon Caesar salad hits 39% DV sodium and 45% DV sat fat from dressing and bacon bits.' },
+    { a:'p_pro_bar', b:'p_chicken', winner:'b', q:'Which protein gives cleaner muscle fuel without candy-bar sugar?', note:'Grilled chicken packs 31g protein with 0% DV sugar. The chocolate protein bar hides 24% DV sugar and 35% DV sat fat!' },
+    { a:'m_ramen', b:'m_lentil_stew', winner:'b', q:'Which warm bowl fuels your afternoon without a sodium bomb?', note:'Instant ramen packs 80% DV sodium in ONE cup! Moroccan lentil stew delivers 16g protein and 12g fibre for only 13% DV sodium.' },
+    { a:'d_chocmilk', b:'d_milk', winner:'b', q:'Which dairy drink hydrates without a sugar spike?', note:'Plain 2% milk has 9g protein and 12% DV sugar (natural milk sugar only). Sweetened chocolate milk jumps to 34% DV sugar.' },
+    { a:'g_white_bagel', b:'m_egg_muffin', winner:'b', q:'Which grab-and-go option keeps you full through Period 5?', note:'The whole wheat egg & spinach sandwich has more protein, double the fibre, and half the saturated fat of a jumbo white bagel & cream cheese.' },
+    { a:'m_poutine', b:'m_burrito_bowl', winner:'b', q:'Both are filling cafeteria bowls. Which one actually fuels your brain?', note:'The black bean & brown rice bowl gives 13g fibre and 16g protein with low sat fat, while poutine is a sat-fat and sodium trap.' },
+    { a:'d_boba', b:'d_soy', winner:'b', q:'Which cold drink is the smarter everyday choice?', note:'Unsweetened fortified soy has 8g protein and 1% DV sugar, while brown sugar boba is a dessert in a cup!' }
+  ];
+  let duelPool = [], activeDuel = null, duelTimer = null, duelSec = 15, patienceSec = 45, complaints = 0, feverActive = false, miniIdx = 0;
+
+  function evaluateTaste(list, cust) {
+    if (!list || !list.length) return { stars: 0, label: 'TASTE: ---', cls: '', complaint: '', praise: '', bonus: 0, matchedLike: false };
+    let scoreT = 3.0;
+    const issues = [];
+    const perks = [];
+
+    const isFish = f => /salmon|tuna|sardine|sushi|poke|smoked_salm/i.test(f.id + ' ' + f.name);
+    const isSweetBfast = f => /oats|oatmeal|pancake|chia|smoothie|muffin|donut|granola|ricotta|yogtube|p_yog_0/i.test(f.id + ' ' + f.name);
+    const isOatOrYogurt = f => /oats|pancake|yogurt|cottage|chia|smoothie/i.test(f.id + ' ' + f.name);
+    const isPlainDry = f => /rice|quinoa|barley|rye|cracker|pita|wrap|bun|tort|popcorn|carrot|celery|cucumber|snap|broccoli/i.test(f.id + ' ' + f.name) && f.cat !== 'main';
+    const isDrink = f => f.cat === 'drink';
+    const isSauceDipOrMain = f => f.cat === 'main' || /hummus|guac|avocado|salsa|tzatziki|curry|stew|soup|chili|salad|poke|stirfry|pasta|wrap|sandwich|muffin|burrito|shawarma|bibimbap|pho|falafel/i.test(f.id + ' ' + f.name);
+
+    const hasFish = list.some(isFish);
+    const hasSweetB = list.some(isSweetBfast);
+    const drinkCnt = list.filter(isDrink).length;
+    const idCounts = {};
+    list.forEach(f => { idCounts[f.id] = (idCounts[f.id] || 0) + 1; });
+    const hasDup = Object.values(idCounts).some(c => c >= 2);
+    const nonDrinks = list.filter(f => !isDrink(f));
+    const allDry = nonDrinks.length >= 3 && nonDrinks.every(isPlainDry) && !list.some(isSauceDipOrMain);
+
+    if (hasFish && hasSweetB) {
+      scoreT -= 2.0;
+      issues.push('Fish next to sweet breakfast food?! My taste buds are calling 911!');
+    }
+    if (drinkCnt >= 3) {
+      scoreT -= 1.5;
+      issues.push('Three drinks on one tray? Am I eating lunch or training for a swimming pool?!');
+    }
+    if (hasDup) {
+      scoreT -= 1.5;
+      issues.push('Double scoops of the exact same item? Mix it up, Chef!');
+    }
+    if (allDry) {
+      scoreT -= 1.5;
+      issues.push('So dry and plain! Add a real main dish, dip, or juicy fruit!');
+    }
+    if (list.length >= 7) {
+      scoreT -= 1.0;
+      issues.push('I cannot even carry this mountain of 7+ items to my table!');
+    }
+
+    let matchedDislike = false;
+    if (cust && cust.dislike && cust.dislike.re) {
+      const reD = new RegExp(cust.dislike.re, 'i');
+      if (list.some(f => reD.test(f.id + ' ' + f.name))) {
+        matchedDislike = true;
+        scoreT -= 1.0;
+        issues.push(cust.name + ': "' + cust.dislike.line + '"');
+      }
+    }
+
+    const vegIds = new Set(list.filter(f => f.zone === 'veg').map(f => f.id));
+    if (vegIds.size >= 2) {
+      scoreT += 0.5;
+      perks.push('Rainbow half-plate!');
+    }
+    if (list.some(isSauceDipOrMain)) {
+      scoreT += 0.5;
+      perks.push('Great savoury/sauce balance!');
+    }
+    if (list.some(f => f.tags.includes('global')) && vegIds.size >= 1) {
+      scoreT += 0.5;
+      perks.push('Global flavours + fresh crunch? Chef\'s kiss!');
+    }
+    if (list.some(isOatOrYogurt) && list.some(f => /berr|banana|apple|mango|pear|fruit/i.test(f.id + ' ' + f.name)) && !hasFish) {
+      scoreT += 0.5;
+      perks.push('Fruit + yogurt/oats combo slaps!');
+    }
+
+    let matchedLike = false;
+    if (cust && cust.like && cust.like.re) {
+      const reL = new RegExp(cust.like.re, 'i');
+      if (list.some(f => reL.test(f.id + ' ' + f.name))) {
+        matchedLike = true;
+        scoreT += 0.75;
+        perks.unshift(cust.name + ': "' + cust.like.line + '"');
+      }
+    }
+
+    const stars = Math.max(1, Math.min(5, Math.round(scoreT)));
+    const starTxt = '\u2605'.repeat(stars) + '\u2606'.repeat(5 - stars);
+    if (stars >= 5) return { stars, label: starTxt + ' YUM (+75)', cls: 'yum', complaint: '', praise: perks[0] || 'Chef\'s kiss! 5-star lunch!', bonus: 75, matchedLike };
+    if (stars >= 4) return { stars, label: starTxt + ' TASTY (+25)', cls: 'ok', complaint: '', praise: perks[0] || 'Delicious combo, Chef!', bonus: 25, matchedLike };
+    if (stars === 3) return { stars, label: starTxt + ' OK', cls: 'ok', complaint: '', praise: perks[0] || 'Looks alright and appetizing!', bonus: 0, matchedLike };
+    return { stars, label: starTxt + ' GROSS!', cls: 'gross', complaint: issues[0] || 'Weird combo, Chef - would YOU eat this?!', praise: '', bonus: 0, matchedLike };
+  }
+
+  function updatePatienceUi() {
+    const track = document.getElementById('patienceTrack');
+    const fill = document.getElementById('patienceFill');
+    if (!track || !fill) return;
+    if (mode === 'practice') { track.classList.remove('show'); return; }
+    track.classList.add('show');
+    const pct = Math.max(0, Math.min(100, (patienceSec / Math.max(1, patienceMax)) * 100));
+    fill.style.width = pct + '%';
+    fill.className = 'patience-fill' + (patienceSec <= 12 ? ' low' : patienceSec <= Math.round(patienceMax * 0.53) ? ' mid' : '');
+    const b = document.getElementById('custBubble'), q = document.getElementById('custQuote');
+    if (patienceSec === 0) {
+      if (b && q && !b.classList.contains('mad')) {
+        b.className = 'cust-bubble mad';
+        q.textContent = '"I\'m STARVING! Late trays lose 15% of the tip!"';
+      }
+    } else if (patienceSec <= 12) {
+      if (b && q && !b.classList.contains('mad')) {
+        b.className = 'cust-bubble warn';
+        q.textContent = '"Hurry, Chef! The lunch bell rings in ' + patienceSec + 's!"';
+      }
+    }
+  }
+
+  function start(selectedMode) {
+    mode = selectedMode;
+    chefName = (document.getElementById('chefName').value || '').trim() || 'Chef';
+    queue = buildProgressiveQueue();
+    if (mode === 'sprint') queue = queue.slice(0, 10);
+    quizPool = shuffle(INSPECTOR_QUIZ);
+    duelPool = shuffle(LABEL_DUELS.filter(d => foodById[d.a] && foodById[d.b]));
+    orderIdx = 0; score = 0; streak = 0; bestStreak = 0; served = 0; fails = 0; trapsCaught = 0; lastTierSeen = 1;
+    quizRight = 0; quizTotal = 0; lastTrayIds = new Set(); complaints = 0; feverActive = false; patienceMax = 45; patienceSec = 45;
+    serveLock = false; miniIdx = 0; shiftSwapEarned = false; shiftEarnedTrophies = [];
+    shiftStartLevel = levelFromXp(ensureCareer().xp);
+    document.getElementById('gameScreen').classList.remove('fever');
+    profile.shifts = (profile.shifts || 0) + 1;
+    profile.checkpoint = null;
+    try { sessionStorage.removeItem(CP_KEY); } catch (e) {}
+
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('endScreen').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'flex';
+    document.getElementById('hSync').textContent = identity ? 'VAULT READY' : 'LOCAL';
+
+    secLeft = mode === 'rush' ? 300 : 0;
+    beginClock();
+
+    if (!uiBound) {
+      uiBound = true;
+      setupDropzone();
+      document.getElementById('searchInp').addEventListener('input', renderPantry);
+    }
+    loadOrder();
+  }
+
+  function modalOpen() {
+    return ['labelModal', 'quizModal', 'duelModal', 'detectiveModal', 'guideModal', 'inspectionModal'].some(id => {
+      const el = document.getElementById(id);
+      return el && el.classList.contains('open');
+    });
+  }
+
+  function beginClock() {
+    if (timerInt) { clearInterval(timerInt); timerInt = null; }
+    if (mode === 'rush') {
+      updateTimerUi();
+      timerInt = setInterval(() => {
+        if (!modalOpen()) {
+          secLeft--;
+          if (patienceSec > 0) { patienceSec--; updatePatienceUi(); }
+          if (secLeft <= 0) { updateTimerUi(); finish(); return; }
+        }
+        updateTimerUi();
+      }, 1000);
+    } else if (mode === 'sprint') {
+      updateTimerUi();
+      timerInt = setInterval(() => {
+        if (!modalOpen()) {
+          secLeft++;
+          if (patienceSec > 0) { patienceSec--; updatePatienceUi(); }
+        }
+        updateTimerUi();
+      }, 1000);
+    } else {
+      document.getElementById('hTimer').textContent = 'PRACTICE';
+      document.getElementById('hTimer').classList.remove('paused');
+      updatePatienceUi();
+    }
+  }
+
+  function updateTimerUi() {
+    const m = Math.floor(secLeft / 60), s = secLeft % 60;
+    const el = document.getElementById('hTimer');
+    el.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    if (mode !== 'practice') el.classList.toggle('paused', modalOpen());
+  }
+
+  function cardTap(id) {
+    if (IS_TOUCH) addToTray(id);
+    else openLabel(id);
+  }
+
+  function saveCheckpoint() {
+    if (mode !== 'rush') return;
+    try {
+      const cp = {
+        v: 2, mode, ts: Date.now(),
+        queueIds: queue.map(o => o.id), orderIdx,
+        score, streak, bestStreak, served, fails, trapsCaught,
+        quizRight, quizTotal,
+        quizIdxs: quizPool.map(q => INSPECTOR_QUIZ.indexOf(q)),
+        duelIdxs: duelPool.map(d => LABEL_DUELS.indexOf(d)).filter(i => i >= 0),
+        miniIdx, feverActive, complaints, patienceSec, patienceMax,
+        shiftSwapEarned, shiftStartLevel,
+        secLeft, chefName,
+        section: document.getElementById('secSel').value || '',
+        trayIds: tray.map(f => f.id),
+        lastTrayIds: Array.from(lastTrayIds),
+        curveballId: activeCurveball ? activeCurveball.id : null
+      };
+      sessionStorage.setItem(CP_KEY, JSON.stringify(cp));
+      if (identity) profile.checkpoint = cp;
+    } catch (e) {}
+  }
+
+  function loadCheckpoint() {
+    try {
+      const raw = sessionStorage.getItem(CP_KEY);
+      if (raw) {
+        const cp = JSON.parse(raw);
+        if (cp && cp.v === 2 && cp.mode === 'rush' && Array.isArray(cp.queueIds)) return cp;
+      }
+    } catch (e) {}
+    if (identity && profile.checkpoint && profile.checkpoint.v === 2 && profile.checkpoint.mode === 'rush' && Array.isArray(profile.checkpoint.queueIds)) {
+      if (Date.now() - (profile.checkpoint.ts || 0) < CHECKPOINT_MAX_AGE_MS) return profile.checkpoint;
+    }
+    return null;
+  }
+
+  function showContinue() {
+    const cp = loadCheckpoint();
+    const btn = document.getElementById('continueBtn');
+    if (!btn) return;
+    if (!cp) { btn.style.display = 'none'; return; }
+    const m = Math.floor((cp.secLeft || 0) / 60), s = (cp.secLeft || 0) % 60;
+    document.getElementById('continueInfo').textContent =
+      'Ticket #' + (cp.orderIdx + 1) + ' next \u00B7 ' + (cp.score || 0) + ' pts \u00B7 ' + (cp.served || 0) + ' served \u00B7 ' +
+      (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s + ' left \u00B7 saved ' + new Date(cp.ts).toLocaleTimeString();
+    btn.style.display = 'flex';
+  }
+
+  function resume() {
+    const cp = loadCheckpoint();
+    if (!cp) return;
+    mode = 'rush';
+    chefName = cp.chefName || 'Chef';
+    document.getElementById('chefName').value = chefName === 'Chef' ? '' : chefName;
+    if (cp.section) document.getElementById('secSel').value = cp.section;
+    queue = cp.queueIds.map(id => orderById[id]).filter(Boolean);
+    if (!queue.length) return;
+    orderIdx = cp.orderIdx || 0;
+    score = cp.score || 0; streak = cp.streak || 0; bestStreak = cp.bestStreak || 0;
+    served = cp.served || 0; fails = cp.fails || 0; trapsCaught = cp.trapsCaught || 0;
+    quizRight = cp.quizRight || 0; quizTotal = cp.quizTotal || 0;
+    quizPool = (cp.quizIdxs || []).map(i => INSPECTOR_QUIZ[i]).filter(Boolean);
+    duelPool = (cp.duelIdxs || []).map(i => LABEL_DUELS[i]).filter(Boolean);
+    if (!duelPool.length) duelPool = shuffle(LABEL_DUELS.filter(d => foodById[d.a] && foodById[d.b]));
+    miniIdx = cp.miniIdx || 0;
+    feverActive = !!cp.feverActive;
+    complaints = cp.complaints || 0;
+    patienceMax = cp.patienceMax || (currentTier() >= 3 ? 60 : 45);
+    patienceSec = cp.patienceSec != null ? cp.patienceSec : patienceMax;
+    shiftSwapEarned = !!cp.shiftSwapEarned;
+    shiftStartLevel = cp.shiftStartLevel != null ? cp.shiftStartLevel : levelFromXp(ensureCareer().xp);
+    shiftEarnedTrophies = [];
+    serveLock = false;
+    lastTierSeen = currentTier();
+    tray = (cp.trayIds || []).map(id => foodById[id]).filter(Boolean);
+    lastTrayIds = new Set(cp.lastTrayIds || []);
+    activeCurveball = cp.curveballId ? (CURVEBALLS.find(c => c.id === cp.curveballId) || null) : null;
+    secLeft = Math.max(1, cp.secLeft || 1);
+
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('endScreen').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'flex';
+    document.getElementById('gameScreen').classList.toggle('fever', feverActive);
+    document.getElementById('hSync').textContent = identity ? 'VAULT READY' : 'LOCAL';
+
+    beginClock();
+    if (!uiBound) {
+      uiBound = true;
+      setupDropzone();
+      document.getElementById('searchInp').addEventListener('input', renderPantry);
+    }
+    loadOrder({ keepTray: true, keepCurveball: true, keepPatience: true });
+  }
+
+  function confirmEnd() {
+    if (window.confirm('End shift now? Your Lunch Rush is auto-saved - you can resume it from the start screen.')) {
+      finish();
+    }
+  }
+
+  function renderBestStrip() {
+    const el = document.getElementById('bestStrip');
+    if (!el) return;
+    let best = profile.bestScore || 0, rank = profile.bestRank || '', label = 'YOUR BEST SHIFT (SAVED)';
+    if (!best) {
+      try {
+        const sb = Number(sessionStorage.getItem(BEST_KEY) || 0);
+        if (sb > 0) { best = sb; rank = getRank(best); label = 'THIS SESSION BEST'; }
+      } catch (e) {}
+    }
+    if (!best) { el.style.display = 'none'; return; }
+    el.style.display = 'flex';
+    el.innerHTML = '<span class="bs-k">' + label + '</span>' +
+      '<span>' + best + ' pts &middot; ' + (rank || getRank(best)) + '</span>' +
+      '<span>Tier ' + (profile.maxTier || 1) + ' &middot; ' + (profile.totalServed || 0) + ' trays served</span>' +
+      (profile.quizTotal ? '<span>Inspector quiz ' + (profile.quizRight || 0) + '/' + profile.quizTotal + '</span>' : '');
+  }
+
+  function setupDropzone() {
+    const dz = document.getElementById('plateDrop');
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault(); dz.classList.remove('drag-over');
+      const id = e.dataTransfer.getData('text/plain');
+      if (id && foodById[id]) addToTray(id);
+    });
+  }
+
+  function loadOrder(opts) {
+    opts = opts || {};
+    serveLock = false;
+    if (orderIdx >= queue.length) {
+      if (mode === 'rush') { queue = buildProgressiveQueue(); orderIdx = 0; }
+      else { finish(); return; }
+    }
+    const ord = queue[orderIdx];
+    const t = currentTier();
+
+    // Activate a Supply Shortage Curveball on Tier 3+ (every 2nd non-preloaded ticket)
+    if (!opts.keepCurveball) {
+      activeCurveball = null;
+      if (t >= 3 && !ord.preloaded && orderIdx % 2 === 1) {
+        activeCurveball = CURVEBALLS[Math.floor(Math.random() * CURVEBALLS.length)];
+      }
+    }
+    const cbBar = document.getElementById('cbBar');
+    if (activeCurveball) {
+      cbBar.className = 'curveball-bar show';
+      cbBar.innerHTML = '<img class="cb-ico" src="assets/curveball_alert.jpg" alt="Kitchen Curveball"><div><b>KITCHEN CURVEBALL: ' + activeCurveball.title + '</b>' + activeCurveball.msg + '</div>';
+    } else {
+      cbBar.className = 'curveball-bar';
+      cbBar.innerHTML = '';
+    }
+
+    if (!opts.keepTray) tray = (ord.preloaded || []).map(id => foodById[id]).filter(Boolean);
+    orderStartMs = Date.now();
+    patienceMax = t >= 3 ? 60 : 45;
+    if (!opts.keepPatience) patienceSec = patienceMax;
+    updatePatienceUi();
+    const clearBtn = document.getElementById('clearBtn');
+    if (clearBtn) {
+      const isAudit = !!(ord.preloaded && ord.preloaded.length);
+      clearBtn.disabled = isAudit;
+      clearBtn.title = ord.swap
+        ? 'One-Swap Fix: swap just the 1 problem item for +100 Surgical Swap!'
+        : (isAudit ? 'Trap Audit: click individual trap items on the plate to yank them!' : 'Clear the whole tray');
+      clearBtn.textContent = ord.swap ? 'Swap 1 Item' : (isAudit ? 'Click Traps to Yank' : 'Clear Tray');
+    }
+    const tCard = document.getElementById('ticketCard');
+    tCard.classList.toggle('boss', t === 4);
+    const avId = customerAvatar(ord);
+    currentCust = (CUSTOMERS && CUSTOMERS[avId]) || null;
+    const av = document.getElementById('tAvatar');
+    if (av) { av.src = 'assets/customers/' + avId + '.jpg?v=20261127a'; av.alt = currentCust ? currentCust.name : ord.customer; }
+    document.getElementById('tNum').textContent = (t === 4 ? 'BOSS TICKET (2x) ' : (ord.swap ? 'ONE-SWAP FIX ' : '')) + (mode === 'sprint' ? ('#' + (orderIdx + 1) + '/' + queue.length) : ('#' + (served + 1)));
+    document.getElementById('tCust').textContent = currentCust ? (currentCust.name + ' \u00B7 ' + currentCust.role + ' (' + ord.customer + ')') : ord.customer;
+    const prefs = document.getElementById('custPrefs');
+    if (prefs) {
+      prefs.innerHTML = currentCust
+        ? ('<span class="pref-chip like">Likes: ' + currentCust.like.txt + '</span>' +
+           '<span class="pref-chip dislike">Dislikes: ' + currentCust.dislike.txt + '</span>')
+        : '';
+    }
+    document.getElementById('tTitle').textContent = ord.title;
+    document.getElementById('tBrief').textContent = ord.brief;
+    const fb = document.getElementById('fbBanner');
+    fb.className = 'feedback-banner'; fb.textContent = '';
+
+    updateHud();
+    renderPantry();
+    renderTray();
+  }
+
+  function updateHud() {
+    const t = currentTier();
+    const mult = streak >= 5 ? 3 : streak >= 3 ? 2 : streak >= 2 ? 1.5 : 1;
+    document.getElementById('hTier').innerHTML = '<img class="tier-badge-sm" src="assets/badges/tier_' + t + '.jpg" alt="Tier ' + t + '">' + tierLabel(t);
+    document.getElementById('hScore').textContent = score + ' PTS';
+    document.getElementById('hStreak').textContent = 'STREAK ' + streak + ' (x' + mult + ')';
+    document.getElementById('hServed').textContent = 'SERVED: ' + served;
+    refreshInspectionUi();
+  }
+
+  function setCat(btn) {
+    activeCat = btn.dataset.cat;
+    document.querySelectorAll('#catTabs .cat-tab').forEach(b => b.classList.toggle('active', b === btn));
+    renderPantry();
+  }
+
+  function toggleTag(btn) {
+    const t = btn.dataset.tag;
+    if (activeTags.has(t)) activeTags.delete(t); else activeTags.add(t);
+    btn.classList.toggle('active', activeTags.has(t));
+    renderPantry();
+  }
+
+  function isBanned(id) {
+    return activeCurveball && activeCurveball.banIds.includes(id);
+  }
+  function isRestocking(id) {
+    return mode !== 'practice' && id !== 'd_water' && lastTrayIds.has(id);
+  }
+
+  function renderPantry() {
+    const q = (document.getElementById('searchInp').value || '').trim().toLowerCase();
+    const list = FOODS.filter(f => {
+      if (activeCat !== 'all' && f.cat !== activeCat) return false;
+      for (const t of activeTags) { if (!f.tags.includes(t)) return false; }
+      if (q && !f.name.toLowerCase().includes(q) && !f.ing.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    document.getElementById('pantryGrid').innerHTML = list.map(f => {
+      const out = isBanned(f.id);
+      const restock = !out && isRestocking(f.id);
+      const locked = out || restock;
+      return '<div class="food-card' + (out ? ' sold-out' : (restock ? ' restock' : '')) + '" draggable="' + (!locked) + '" ondragstart="Game.dragStart(event,\'' + f.id + '\')" onclick="Game.cardTap(\'' + f.id + '\')">' +
+        '<img class="fc-ico" src="assets/foods/' + f.id + '.jpg" alt="' + f.name + '" loading="lazy">' +
+        '<div class="fc-info">' +
+          '<div class="fc-name">' + (out ? '[SOLD OUT] ' : (restock ? '<span class="restock-tag">RESTOCK</span>' : '')) + f.name + '</div>' +
+          '<div class="fc-meta">$' + f.cost.toFixed(2) + ' &middot; ' + f.pro + 'g pro &middot; ' + f.sodDv + '% Na &middot; ' + f.sugDv + '% sug</div>' +
+        '</div>' +
+        '<button class="fc-inspect" title="Read Nutrition Label" onclick="event.stopPropagation();Game.openLabel(\'' + f.id + '\')">i</button>' +
+        '<button class="fc-add" title="' + (restock ? 'Restocking for 1 tray - pick a fresh food!' : 'Add to tray') + '" onclick="event.stopPropagation();Game.addToTray(\'' + f.id + '\')">+</button>' +
+      '</div>';
+    }).join('') || '<div style="grid-column:1/-1;color:var(--muted);padding:18px;font-weight:600;">No matching foods. Clear a filter or search term.</div>';
+  }
+
+  function dragStart(ev, id) { ev.dataTransfer.setData('text/plain', id); }
+
+  function addToTray(id) {
+    if (isBanned(id) || isRestocking(id)) return;
+    const f = foodById[id];
+    if (!f || tray.length >= 8) return;
+    tray.push(f);
+    sfx('plate');
+    renderTray();
+  }
+
+  function removeFromTray(idx) { tray.splice(idx, 1); sfx('plate'); renderTray(); }
+  function clearTray() {
+    const ord = queue[orderIdx];
+    if (ord && ord.preloaded && ord.preloaded.length) return;
+    tray = [];
+    renderTray();
+  }
+
+  function evaluateTray(ord) {
+    const r = ord.rules;
+    let cost = 0, pro = 0, fib = 0, sugDv = 0, sodDv = 0, satDv = 0, caf = 0;
+    let vegCnt = 0, proCnt = 0, grainCnt = 0, hasWaterDrink = false;
+    const traps = [], checks = [];
+
+    tray.forEach(f => {
+      cost += f.cost; pro += f.pro; fib += f.fib;
+      sugDv += f.sugDv; sodDv += f.sodDv; satDv += f.satDv; caf += f.caf;
+      if (f.zone === 'veg') vegCnt++;
+      if (f.zone === 'protein') proCnt++;
+      if (f.zone === 'grain' || f.tags.includes('whole-grain')) grainCnt++;
+      if (f.tags.includes('water-drink')) hasWaterDrink = true;
+      if (f.tags.includes('trap')) traps.push(f);
+    });
+
+    if (r.minVeg) checks.push({ lbl: 'Veg/Fruit ' + vegCnt + '/' + r.minVeg, ok: vegCnt >= r.minVeg, failMsg: 'Add at least ' + r.minVeg + ' veg/fruit item(s).' });
+    if (r.minPro) checks.push({ lbl: 'Protein Item ' + proCnt + '/' + r.minPro, ok: proCnt >= r.minPro, failMsg: 'Include a protein food.' });
+    if (r.minGrain) checks.push({ lbl: 'Whole Grain ' + grainCnt + '/' + r.minGrain, ok: grainCnt >= r.minGrain, failMsg: 'Include a 100% whole grain.' });
+    if (r.needWaterDrink) checks.push({ lbl: 'Smart Drink', ok: hasWaterDrink, failMsg: 'Add water, plain milk, kefir, or unsweetened soy.' });
+    if (r.minProG) checks.push({ lbl: 'Protein ' + pro + 'g/' + r.minProG + 'g', ok: pro >= r.minProG, failMsg: 'Protein is ' + pro + 'g (need ' + r.minProG + 'g+).' });
+    if (r.minFibG) checks.push({ lbl: 'Fibre ' + fib + 'g/' + r.minFibG + 'g', ok: fib >= r.minFibG, failMsg: 'Fibre is ' + fib + 'g (need ' + r.minFibG + 'g+).' });
+    if (r.maxSodDv != null) checks.push({ lbl: 'Sodium ' + sodDv + '%/' + r.maxSodDv + '% DV', ok: sodDv <= r.maxSodDv, failMsg: 'Sodium is ' + sodDv + '% DV (max ' + r.maxSodDv + '%).' });
+    if (r.maxSugDv != null) checks.push({ lbl: 'Sugar ' + sugDv + '%/' + r.maxSugDv + '% DV', ok: sugDv <= r.maxSugDv, failMsg: 'Sugar is ' + sugDv + '% DV (max ' + r.maxSugDv + '%).' });
+    if (r.maxSatDv != null) checks.push({ lbl: 'Sat Fat ' + satDv + '%/' + r.maxSatDv + '% DV', ok: satDv <= r.maxSatDv, failMsg: 'Saturated fat is ' + satDv + '% DV (max ' + r.maxSatDv + '%).' });
+    if (r.maxBudget != null) checks.push({ lbl: 'Budget $' + cost.toFixed(2) + '/$' + r.maxBudget.toFixed(2), ok: cost <= r.maxBudget + 0.001, failMsg: 'Over budget ($' + cost.toFixed(2) + ' vs $' + r.maxBudget.toFixed(2) + ').' });
+    if (r.maxCaf != null) checks.push({ lbl: 'Caffeine ' + caf + 'mg', ok: caf <= r.maxCaf, failMsg: 'Contains ' + caf + 'mg caffeine.' });
+    if (r.needAnyTag) {
+      const hasAny = tray.some(f => f.tags.includes(r.needAnyTag));
+      checks.push({ lbl: r.needAnyTag.toUpperCase() + ' DISH', ok: hasAny, failMsg: 'Include at least 1 ' + r.needAnyTag + ' dish (use the Global filter!).' });
+    }
+
+    const reqTags = r.reqTags ? r.reqTags : (r.reqTag ? [r.reqTag] : []);
+    reqTags.forEach(tag => {
+      const badItem = tray.find(f => !f.tags.includes(tag));
+      checks.push({ lbl: tag.toUpperCase(), ok: tray.length > 0 && !badItem, failMsg: badItem ? (badItem.name + ' is NOT ' + tag + '!') : ('Tray must be ' + tag + '.') });
+    });
+    if (r.noTraps) {
+      checks.push({ lbl: traps.length ? ('TRAPS: ' + traps.length) : '0 Traps', ok: traps.length === 0, failMsg: traps.length ? ('Label trap: ' + traps[0].name + ' (' + traps[0].trapNote + ')') : '' });
+    }
+    return { cost, pro, fib, sugDv, sodDv, satDv, vegCnt, proCnt, grainCnt, hasWaterDrink, checks, traps, passed: checks.every(c => c.ok) };
+  }
+
+  function updateCoach(ev) {
+    const bar = document.getElementById('coachBar');
+    if (served > 0) { bar.className = 'coach-bar'; return; }
+    bar.className = 'coach-bar show';
+    let msg = '';
+    if (ev.passed) {
+      msg = '<b>FIRST-TRAY COACH:</b> Every spec pill is GREEN! Click the glowing green "RING BELL & SERVE!" button below.';
+    } else if (ev.vegCnt < 1) {
+      msg = '<b>FIRST-TRAY COACH (Step 1):</b> Add a Veg or Fruit from the right (click any food to inspect its Nutrition Label, or click +).';
+    } else if (ev.proCnt < 1 || ev.grainCnt < 1) {
+      msg = '<b>FIRST-TRAY COACH (Step 2):</b> Nice! Now add a Protein and a 100% Whole Grain (check the tabs on the right).';
+    } else if (!ev.hasWaterDrink) {
+      msg = '<b>FIRST-TRAY COACH (Step 3):</b> Add a Smart Drink from the Drinks tab (water, plain milk, kefir, or unsweetened soy).';
+    } else {
+      const firstBad = ev.checks.find(c => !c.ok);
+      msg = '<b>FIRST-TRAY COACH (Almost there!):</b> ' + (firstBad ? firstBad.failMsg : 'Check the red spec pills above.');
+    }
+    bar.innerHTML = '<img class="coach-avatar" src="assets/customers/cust_16.jpg" alt="Chef Coach"><div>' + msg + '</div>';
+  }
+
+  function renderTray() {
+    const ord = queue[orderIdx];
+    const ev = evaluateTray(ord);
+    const taste = evaluateTaste(tray, currentCust);
+    updateCoach(ev);
+    const tb = document.getElementById('tasteBadge');
+    if (tb) { tb.textContent = taste.label; tb.className = 'taste-pill ' + taste.cls; }
+    const cb = document.getElementById('custBubble'), cq = document.getElementById('custQuote');
+    if (cb && cq) {
+      if (taste.stars > 0 && taste.stars <= 2) {
+        cb.className = 'cust-bubble mad';
+        cq.textContent = taste.complaint.indexOf(':') > -1 ? taste.complaint : ('"' + taste.complaint + '"');
+      } else if (patienceSec === 0 && mode !== 'practice') {
+        cb.className = 'cust-bubble mad';
+        cq.textContent = '"I\'m STARVING! Late trays lose 15% of the tip!"';
+      } else if (!tray.length) {
+        cb.className = 'cust-bubble';
+        cq.textContent = ord.swap
+          ? '"Only ONE item is off on this tray. Spot it and swap it!"'
+          : (ord.preloaded ? '"Hey! Check these labels and yank the sneaky traps!"' : '"Make it healthy AND actually taste good, Chef!"');
+      } else if (ev.passed && taste.stars >= 5) {
+        cb.className = 'cust-bubble yum';
+        cq.textContent = '"' + taste.praise + ' Ring that bell!"';
+      } else if (ev.passed) {
+        cb.className = 'cust-bubble yum';
+        cq.textContent = '"Specs look good! Ready to serve!"';
+      } else {
+        cb.className = 'cust-bubble';
+        cq.textContent = '"Looking tasty so far..."';
+      }
+    }
+    const plateEl = document.querySelector('.ceramic-plate');
+    if (plateEl) plateEl.classList.toggle('plate-ready', ev.passed && taste.stars >= 3);
+    const serveBtn = document.getElementById('serveBtn');
+    if (serveBtn) serveBtn.classList.toggle('ready', ev.passed && taste.stars >= 3);
+    document.getElementById('plateTotals').textContent =
+      '$' + ev.cost.toFixed(2) + ' \u00B7 ' + ev.pro + 'g Pro \u00B7 ' + ev.fib + 'g Fib \u00B7 ' + ev.sodDv + '% Na \u00B7 ' + ev.sugDv + '% Sug \u00B7 ' + ev.satDv + '% Sat';
+
+    let pills = ev.checks.map(c =>
+      '<span class="spec-pill ' + (c.ok ? 'ok' : (tray.length ? 'bad' : '')) + '">' + (c.ok ? '\u2713 ' : '') + c.lbl + '</span>'
+    ).join('');
+    document.getElementById('tSpecs').innerHTML = pills;
+
+    const zones = { veg: [], protein: [], grain: [], drink: [] };
+    tray.forEach((f, i) => {
+      const z = (f.zone === 'veg' || f.zone === 'protein' || f.zone === 'grain') ? f.zone : 'drink';
+      zones[z].push({ f, i });
+    });
+    ['veg', 'protein', 'grain', 'drink'].forEach(z => {
+      const el = document.getElementById('z_' + z);
+      el.innerHTML = zones[z].length ? zones[z].map(item =>
+        '<div class="plate-token' + (item.f.tags.includes('trap') ? ' trap' : '') + '" onclick="Game.removeFromTray(' + item.i + ')" title="' + (item.f.tags.includes('trap') ? 'LABEL TRAP: ' + item.f.trapNote + ' Click to remove ' : 'Click to remove ') + item.f.name + '">' +
+          '<img src="assets/foods/' + item.f.id + '.jpg" alt="' + item.f.name + '">' +
+          '<span class="pt-x">&times;</span>' +
+          '<span class="pt-name">' + item.f.name + '</span>' +
+        '</div>'
+      ).join('') : '<div class="tray-empty">' + (z === 'drink' ? 'Water / Side' : 'Drop or +') + '</div>';
+    });
+  }
+
+  function serve() {
+    if (serveLock || modalOpen()) return;
+    const ord = queue[orderIdx];
+    const ev = evaluateTray(ord);
+    const taste = evaluateTaste(tray, currentCust);
+    const fb = document.getElementById('fbBanner');
+    const t = currentTier();
+    if (ev.passed) {
+      // Tier 3-4 customers REFUSE 1-2 star cursed plates!
+      if (taste.stars <= 2 && t >= 3) {
+        sfx('complain');
+        streak = 0; fails++; complaints++;
+        feverActive = false;
+        document.getElementById('gameScreen').classList.remove('fever');
+        fb.className = 'feedback-banner show fail';
+        fb.textContent = 'CUSTOMER COMPLAINT - SENT BACK! "' + taste.complaint + '" (Healthy math, but nobody will eat that combo! Fix the taste to 3+ stars.)';
+        updateHud();
+        return;
+      }
+
+      serveLock = true;
+      const complained = taste.stars <= 2;
+      if (complained) {
+        sfx('complain');
+        streak = 0;
+        complaints++;
+        feverActive = false;
+        document.getElementById('gameScreen').classList.remove('fever');
+      } else {
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+        if (streak >= 3 && !feverActive) {
+          feverActive = true;
+          document.getElementById('gameScreen').classList.add('fever');
+          if (mode === 'rush') secLeft += 15;
+          sfx('fever');
+        } else {
+          sfx(taste.stars >= 5 ? 'yum' : 'serve');
+        }
+      }
+
+      served++;
+      const c = ensureCareer();
+      if (ord.preloaded) recordSkill('labelTraps', true);
+      else if (ord.maxSugDv || ord.maxSodDv || ord.maxSatDv) recordSkill('dvRule', true);
+      else recordSkill('foodGuide', true);
+      if (ord.preloaded && !ord.swap) {
+        trapsCaught += ord.preloaded.length;
+        c.traps += ord.preloaded.length;
+      }
+      let surgicalSwap = false;
+      if (ord.swap && ord.preloaded) {
+        const kept = tray.filter(f => ord.preloaded.includes(f.id)).length;
+        if (tray.length === ord.preloaded.length && kept === ord.preloaded.length - 1) {
+          surgicalSwap = true;
+          shiftSwapEarned = true;
+        }
+      }
+      tray.forEach(f => {
+        if (!c.foods.includes(f.id)) c.foods.push(f.id);
+        if (f.tags.includes('global') && !c.globals.includes(f.id)) c.globals.push(f.id);
+      });
+      if (taste.matchedLike) c.likes++;
+
+      const mult = streak >= 5 ? 3 : streak >= 3 ? 2 : streak >= 2 ? 1.5 : 1;
+      const bossMult = t === 4 ? 2 : 1;
+      const speedBonus = mode === 'practice' ? 0 : (patienceSec >= patienceMax / 2 ? 80 : patienceSec > 0 ? 40 : 0);
+      const late = mode !== 'practice' && patienceSec === 0;
+      const swapBonus = surgicalSwap ? 100 : 0;
+      const tasteAdj = complained ? -75 : taste.bonus;
+      let pts = Math.max(50, Math.round((200 + speedBonus + swapBonus + tasteAdj) * mult * bossMult));
+      if (late) pts = Math.max(50, Math.round(pts * 0.85));
+      score += pts;
+      lastTrayIds = new Set(tray.map(f => f.id));
+      celebrateServe(pts);
+      const newTier = currentTier();
+      if (newTier > lastTierSeen) {
+        lastTierSeen = newTier;
+        showTierToast(newTier);
+      }
+
+      checkTrophies({ fiveStar: taste.stars >= 5 });
+
+      if (complained) {
+        fb.className = 'feedback-banner show fail';
+        fb.textContent = 'CUSTOMER COMPLAINED! "' + taste.complaint + '" (+' + pts + ' pts, -75 taste penalty, streak lost!)' + (late ? ' (Late -15%)' : '');
+      } else {
+        fb.className = 'feedback-banner show pass';
+        const tip = (NUTRITION_TIPS && NUTRITION_TIPS.length) ? (' Tip: ' + NUTRITION_TIPS[served % NUTRITION_TIPS.length]) : '';
+        fb.textContent = (taste.stars >= 5 ? '5-STAR CHEF\'S KISS! +' : (taste.stars === 4 ? '4-STAR TASTY! +' : '3 STARS! +')) + pts + ' PTS' +
+          (taste.bonus ? ' (+' + taste.bonus + ' TASTE!)' : '') +
+          (surgicalSwap ? ' (SURGICAL SWAP +100!)' : '') +
+          (late ? ' (Late -15%)' : '') +
+          (streak === 3 && mode === 'rush' ? ' (FEVER +15s!)' : '') +
+          (bossMult === 2 ? ' (BOSS 2x!)' : '') + ' | Streak x' + mult + tip;
+      }
+      updateHud();
+      saveCheckpoint();
+      saveToVault();
+
+      setTimeout(() => {
+        orderIdx++;
+        if (served > 0 && served % 3 === 0 && orderIdx < queue.length) {
+          const cycle = ['duel', 'detective', 'quiz'];
+          let launched = false;
+          for (let k = 0; k < cycle.length; k++) {
+            const pick = cycle[(miniIdx + k) % cycle.length];
+            if (pick === 'duel' && duelPool.length) { miniIdx = (miniIdx + k + 1) % cycle.length; openLabelDuel(); launched = true; break; }
+            if (pick === 'detective') { miniIdx = (miniIdx + k + 1) % cycle.length; openLabelDetective(); launched = true; break; }
+            if (pick === 'quiz' && quizPool.length) { miniIdx = (miniIdx + k + 1) % cycle.length; openInspectorQuiz(); launched = true; break; }
+          }
+          if (!launched) loadOrder();
+        } else {
+          loadOrder();
+        }
+      }, complained ? 1350 : 950);
+    } else {
+      sfx('fail');
+      streak = 0; fails++;
+      feverActive = false;
+      document.getElementById('gameScreen').classList.remove('fever');
+      const bad = ev.checks.filter(c => !c.ok).map(c => c.failMsg).slice(0, 2);
+      recordSkill(classifySkill(bad.join(' ')), false);
+      fb.className = 'feedback-banner show fail';
+      fb.textContent = 'TICKET SENT BACK! ' + bad.join(' ');
+      updateHud();
+    }
+  }
+
+  // ---- 15-SECOND LABEL SHOWDOWN DUEL ----
+  function openLabelDuel() {
+    activeDuel = duelPool.shift();
+    if (!activeDuel) { loadOrder(); return; }
+    const fa = foodById[activeDuel.a], fbFood = foodById[activeDuel.b];
+    if (!fa || !fbFood) { loadOrder(); return; }
+    duelSec = 15;
+    const cardHtml = (key, f) =>
+      '<button class="duel-opt" id="dopt_' + key + '" onclick="Game.answerDuel(\'' + key + '\')">' +
+        '<div class="duel-top"><img src="assets/foods/' + f.id + '.jpg" alt="' + f.name + '"><div class="duel-name">' + f.name + '</div></div>' +
+        '<div class="duel-stats">' +
+          '<span>Calories: <b>' + f.kcal + '</b> &middot; Protein: <b>' + f.pro + 'g</b> &middot; Fibre: <b>' + f.fib + 'g</b></span>' +
+          '<span>Sugar: <b>' + f.sugDv + '% DV</b> &middot; Sodium: <b>' + f.sodDv + '% DV</b> &middot; Sat Fat: <b>' + f.satDv + '% DV</b></span>' +
+        '</div>' +
+        '<div class="duel-ing"><b>1st Ingredients:</b> ' + f.ing.split(',').slice(0, 3).join(', ') + '</div>' +
+      '</button>';
+    const pair = shuffle([['a', fa], ['b', fbFood]]);
+    document.getElementById('duelBody').innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #e4e4e7;padding-bottom:8px;">' +
+        '<div><div style="font-family:\'JetBrains Mono\',monospace;font-size:.72rem;font-weight:800;color:#b45309;text-transform:uppercase;">LABEL SHOWDOWN DUEL (+175 BONUS)</div>' +
+        '<div style="font-family:\'Roboto Slab\',serif;font-size:1.12rem;font-weight:900;margin-top:2px;">' + activeDuel.q + '</div></div>' +
+        '<span class="hud-chip timer" id="duelClock">15s</span>' +
+      '</div>' +
+      '<div class="duel-grid">' + cardHtml(pair[0][0], pair[0][1]) + cardHtml(pair[1][0], pair[1][1]) + '</div>' +
+      '<div id="dFb" style="font-size:.86rem;font-weight:700;"></div>';
+    document.getElementById('duelModal').classList.add('open');
+    if (duelTimer) clearInterval(duelTimer);
+    duelTimer = setInterval(() => {
+      duelSec--;
+      const cl = document.getElementById('duelClock');
+      if (cl) cl.textContent = duelSec + 's';
+      if (duelSec <= 0) {
+        clearInterval(duelTimer); duelTimer = null;
+        if (activeDuel) answerDuel('timeout');
+      }
+    }, 1000);
+  }
+
+  function answerDuel(pick) {
+    if (!activeDuel) return;
+    if (duelTimer) { clearInterval(duelTimer); duelTimer = null; }
+    const d = activeDuel; activeDuel = null;
+    quizTotal++;
+    const ok = pick === d.winner;
+    recordSkill(classifySkill(d.q + ' ' + d.note), ok);
+    ['a', 'b'].forEach(k => {
+      const b = document.getElementById('dopt_' + k);
+      if (b) {
+        b.disabled = true;
+        if (k === d.winner) b.classList.add('ok');
+        else if (k === pick) b.classList.add('bad');
+      }
+    });
+    if (ok) {
+      score += 175; quizRight++;
+      ensureCareer().showdowns++;
+      sfx('yum');
+      checkTrophies();
+    } else { sfx('fail'); }
+    document.getElementById('dFb').innerHTML =
+      '<div style="color:' + (ok ? 'var(--ok)' : 'var(--bad)') + ';margin-bottom:8px;">' +
+        (ok ? '+175 SHOWDOWN BONUS! ' : (pick === 'timeout' ? 'Time up! ' : 'Sneaky label trap! ')) + d.note +
+      '</div><button class="btn-serve" style="width:100%;padding:9px;" onclick="Game.closeDuel()">Back to Kitchen &rarr;</button>';
+    updateHud();
+    saveCheckpoint();
+    saveToVault();
+  }
+
+  function closeDuel() {
+    if (duelTimer) { clearInterval(duelTimer); duelTimer = null; }
+    document.getElementById('duelModal').classList.remove('open');
+    loadOrder();
+  }
+
+  // ---- 20-SECOND LABEL DETECTIVE (MYSTERY NUTRITION PANEL) ----
+  let activeDet = null, detTimer = null, detSec = 20;
+  function openLabelDetective() {
+    const candidates = FOODS.filter(f => f.kcal > 0 && f.id !== 'd_water' && f.id !== 'd_sparkling');
+    const target = candidates[Math.floor(Math.random() * candidates.length)];
+    const distPool = shuffle(FOODS.filter(f => f.id !== target.id && f.cat !== target.cat && Math.abs(f.kcal - target.kcal) >= 60));
+    const distractors = [];
+    for (let i = 0; i < distPool.length && distractors.length < 2; i++) {
+      if (!distractors.some(x => x.id === distPool[i].id)) distractors.push(distPool[i]);
+    }
+    const opts = shuffle([target].concat(distractors));
+    activeDet = { target, hintUsed: false };
+    detSec = 20;
+
+    document.getElementById('detectiveBody').innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #e4e4e7;padding-bottom:8px;margin-bottom:10px;">' +
+        '<div><div style="font-family:\'JetBrains Mono\',monospace;font-size:.72rem;font-weight:800;color:#1d4ed8;text-transform:uppercase;">LABEL DETECTIVE (+150 BONUS)</div>' +
+        '<div style="font-family:\'Roboto Slab\',serif;font-size:1.1rem;font-weight:900;margin-top:2px;">Which cafeteria food matches this MYSTERY Nutrition Facts panel?</div></div>' +
+        '<span class="hud-chip timer" id="detClock">20s</span>' +
+      '</div>' +
+      '<div class="nf-card" style="max-width:none;box-shadow:none;padding:10px 14px;margin-bottom:10px;">' +
+        '<div class="nf-title" style="border-bottom:4px solid #000;padding-bottom:4px;">MYSTERY ITEM</div>' +
+        '<div class="nf-serv"><span>Serving: ' + target.serving + '</span><span>Cost: $' + target.cost.toFixed(2) + '</span></div>' +
+        '<div class="nf-cal"><span>Calories</span><span>' + target.kcal + '</span></div>' +
+        '<div class="nf-row"><span>Protein / Fibre</span><span><b>' + target.pro + 'g protein &middot; ' + target.fib + 'g fibre</b></span></div>' +
+        '<div class="nf-row"><span>Sugars / Sodium / Sat Fat</span><span><span class="dv-tag ' + dvClass(target.sugDv) + '">' + target.sugDv + '% sug</span> <span class="dv-tag ' + dvClass(target.sodDv) + '">' + target.sodDv + '% Na</span> <span class="dv-tag ' + dvClass(target.satDv) + '">' + target.satDv + '% sat</span></span></div>' +
+        (target.caf > 0 ? '<div class="nf-row"><span>Caffeine</span><span class="dv-tag dv-high">' + target.caf + ' mg</span></div>' : '') +
+        '<div class="nf-ing" id="detIngBox" style="display:none"></div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+        '<span style="font-size:.78rem;font-weight:700;color:var(--muted);">Pick the matching food below:</span>' +
+        '<button class="btn-clear" id="detHintBtn" style="padding:5px 10px;font-size:.76rem;" onclick="Game.revealDetectiveHint()">Reveal ingredients (-50)</button>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">' +
+        opts.map(f =>
+          '<button class="duel-opt" id="detopt_' + f.id + '" style="padding:9px;text-align:center;" onclick="Game.answerDetective(\'' + f.id + '\')">' +
+            '<img src="assets/foods/' + f.id + '.jpg" alt="' + f.name + '" style="width:62px;height:62px;border-radius:10px;object-fit:cover;border:2px solid #cbd5e1;margin-bottom:6px;background:#fff;"><br>' +
+            '<span style="font-family:\'Roboto Slab\',serif;font-weight:800;font-size:.84rem;">' + f.name + '</span>' +
+          '</button>'
+        ).join('') +
+      '</div>' +
+      '<div id="detFb" style="margin-top:10px;font-size:.86rem;font-weight:700;"></div>';
+
+    document.getElementById('detectiveModal').classList.add('open');
+    if (detTimer) clearInterval(detTimer);
+    detTimer = setInterval(() => {
+      detSec--;
+      const cl = document.getElementById('detClock');
+      if (cl) cl.textContent = detSec + 's';
+      if (detSec <= 0) {
+        clearInterval(detTimer); detTimer = null;
+        if (activeDet) answerDetective('timeout');
+      }
+    }, 1000);
+  }
+
+  function revealDetectiveHint() {
+    if (!activeDet || activeDet.hintUsed) return;
+    activeDet.hintUsed = true;
+    const b = document.getElementById('detIngBox');
+    if (b) { b.style.display = 'block'; b.innerHTML = '<b>Ingredients:</b> ' + activeDet.target.ing; }
+    const btn = document.getElementById('detHintBtn');
+    if (btn) btn.disabled = true;
+  }
+
+  function detectiveClue(f) {
+    if (f.sodDv >= 15) return 'Clue: ' + f.sodDv + '% DV sodium (15%+ DV is a lot of sodium!).';
+    if (f.sugDv >= 15) return 'Clue: ' + f.sugDv + '% DV sugar (15%+ DV is a lot of sugar!).';
+    if (f.pro >= 15) return 'Clue: ' + f.pro + 'g protein marks a high-protein pick.';
+    if (f.fib >= 5) return 'Clue: ' + f.fib + 'g fibre points to whole grains, beans, or high-fibre produce.';
+    return 'Clue: low numbers everywhere usually means a clean whole food.';
+  }
+
+  function answerDetective(id) {
+    if (!activeDet) return;
+    if (detTimer) { clearInterval(detTimer); detTimer = null; }
+    const d = activeDet; activeDet = null;
+    quizTotal++;
+    const ok = id === d.target.id;
+    recordSkill(classifySkill(detectiveClue(d.target)), ok);
+    document.querySelectorAll('#detectiveBody .duel-opt').forEach(b => {
+      b.disabled = true;
+      if (b.id === 'detopt_' + d.target.id) b.classList.add('ok');
+      else if (b.id === 'detopt_' + id) b.classList.add('bad');
+    });
+    const hBtn = document.getElementById('detHintBtn');
+    if (hBtn) hBtn.disabled = true;
+    const pts = d.hintUsed ? 100 : 150;
+    if (ok) {
+      score += pts; quizRight++;
+      ensureCareer().detectives++;
+      sfx('yum');
+      checkTrophies();
+    } else { sfx('fail'); }
+    document.getElementById('detFb').innerHTML =
+      '<div style="color:' + (ok ? 'var(--ok)' : 'var(--bad)') + ';margin-bottom:8px;">' +
+        (ok ? ('+' + pts + ' DETECTIVE BONUS! ') : (id === 'timeout' ? 'Time up! ' : 'Case missed! ')) +
+        'It was <b>' + d.target.name + '</b>. ' + detectiveClue(d.target) +
+      '</div><button class="btn-serve" style="width:100%;padding:9px;" onclick="Game.closeDetective()">Back to Kitchen &rarr;</button>';
+    updateHud();
+    saveCheckpoint();
+    saveToVault();
+  }
+
+  function closeDetective() {
+    if (detTimer) { clearInterval(detTimer); detTimer = null; }
+    document.getElementById('detectiveModal').classList.remove('open');
+    loadOrder();
+  }
+
+  // ---- HEALTH INSPECTOR POP-QUIZ ----
+  let activeQuiz = null;
+  function openInspectorQuiz() {
+    activeQuiz = quizPool.shift();
+    document.getElementById('quizBody').innerHTML =
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;padding-bottom:10px;border-bottom:2px solid #e4e4e7;">' +
+        '<img src="assets/inspector.jpg" alt="Health Inspector" style="width:68px;height:68px;border-radius:12px;object-fit:cover;border:2px solid #18181b;flex-shrink:0;">' +
+        '<div><div style="font-family:\'JetBrains Mono\',monospace;font-size:.72rem;font-weight:800;color:var(--warn);text-transform:uppercase;">HEALTH INSPECTOR POP-QUIZ (+150 PTS)</div>' +
+        '<div style="font-family:\'Roboto Slab\',serif;font-size:1.12rem;font-weight:900;margin-top:2px;">' + activeQuiz.q + '</div></div>' +
+      '</div>' +
+      activeQuiz.opts.map((o, i) => '<button class="quiz-opt" id="qopt_' + i + '" onclick="Game.answerQuiz(' + i + ')">' + o + '</button>').join('') +
+      '<div id="qFb" style="margin-top:10px;font-size:.86rem;font-weight:700;"></div>';
+    document.getElementById('quizModal').classList.add('open');
+  }
+
+  function answerQuiz(i) {
+    if (!activeQuiz) return;
+    const q = activeQuiz; activeQuiz = null;
+    quizTotal++;
+    const ok = i === q.ans;
+    recordSkill(classifySkill(q.q + ' ' + q.note), ok);
+    document.querySelectorAll('#quizBody .quiz-opt').forEach((b, bi) => {
+      b.disabled = true;
+      if (bi === q.ans) b.classList.add('ok');
+      else if (bi === i) b.classList.add('bad');
+    });
+    if (ok) { score += 150; quizRight++; beep(true); } else { beep(false); }
+    document.getElementById('qFb').innerHTML =
+      '<div style="color:' + (ok ? 'var(--ok)' : 'var(--bad)') + ';margin-bottom:8px;">' + (ok ? '+150 BONUS PTS! ' : 'Not quite! ') + q.note + '</div>' +
+      '<button class="btn-serve" style="width:100%;padding:9px;" onclick="Game.closeQuiz()">Back to Kitchen &rarr;</button>';
+    updateHud();
+    saveToVault();
+  }
+
+  function closeQuiz() {
+    document.getElementById('quizModal').classList.remove('open');
+    loadOrder();
+  }
+
+  function skipOrder() {
+    if (serveLock || modalOpen()) return;
+    score = Math.max(0, score - 50); streak = 0; orderIdx++; saveCheckpoint(); loadOrder();
+  }
+
+  function dvClass(v) { return v <= 5 ? 'dv-low' : v >= 15 ? 'dv-high' : 'dv-mid'; }
+
+  function dietitianNote(f) {
+    if (f.trapNote) return { warn: true, txt: 'Label Watch: ' + f.trapNote };
+    if (f.sodDv >= 15 || f.sugDv >= 15 || f.satDv >= 15) return { warn: true, txt: '15% DV Rule: One or more nutrients here hit 15% DV (a lot) - balance the rest of your tray!' };
+    if (f.pro >= 15 && f.fib >= 5) return { warn: false, txt: 'Power Combo: High protein for muscle repair + strong fibre for steady afternoon energy.' };
+    if (f.pro >= 15) return { warn: false, txt: 'Muscle & Growth Fuel: Strong protein helps repair muscles and keeps you full between classes.' };
+    if (f.fib >= 5) return { warn: false, txt: 'Steady Energy: High fibre slows sugar absorption and supports gut health.' };
+    if (f.tags.includes('whole-grain')) return { warn: false, txt: 'Brain Fuel: 100% whole grains deliver complex carbs for sustained focus.' };
+    if (f.tags.includes('water-drink')) return { warn: false, txt: 'Smart Hydration: Water and unsweetened milk/soy hydrate without free-sugar crashes.' };
+    return { warn: false, txt: 'Whole-Food Pick: Vitamins, minerals, and hydration with low sodium and low saturated fat.' };
+  }
+
+  function openLabel(id) {
+    const f = foodById[id];
+    if (!f) return;
+    const dn = dietitianNote(f);
+    document.getElementById('nfBody').innerHTML =
+      '<div class="nf-title-row"><img class="nf-ico" src="assets/foods/' + f.id + '.jpg" alt="' + f.name + '"><div class="nf-title">' + f.name + '</div></div>' +
+      '<div class="nf-serv"><span>Serving: ' + f.serving + '</span><span>Cost: $' + f.cost.toFixed(2) + '</span></div>' +
+      '<div class="nf-cal"><span>Calories</span><span>' + f.kcal + '</span></div>' +
+      '<div class="nf-row"><span>Protein</span><span><b>' + f.pro + ' g</b></span></div>' +
+      '<div class="nf-row"><span>Fibre</span><span><b>' + f.fib + ' g</b></span></div>' +
+      '<div class="nf-row"><span>Sugars (' + f.sug + ' g)</span><span class="dv-tag ' + dvClass(f.sugDv) + '">' + f.sugDv + '% DV</span></div>' +
+      '<div class="nf-row"><span>Sodium (' + f.sod + ' mg)</span><span class="dv-tag ' + dvClass(f.sodDv) + '">' + f.sodDv + '% DV</span></div>' +
+      '<div class="nf-row"><span>Saturated Fat</span><span class="dv-tag ' + dvClass(f.satDv) + '">' + f.satDv + '% DV</span></div>' +
+      (f.caf ? '<div class="nf-row"><span>Caffeine</span><span class="dv-tag dv-high">' + f.caf + ' mg</span></div>' : '') +
+      '<div class="nf-ing"><b>Ingredients (by weight):</b> ' + f.ing + '</div>' +
+      '<div class="nf-diet' + (dn.warn ? ' warn' : '') + '">' + dn.txt + '</div>' +
+      '<div class="nf-tags">' + f.tags.filter(t => t !== 'trap').map(t => '<span class="nf-tag">' + t + '</span>').join('') + '</div>' +
+      '<div class="nf-actions">' +
+        '<button style="background:#f4f4f5;border:1.5px solid #d4d4d8;" onclick="Game.closeLabel()">Close</button>' +
+        '<button style="background:#15803d;color:#fff;border:none;" onclick="Game.addToTray(\'' + f.id + '\');Game.closeLabel()">+ Add to Tray</button>' +
+      '</div>';
+    document.getElementById('labelModal').classList.add('open');
+  }
+
+  function closeLabel() { document.getElementById('labelModal').classList.remove('open'); }
+  function openGuide() { document.getElementById('guideModal').classList.add('open'); }
+  function closeGuide() { document.getElementById('guideModal').classList.remove('open'); }
+
+  function getRank(s) {
+    if (s >= 3200) return 'IRON CHEF NUTRITIONIST';
+    if (s >= 2000) return 'HEAD NUTRITIONIST';
+    if (s >= 1200) return 'SOUS CHEF';
+    if (s >= 600) return 'LINE CHEF';
+    return 'PREP COOK';
+  }
+
+  function finish() {
+    if (timerInt) { clearInterval(timerInt); timerInt = null; }
+    if (duelTimer) { clearInterval(duelTimer); duelTimer = null; }
+    if (detTimer) { clearInterval(detTimer); detTimer = null; }
+    const c = ensureCareer();
+    c.xp += score;
+    c.shifts++;
+    checkTrophies({ finishing: true });
+    const newLevel = levelFromXp(c.xp);
+    const leveledUp = newLevel > shiftStartLevel;
+    profile.checkpoint = null;
+    try {
+      sessionStorage.removeItem(CP_KEY);
+      const prevBest = Number(sessionStorage.getItem(BEST_KEY) || 0);
+      if (score > prevBest) sessionStorage.setItem(BEST_KEY, String(score));
+    } catch (e) {}
+    saveGuestCareer();
+    saveToVault();
+    renderBestStrip();
+    renderChefCard();
+
+    document.getElementById('gameScreen').style.display = 'none';
+    document.getElementById('endScreen').style.display = 'flex';
+    const medal = document.getElementById('endMedal');
+    if (medal) medal.src = 'assets/badges/tier_' + currentTier() + '.jpg';
+    document.getElementById('endRank').textContent = chefName + ' \u00B7 ' + getRank(score);
+    document.getElementById('endScore').textContent = score + ' PTS';
+    document.getElementById('endNote').textContent = 'You served ' + served + ' balanced trays across ' + tierLabel(currentTier()) + '.';
+
+    const ec = document.getElementById('endCareerRow');
+    if (ec) {
+      ec.style.display = 'flex';
+      ec.innerHTML =
+        '<div><b>+' + score + ' XP earned!</b> Career total: ' + c.xp + ' XP (' + LEVEL_TITLES[newLevel] + ')' +
+        (leveledUp ? ' &middot; <span style="color:#b45309;">LEVEL UP: ' + LEVEL_TITLES[newLevel] + ' (' + HAT_NAMES[newLevel] + ')!</span>' : '') + '</div>' +
+        (shiftEarnedTrophies.length ? ('<div>Trophies unlocked this shift: <b>' + shiftEarnedTrophies.map(t => t.name).join(', ') + '</b></div>') : '');
+    }
+
+    document.getElementById('eServed').textContent = served;
+    document.getElementById('eTier').textContent = 'Tier ' + currentTier();
+    document.getElementById('eQuiz').textContent = quizRight + '/' + quizTotal;
+    document.getElementById('eStreak').textContent = bestStreak;
+    refreshInspectionUi();
+    loadClassBoard('endClassLb');
+  }
+
+  document.getElementById('secSel').addEventListener('change', () => {
+    const picked = normalizeSection(document.getElementById('secSel').value);
+    if (picked) profile.section = picked;
+    applyGradeBranding();
+    loadClassBoard('startClassLb');
+  });
+  document.getElementById('inspQ1').addEventListener('input', updateInspCounts);
+  document.getElementById('inspQ2').addEventListener('input', updateInspCounts);
+
+  const urlSec = normalizeSection(URL_PARAMS.get('section'));
+  if (urlSec) {
+    profile.section = urlSec;
+    document.getElementById('secSel').value = urlSec;
+  }
+
+  if (TRY_MODE) {
+    document.getElementById('authStatus').textContent = 'Guest Teacher (Preview Mode)';
+    document.getElementById('signInBtn').style.display = 'none';
+    document.getElementById('secSel').style.display = 'none';
+  } else {
+    initAuth();
+  }
+  applyGradeBranding();
+  ensureCareer();
+  showContinue();
+  renderBestStrip();
+  renderChefCard();
+  loadClassBoard('startClassLb');
+
+  const api = { signIn, start, resume, confirmEnd, cardTap, setCat, toggleTag, dragStart, addToTray, removeFromTray, clearTray, serve, skipOrder, openLabel, closeLabel, openGuide, closeGuide, openInspection, closeInspection, submitInspection, answerQuiz, closeQuiz, answerDuel, closeDuel, openLabelDetective, revealDetectiveHint, answerDetective, closeDetective, toggleMute, finish };
+  if (new URLSearchParams(location.search).get('debug') === '1') {
+    api._debug = {
+      forceOrder(id) {
+        if (!orderById[id]) return;
+        queue = [orderById[id]].concat(buildProgressiveQueue());
+        orderIdx = 0;
+        loadOrder();
+      },
+      state() {
+        return { served, score, orderIdx, serveLock, tray: tray.map(f => f.id) };
+      }
+    };
+  }
+  return api;
+})();
+</script>
+</body>
+</html>
