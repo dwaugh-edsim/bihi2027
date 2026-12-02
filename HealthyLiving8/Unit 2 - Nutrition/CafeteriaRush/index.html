@@ -531,6 +531,41 @@
   .btn-serve:hover { filter:brightness(1.06); transform:translateY(-1px); box-shadow:0 5px 0 #14532d; }
   .btn-serve:active { transform:translateY(2px); box-shadow:0 2px 0 #14532d; }
 
+  /* Chromebook / 1366x768 fit at 100% zoom (no Ctrl- needed) */
+  @media (max-height:760px) and (min-width:961px) {
+    .hud { padding:5px 12px; gap:7px; }
+    .hud-brand { font-size:.94rem; }
+    .hud-chip { padding:3px 8px; font-size:.74rem; }
+    .hud-btn { padding:4px 9px; font-size:.74rem; }
+    .arena { padding:6px 12px; gap:10px; }
+    .left-col { gap:6px; }
+    .ticket { padding:7px 10px; border-top-width:4px; }
+    .t-avatar { width:46px; height:46px; border-radius:10px; }
+    .ticket h2 { font-size:1.02rem; }
+    .ticket-brief { font-size:.77rem; }
+    .cust-bubble { margin-top:4px; padding:4px 8px; font-size:.74rem; }
+    .spec-list { margin-top:5px; gap:4px; }
+    .spec-pill { padding:2px 6px; font-size:.64rem; }
+    .coach-bar { padding:5px 10px; font-size:.76rem; }
+    .plate-box { min-height:0; padding:6px 10px 8px; gap:5px; border-radius:14px; }
+    .plate-head h3 { font-size:.84rem; }
+    .tray-surface { min-height:0; gap:12px; }
+    .ceramic-plate { width:min(220px, 33vh, 100%); border-width:7px; }
+    .plate-sec { padding:6px 5px; gap:2px; }
+    .plate-sec.veg { padding-left:10px; }
+    .plate-sec.grain { padding-right:8px; padding-top:10px; }
+    .plate-sec.protein { padding-right:8px; padding-bottom:10px; }
+    .z-lbl { font-size:.52rem; padding:1px 5px; }
+    .coaster-col { width:108px; gap:5px; }
+    .drink-coaster { width:100px; min-height:100px; padding:6px; }
+    .plate-token img { width:36px; height:36px; }
+    .plate-token .pt-name { font-size:.52rem; max-width:62px; }
+    .serve-bar { gap:8px; flex-shrink:0; }
+    .btn-clear { padding:7px 12px; font-size:.8rem; }
+    .btn-serve { padding:8px 14px; font-size:.96rem; }
+    .feedback-banner { padding:6px 10px; font-size:.78rem; }
+  }
+
   .feedback-banner {
     display:none; border-radius:10px; padding:9px 13px; font-size:.84rem; font-weight:800; line-height:1.4;
   }
@@ -1307,6 +1342,7 @@ window.Game = (function () {
   }
 
   const URL_PARAMS = new URLSearchParams(location.search);
+  const TRY_MODE = URL_PARAMS.has('try');
   const URL_GRADE = (URL_PARAMS.get('grade') || URL_PARAMS.get('course') || '').toLowerCase();
 
   function activeGrade() {
@@ -1561,7 +1597,7 @@ window.Game = (function () {
   }
 
   function saveToVault() {
-    if (!identity) return;
+    if (TRY_MODE || !identity) return;
     const sec = normalizeSection(document.getElementById('secSel').value || profile.section || '');
     profile.section = sec;
     profile.bestScore = Math.max(profile.bestScore || 0, score);
@@ -1595,6 +1631,10 @@ window.Game = (function () {
   function loadClassBoard(targetElId) {
     const box = document.getElementById(targetElId);
     if (!box) return;
+    if (TRY_MODE) {
+      box.innerHTML = '<div style="font-size:.82rem;color:var(--muted);font-weight:600;">Teacher Preview mode — class leaderboard and student names are hidden.</div>';
+      return;
+    }
     if (!identity) {
       box.innerHTML = '<div style="font-size:.82rem;color:var(--muted);font-weight:600;">Sign in with @gnspes.ca to join your class leaderboard.</div>';
       return;
@@ -2756,7 +2796,13 @@ window.Game = (function () {
     document.getElementById('secSel').value = urlSec;
   }
 
-  initAuth();
+  if (TRY_MODE) {
+    document.getElementById('authStatus').textContent = 'Guest Teacher (Preview Mode)';
+    document.getElementById('signInBtn').style.display = 'none';
+    document.getElementById('secSel').style.display = 'none';
+  } else {
+    initAuth();
+  }
   applyGradeBranding();
   ensureCareer();
   showContinue();
