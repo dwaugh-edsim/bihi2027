@@ -52,12 +52,35 @@
   .trap-card p { font-size:.91rem; color:var(--text-muted); font-weight:600; }
 
   .myth-list { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
-  .myth-row { display:grid; grid-template-columns:108px 1fr; gap:12px; align-items:center; border:2px solid var(--line); border-radius:10px; padding:9px 14px; background:#fff; }
-  .mbadge { font-family:'JetBrains Mono',monospace; font-size:.74rem; font-weight:800; text-align:center; padding:4px 8px; border-radius:999px; }
+  .myth-row { display:grid; grid-template-columns:126px 1fr; gap:12px; align-items:center; border:2px solid var(--line); border-radius:10px; padding:9px 14px; background:#fff; cursor:pointer; transition:border-color .15s; }
+  .myth-row:hover { border-color:var(--accent); }
+  .mbadge { font-family:'JetBrains Mono',monospace; font-size:.74rem; font-weight:800; text-align:center; padding:5px 8px; border-radius:999px; }
   .mbadge.bad { background:#fee2e2; color:var(--red); }
   .mbadge.ok { background:#dcfce7; color:var(--green); }
   .mbadge.grey { background:#fef3c7; color:#92400e; }
+  .mbadge.hidden-b { background:#e2e8f0; color:#334155; }
   .mtxt { font-size:.95rem; font-weight:600; color:var(--text-main); }
+  .mexp { color:var(--text-muted); font-weight:500; }
+  .myth-row:not(.rev) .mexp { display:none; }
+  .myth-row:not(.rev) .mbadge.ans { display:none; }
+  .myth-row.rev .mbadge.hidden-b { display:none; }
+
+  .bq-bank { display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; padding:14px 16px; background:#f8fafc; border:2px dashed #64748b; border-radius:12px; }
+  .bq-chip { font-family:'JetBrains Mono',monospace; font-size:1.05rem; font-weight:800; background:#fff; border:2px solid #0f172a; border-radius:999px; padding:6px 15px; color:#0f172a; transition:all .15s; }
+  .bq-chip.used { background:#dcfce7; border-color:#15803d; color:#166534; text-decoration:line-through; opacity:.55; }
+  .bq-card { margin-top:18px; border:2.5px solid var(--accent); border-radius:14px; padding:22px 26px; background:#fff; box-shadow:0 4px 14px rgba(29,78,216,.08); }
+  .bq-meta { font-family:'JetBrains Mono',monospace; font-size:.82rem; font-weight:800; color:var(--accent); text-transform:uppercase; margin-bottom:8px; display:flex; justify-content:space-between; }
+  .bq-q { font-size:1.55rem; font-weight:700; line-height:1.4; color:var(--text-main); }
+  .bq-blank { display:inline-block; min-width:165px; border-bottom:3.5px solid var(--accent); text-align:center; padding:0 10px; margin:0 4px; color:var(--green); font-weight:900; background:#f0fdf4; border-radius:4px 4px 0 0; }
+  .bq-blank.empty { color:#94a3b8; background:#eff6ff; font-weight:700; }
+  .bq-controls { margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .bq-btn { background:#0f172a; color:#fff; border:none; border-radius:8px; padding:10px 18px; font-weight:800; font-size:.95rem; cursor:pointer; }
+  .bq-btn:hover:not(:disabled) { background:#1e293b; }
+  .bq-btn:disabled { opacity:.35; cursor:default; }
+  .bq-btn.primary { background:var(--accent); }
+  .bq-btn.primary:hover:not(:disabled) { background:#1e40af; }
+  .bq-btn.ghost { background:#fff; color:#0f172a; border:2px solid var(--line); }
+  .bq-btn.ghost:hover { border-color:#0f172a; }
 
   .three-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-top:16px; }
   .q-card { border:2px solid var(--line); border-top:7px solid var(--teal); border-radius:10px; padding:16px; background:#fff; }
@@ -117,15 +140,30 @@ var DECK = [
   '<div class="outcome-text">&ldquo;Learners will investigate ways to care for one&rsquo;s personal safety and ways to prevent injury online and offline.&rdquo;</div>' +
   '<div class="outcome-focus">Indicator: Analyse the risk factors associated with injuries in youth &middot; Focus: Workplace health, safety, and labour rights in Nova Scotia.</div></div></div>',
 
-  // 2 WARM-UP CHECK (PART 1 ON SIDE A)
-  '<div class="slide"><div class="slide-num">Part 1 &middot; Warm-Up Check (Try Side A first!)</div>' +
-  '<div class="big" style="font-size:2.35rem;">Legal or Illegal in Nova Scotia?</div>' +
+  // 2 WARM-UP CHECK (PART 1 ON SIDE A - CLICK ONE AT A TIME)
+  '<div class="slide"><div class="slide-num" style="display:flex;justify-content:space-between;align-items:center;"><span>Part 1 &middot; Warm-Up Check (Click each row to reveal!)</span><button class="bq-btn ghost" style="padding:4px 10px;font-size:.78rem;" onclick="toggleAllMyth()">Reveal / Hide All</button></div>' +
+  '<div class="big" style="font-size:2.3rem;">Legal or Illegal in Nova Scotia?</div>' +
   '<div class="myth-list">' +
-    '<div class="myth-row"><span class="mbadge bad">ILLEGAL</span><div class="mtxt"><b>1. 6-hour shift, no break:</b> You get an unpaid 30-minute break after 5 hours in a row. "Short-staffed" does not cancel it.</div></div>' +
-    '<div class="myth-row"><span class="mbadge bad">ILLEGAL</span><div class="mtxt"><b>2. No vacation pay for part-timers:</b> Every worker earns at least 4% vacation pay, including part-time and casual.</div></div>' +
-    '<div class="myth-row"><span class="mbadge bad">ILLEGAL</span><div class="mtxt"><b>3. Cash with no pay stub:</b> Your employer must give you a pay statement every payday showing hours, pay, and deductions.</div></div>' +
-    '<div class="myth-row"><span class="mbadge bad">ILLEGAL</span><div class="mtxt"><b>4. Called in, sent home after 1 hour, paid 1 hour:</b> You must be paid for at least 3 hours at minimum wage.</div></div>' +
-    '<div class="myth-row"><span class="mbadge ok">LEGAL</span><div class="mtxt"><b>5. Paid during a safety refusal check:</b> Under the NS OHS Act, your boss must keep paying you while it is checked.</div></div>' +
+    '<div class="myth-row" onclick="this.classList.toggle(\'rev\')"><span class="mbadge hidden-b">? REVEAL</span><span class="mbadge bad ans">ILLEGAL</span><div class="mtxt"><b>1. 6-hour grocery shift, no break ("short-staffed").</b> <span class="mexp">You get an unpaid 30-minute break after 5 hours in a row.</span></div></div>' +
+    '<div class="myth-row" onclick="this.classList.toggle(\'rev\')"><span class="mbadge hidden-b">? REVEAL</span><span class="mbadge bad ans">ILLEGAL</span><div class="mtxt"><b>2. No vacation pay for part-timers.</b> <span class="mexp">Every worker earns at least 4% vacation pay, including part-time and casual.</span></div></div>' +
+    '<div class="myth-row" onclick="this.classList.toggle(\'rev\')"><span class="mbadge hidden-b">? REVEAL</span><span class="mbadge bad ans">ILLEGAL</span><div class="mtxt"><b>3. Boss pays cash every Friday with no pay stub.</b> <span class="mexp">Your employer must give you a pay statement every payday showing hours, pay, and deductions.</span></div></div>' +
+    '<div class="myth-row" onclick="this.classList.toggle(\'rev\')"><span class="mbadge hidden-b">? REVEAL</span><span class="mbadge bad ans">ILLEGAL</span><div class="mtxt"><b>4. Called in Saturday, sent home after 1 hour, paid for 1 hour.</b> <span class="mexp">You must be paid for at least 3 hours at minimum wage.</span></div></div>' +
+    '<div class="myth-row" onclick="this.classList.toggle(\'rev\')"><span class="mbadge hidden-b">? REVEAL</span><span class="mbadge ok ans">LEGAL</span><div class="mtxt"><b>5. 15-year-old keeps getting paid during a safety refusal check.</b> <span class="mexp">Under the NS OHS Act, your boss must keep paying you while it is checked.</span></div></div>' +
+  '</div></div>',
+
+  // 3 PART 2 BOARD QUIZ (SCRAMBLED WORD BANK + ONE AT A TIME)
+  '<div class="slide"><div class="slide-num" style="display:flex;justify-content:space-between;align-items:center;"><span>Part 2 &middot; Board Check (Scrambled Word Bank, 1 at a Time)</span><button class="bq-btn ghost" style="padding:4px 11px;font-size:.78rem;" onclick="shuffleBank()">Reshuffle Word Bank</button></div>' +
+  '<div class="big" style="font-size:2.15rem;">Fill in Side A Together (12 Words, 9 Blanks: 3 Unused)</div>' +
+  '<div class="bq-bank" id="bqBank"></div>' +
+  '<div class="bq-card">' +
+    '<div class="bq-meta"><span id="bqNum"></span><span id="bqGroup"></span></div>' +
+    '<div class="bq-q" id="bqText"></div>' +
+  '</div>' +
+  '<div class="bq-controls">' +
+    '<button class="bq-btn ghost" id="bqPrev" onclick="bqMove(-1)">&larr; Prev Question</button>' +
+    '<button class="bq-btn primary" id="bqRev" onclick="bqReveal()">Reveal Answer</button>' +
+    '<button class="bq-btn" id="bqNext" onclick="bqMove(1)">Next Question &rarr;</button>' +
+    '<button class="bq-btn ghost" style="margin-left:auto;" onclick="bqReset()">Reset All</button>' +
   '</div></div>',
 
   // 3 REAL PAY & LEAVE TRAPS IN NOVA SCOTIA (BLANKS 1-3)
@@ -240,7 +278,71 @@ document.addEventListener('keydown', function(e) {
   if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); step(1); }
   if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
 });
+
+function toggleAllMyth() {
+  var rows = document.querySelectorAll('.myth-row');
+  var anyHidden = Array.prototype.some.call(rows, function(r){ return !r.classList.contains('rev'); });
+  rows.forEach(function(r){ r.classList.toggle('rev', anyHidden); });
+}
+
+var BQ_BANK = ["Refuse", "4%", "walk out", "tips", "cooking", "18 years", "doctor's note", "Know", "5 hours", "6%", "minimum wage", "Participate"];
+var BQ_QS = [
+  { num: "Side A #1", group: "Pay & Leave (ALL Ages)", ans: ["minimum wage"], parts: ["Unpaid trial shifts and off-the-clock work are illegal. Real work must pay at least ", " ($17.00/hr since Oct 1, 2026)."] },
+  { num: "Side A #2", group: "Pay & Leave (ALL Ages)", ans: ["tips"], parts: ["No walkout or till deduction can drop your pay below minimum wage. Bill 256 (April 1, 2027) bans bosses from taking worker ", "."] },
+  { num: "Side A #3", group: "Pay & Leave (ALL Ages)", ans: ["doctor's note"], parts: ["You get 5 unpaid protected sick days a year. A boss cannot demand a ", " for a one-day illness."] },
+  { num: "Side A #4 (2 blanks)", group: "Pay & Leave (ALL Ages)", ans: ["5 hours", "4%"], parts: ["Unpaid 30-minute break after ", " in a row, plus ", " vacation pay (part-time too)."] },
+  { num: "Side A #6", group: "Age Rules & 3 OHS Rights", ans: ["cooking"], parts: ["Under 14: no work 10 PM to 6 AM, max 3 hrs on a school day. Under 16: no construction, garages, factories, or forestry, and no running ", " equipment in restaurants."] },
+  { num: "Side A #7", group: "Age Rules & 3 OHS Rights", ans: ["Know"], parts: ["Right to ", ": Be told about hazards and trained before touching gear or chemicals."] },
+  { num: "Side A #8", group: "Age Rules & 3 OHS Rights", ans: ["Participate"], parts: ["Right to ", ": Speak up about hazards or talk to a safety rep."] },
+  { num: "Side A #9", group: "Age Rules & 3 OHS Rights", ans: ["Refuse"], parts: ["Right to ", " unsafe work: Say no to danger without punishment. Stay on site in a safe spot while paid."] }
+];
+var bqIdx = 0;
+var bqRevealed = {};
+
+function renderBQ() {
+  var used = {};
+  Object.keys(bqRevealed).forEach(function(k){
+    if (bqRevealed[k]) BQ_QS[k].ans.forEach(function(w){ used[w] = true; });
+  });
+  document.getElementById('bqBank').innerHTML = BQ_BANK.map(function(w){
+    return '<span class="bq-chip' + (used[w] ? ' used' : '') + '">' + w + '</span>';
+  }).join('');
+  var q = BQ_QS[bqIdx];
+  var isRev = !!bqRevealed[bqIdx];
+  document.getElementById('bqNum').textContent = q.num + '  (' + (bqIdx + 1) + ' of ' + BQ_QS.length + ')';
+  document.getElementById('bqGroup').textContent = q.group;
+  var html = q.parts[0];
+  for (var i = 0; i < q.ans.length; i++) {
+    html += '<span class="bq-blank' + (isRev ? '' : ' empty') + '">' + (isRev ? q.ans[i] : '________') + '</span>' + q.parts[i + 1];
+  }
+  document.getElementById('bqText').innerHTML = html;
+  document.getElementById('bqPrev').disabled = (bqIdx === 0);
+  document.getElementById('bqNext').disabled = (bqIdx === BQ_QS.length - 1);
+  document.getElementById('bqRev').textContent = isRev ? 'Hide Answer' : 'Reveal Answer';
+}
+function bqMove(d) {
+  bqIdx = Math.max(0, Math.min(BQ_QS.length - 1, bqIdx + d));
+  renderBQ();
+}
+function bqReveal() {
+  bqRevealed[bqIdx] = !bqRevealed[bqIdx];
+  renderBQ();
+}
+function bqReset() {
+  bqIdx = 0;
+  bqRevealed = {};
+  renderBQ();
+}
+function shuffleBank() {
+  for (var i = BQ_BANK.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = BQ_BANK[i]; BQ_BANK[i] = BQ_BANK[j]; BQ_BANK[j] = tmp;
+  }
+  renderBQ();
+}
+
 render();
+renderBQ();
 show(0);
 </script>
 </body>
