@@ -17,7 +17,9 @@ collection pushes can ride those periods too.
 
 This is **service stream B ("warmth collection for local shelters") of the Oct 2026
 Bicentennial ILT service-learning proposal** — it was always scheduled for "heading into
-winter." Coordinate with admin for PA announcements and grade-7 reach (see open questions).
+winter." **The principal supports it** (confirmed Dec 3): PA announcements and grade-7 reach
+go through admin (§10). The **two shelters we partnered with in 2024 are in BiHi's own
+territory** (EG is across Dartmouth) — they are the primary delivery targets (§1).
 
 ---
 
@@ -37,7 +39,11 @@ winter." Coordinate with admin for PA announcements and grade-7 reach (see open 
   - A new winter coat runs $80–150; filling one care box costs roughly $15–25. Most of this
     need is solved by **redistribution, not purchase** — exactly what a school drive is for.
   - **211 Nova Scotia** (call/text 2-1-1) is the 24/7 info line for shelter and support.
-- **Recipient candidates to confirm by phone/email (research task):** 902 Man Up Emergency
+- **Primary delivery targets — the two 2024 partner shelters, both in BiHi's territory**
+  (EG is on the other side of Dartmouth): **[2024 partner shelter #1 — name from Mr. Waugh]**
+  + **[2024 partner shelter #2 — name from Mr. Waugh]**. Research team re-confirms contact,
+  current wishlist, and drop-off logistics this week.
+- **Backup candidates to confirm by phone/email (research task):** 902 Man Up Emergency
   Shelter (Dartmouth, Windmill Rd) · the new downtown Dartmouth shelter (Adsum + Welcome
   Housing) · Shelter Nova Scotia · Adsum for Women & Children · Welcome Housing · Out of the
   Cold (winter-months program) · Coverdale Courtwork Society (Dartmouth). Each shelter's
@@ -59,6 +65,8 @@ winter." Coordinate with admin for PA announcements and grade-7 reach (see open 
 - **Daily PA announcements Dec 4–16** — a different fact each day (§6 seeds).
 - **Thu Dec 4:** family **letter + all-school email** go home (`Family_Letter_A4.html` in this
   folder); wishlist posters up in all 7 homerooms (`Homeroom_Wishlist_Poster_A4.html?hr=80x`).
+- **School newsletter:** Comms drafts the blurb **this class (Dec 3 P1)** — ready-to-paste text
+  in §6 — principal reviews, then it goes in the next newsletter.
 
 ### Phase 2 — Collection: Mon Dec 7 – Wed Dec 16
 - Labeled bins in each of the 7 homerooms + Room 8; posters above bins.
@@ -182,6 +190,14 @@ deck slide 2.
   (but rainwear goes to our spring drive, not this one). Research team adds verified ones.
 - **Family letter + email Thu Dec 4:** `Family_Letter_A4.html` (print B&W) + the same text by
   email/Google Classroom announcement to all families, with the general 7-wishlist description.
+- **School newsletter blurb** (Comms drafts Dec 3 P1; principal reviews before submission):
+
+  > This December, Bicentennial's grade 9 Citizenship classes are running a **Winter Warmth
+  > Drive**. Students are collecting winter clothing, blankets, toiletries and first-aid items
+  > from every homeroom (**Dec 7–16**) and packing them into care boxes they will deliver to
+  > local shelters on **Friday, Dec 18**. Each homeroom has one spotlight item (see the poster
+  > in your child's homeroom). Donations go in the labeled bin in each homeroom or in Room 8.
+  > Please note: we collect **items only — no money or gift cards**. Questions? Mr. Waugh, Room 8.
 
 ## 7. Logistics & rules
 
@@ -216,7 +232,7 @@ that same time, so it chugs along.
 
 | when | what | owner |
 |---|---|---|
-| Dec 3 P1 | 901 launch: teams set, research calls start, script draft | all 901 |
+| Dec 3 P1 | 901 launch: teams set, research calls start, script draft, newsletter blurb draft (Comms → principal) | all 901 |
 | Dec 4 | family letter printed + emailed; posters up in 7 homerooms; bins labeled & placed; announcement #1 | Comms + Logistics |
 | Dec 4–8 | company-letter drafts → Mr. Waugh review → sent from school email (products only, no money); replies logged | Comms drafts + Research sends/logs |
 | Dec 7–16 | bin intake staffed per the §5 triage table; daily counts logged | Logistics |
@@ -233,9 +249,12 @@ that same time, so it chugs along.
 
 ## 10. Open questions for Mr. Waugh
 
-1. Grade 7 (70x homerooms): include via their teachers + admin, or keep this to grades 8–9?
-2. Delivery target(s): closest Dartmouth options (902 Man Up, downtown Dartmouth shelter) vs.
-   an HRM-wide recipient (Out of the Cold) — research team confirms wishlists this week.
+1. ~~Grade 7 reach~~ **RESOLVED Dec 3:** principal supports it — grade 7 (70x) included via
+   admin: PA announcements + the family letter/email reach all families; posters can go to 70x
+   homerooms too.
+2. ~~Delivery targets~~ **mostly resolved Dec 3:** the two 2024 partner shelters (in BiHi's
+   territory) are primary — **Mr. Waugh to fill in their names in §1**. Research team confirms
+   wishlists + drop-off this week; backups listed in §1.
 3. Transport on Dec 18: school van / parent drivers / teacher cars?
 4. Box/bag budget if we run short: small admin ask, or collect from families (2024 model
    collected them as donations)?
