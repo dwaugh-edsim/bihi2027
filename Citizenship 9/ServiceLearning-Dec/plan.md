@@ -94,10 +94,11 @@ are the best fit this December (§1).
 - **Mid-drive check-in Dec 10** (all three sections meet Dec 10).
 
 ### Phase 3 — Assembly into care boxes: target Dec 14–18
-- **Care box recipe (starting model from 2024):** one box or gift bag containing **1 winter
-  clothing item + 2–3 toiletries + 1 treat + a handwritten tag**, wrapped and labeled **men's /
-  women's** + recipient shelter (starting target: **30 boxes — 15 men's, 15 women's**; scale up
-  if donations exceed the goal, as in 2024 when a 30-box target produced 90).
+- **Care box recipe (starting model from 2024, box-contents focus):** one box or gift bag
+  containing **1 winter clothing item or blanket + 2–3 toiletries / first aid (new/unopened) +
+  1 essential (warm socks, underwear, or menstrual products) + a handwritten tag**, wrapped and
+  labeled **men's / women's** + recipient shelter (starting target: **30 boxes — 15 men's, 15
+  women's**; scale up if donations exceed the goal, as in 2024 when a 30-box target produced 90).
 - **Sort sessions:** target Dec 14 (902-CIT P5) and Dec 15 (lunch/work-bee in Room 8; final bin
   sweep end-of-day Tue Dec 15).
 - **Box-stuffing in class:** target Dec 16 (903 P1, 901 P4, 902 P5); final assembly + wrap/tag
@@ -122,30 +123,30 @@ Adaptations.md` before finalizing):** any student whose documented adaptations c
 a non-presenting role (research, logistics, assembly) — presenting is never the only way to
 participate. Reflection offers oral/alternative formats for students with that support.
 
-## 4. Proposed spotlight ask per homeroom (starting draft — adjust once shelters confirm)
+## 4. Proposed box-contents split across Grades 3–9 (starting draft — adjust once shelters & teachers confirm)
 
-| homeroom | possible spotlight item | possible treat ask (to confirm who supplies) |
+Instead of assigning "treats," each grade/class owns a **real category of care-box contents** so
+every piece of the box is covered across BiHi (Grades 3, 4, 5–6, 7, 8, and 9):
+
+| grade / class | possible box-contents spotlight | condition |
 |---|---|---|
-| 801 | **toques** | bag of candy |
-| 802 | **scarves** | chocolate bars |
-| 803 | **mittens & gloves** | candy canes |
-| 804 | **warm socks** | deck of cards |
-| 901 | **men's underwear** (new, packaged) | packs of gum |
-| 902 | **women's underwear** (new, packaged) | can of pop |
-| 903 | **menstrual products** (pads/tampons) | puzzle book |
+| **Grade 3** | **warm socks, mittens & gloves** | clean used OK (socks: matched pairs; Research confirms new vs used) |
+| **Grade 4** | **toques / hats & scarves** | clean, gently used OK |
+| **Grades 5 & 6** | **toothbrushes, toothpaste, floss & chapstick** | new / unopened only |
+| **Grade 7** | **deodorant, soap / body wash, shampoo & travel tissues** | new / unopened only |
+| **Grade 8 (801–804)** | **winter coats, blankets, hand sanitizer & first aid** (band-aids, wipes) — can split across 801–804 | coats/blankets: clean used OK · sanitizer/first aid: new only |
+| **Grade 9 (901 / 902 / 903)** | **901:** men's underwear · **902:** women's underwear · **903:** menstrual products (pads/tampons) | new, packaged only |
 
-*(Open decision: add `70x` homerooms to this table, or invite Grade 7 families to contribute any
-master-list item to the Room 8 / main office bin; also decide whether treats are explicitly
-requested from each homeroom in the family letter/poster or dropped.)*
+**Any grade / class can also bring:** small **boxes or gift bags** (to pack the care boxes into)
+and any extra winter clothing, blankets, or unopened toiletries from the master list below.
 
-**Everyone, every homeroom — master shelter list (803's brainstorm brace + 2024 model):**
+**Everyone — master shelter list (803's brainstorm brace + 2024 model):**
 - Winter clothing — coats, toques/hats, scarves, mittens & gloves, socks, boots: clean, gently used OK
 - **Blankets** (clean, used OK)
 - Toiletries, new/unopened: toothpaste, toothbrush, deodorant, soap/body wash, shampoo, hand sanitizer, floss, chapstick, travel-size tissues
 - Underwear & menstrual products: new, packaged only
 - **First aid, new/unopened:** band-aids, antiseptic wipes (from 803's list)
 - **Small boxes or gift bags** (we pack the care boxes into these)
-- One treat per homeroom (table above)
 
 **Big-ticket items — the ">$10" note on 803's board.** Sleeping bags and pillows were brainstormed
 with "??": the research team calls shelters this week and confirms. Until confirmed: **Room 8 bin
@@ -280,9 +281,9 @@ that same time, so it chugs along.
 
 ## 10. Open planning questions for Mr. Waugh & students
 
-1. **Grade 7 (`70x`) integration:** principal supports Grade 7 inclusion via admin — decide whether
-   `70x` homerooms get their own bins/spotlight posters or drop master-list items in Room 8 / main
-   office (update `Family_Letter_A4.html` and `Homeroom_Wishlist_Poster_A4.html` once decided).
+1. **Grades 3–7 integration:** principal supports whole-school reach via admin — confirm exact
+   homeroom counts for Grades 3, 4, 5–6, and 7 so Logistics can place bins & posters and Comms can
+   schedule brief age-appropriate visits (or teacher-read notes for younger classes).
 2. **Candidate shelters:** we can approach the two 2024 partner shelters first (in BiHi's
    territory) — **Mr. Waugh to add their names in §1**. Research team confirms wishlists +
    drop-off/pickup options this week; backup HRM shelters listed in §1.
