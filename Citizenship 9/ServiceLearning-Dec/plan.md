@@ -77,8 +77,9 @@ are the best fit this December (§1).
   homeroom/subject teachers.
 - **Daily PA announcements (target Dec 4/7–15)** — a different verified fact each day (§6 seeds).
 - **Fri Dec 4 / Mon Dec 7:** once principal-approved, family **letter + all-school email** can go
-  home (`Family_Letter_A4.html`); wishlist posters up in participating homerooms
-  (`Homeroom_Wishlist_Poster_A4.html?hr=80x`).
+  home (`Family_Letter_A4.html`); Grade 9 **Comms** students design and put up the **classroom
+  wishlist posters** across Grades 3–9 (hand-made or Canva/Slides; `Homeroom_Wishlist_Poster_A4.html`
+  is kept as a reference/backup spec only).
 - **School newsletter:** Comms can draft the blurb **this class (Dec 3 P1)** — starting text in
   §6 — principal reviews before submission.
 
@@ -159,7 +160,12 @@ some shelters. Price research lists the average price next to every item and fla
 ILT stream A) — so they get a **separate spring collection** (April, ahead of rainy season),
 not the December care boxes.
 
-Posters are printed per homeroom: `Homeroom_Wishlist_Poster_A4.html?hr=801` … `?hr=903`.
+**Classroom posters — student-made (Comms team):** Grade 9 Comms students design and produce the
+posters for each participating class (Grades 3–9), hand-drawn or in Canva/Slides. Every poster
+must include: (1) that grade/class's spotlight box-contents item + condition rule, (2) drop-off
+dates & bin location, (3) **"Items only — no money or gift cards"**, and (4) Room 8 contact.
+`Homeroom_Wishlist_Poster_A4.html` is kept in this folder as a **teacher reference / backup spec
+only**.
 
 ## 5. What students can do — the participation menu (and the hard blocks)
 
@@ -265,10 +271,10 @@ that same time, so it chugs along.
 | target date | possible milestone | owner |
 |---|---|---|
 | Dec 3 P1 | 901 planning launch: teams set, shelter outreach starts (2024 partners first), script draft, newsletter blurb draft (Comms → principal) | all 901 |
-| Fri Dec 4 | *(No CIT9 classes)* — principal review of newsletter/letter; posters & bins staged for Mon (or letter/announcement #1 if ready) | teacher / admin + prep from Dec 3 |
+| Fri Dec 4 | *(No CIT9 classes)* — principal review of newsletter/letter; bins staged for Mon (or letter/announcement #1 if ready) | teacher / admin + prep from Dec 3 |
 | Dec 4–8 | optional local in-kind donation letters (quick-turnaround businesses only) → Mr. Waugh review → sent from school email (products only, no money); replies logged | Comms drafts + Research sends/logs |
 | Dec 7–15 | bin intake staffed per §5 triage table; daily counts logged | Logistics |
-| Dec 7 | 902-CIT P3 + 903-CIT P5 join teams; target collection open; first homeroom visits (e.g., 901 P4 → 801/802) | section teams |
+| Dec 7 | 902-CIT P3 + 903-CIT P5 join teams; target collection open; Comms finishes & posts student-made classroom posters; first visits | section teams |
 | Dec 8 | 903-CIT P4 (e.g., visit → 803; 902-HL P1 optional check-in) | 903 team |
 | Dec 9 | 901-CIT P4 (e.g., visit → 804) | 901 team |
 | Dec 10 | all three sections meet — mid-drive check-in & gap push | all |
