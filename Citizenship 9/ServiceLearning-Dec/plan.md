@@ -48,7 +48,7 @@ winter." Coordinate with admin for PA announcements and grade-7 reach (see open 
 
 ### Phase 1 — Promotion: Dec 3–11 (what we're doing, how and why, to the wider school)
 - **Thu Dec 3, 901-CIT P1 (this morning):** 10-minute launch on
-  `Launch_Deck_CIT9_WinterService.html` (7 slides, arrow-key nav; slide 1 shows the 2024 EG
+  `Launch_Deck_CIT9_WinterService.html` (8 slides, arrow-key nav; slide 1 shows the 2024 EG
   group photo — save it as `2024-eg-group.jpg` in this folder, see `2024-photo-notes.md`),
   then divide 901 into four teams (below), first tasks out the door. 902 launches Dec 7 P3,
   903 launches Dec 7 P5 — same deck, same four teams.
@@ -131,7 +131,9 @@ Posters are printed per homeroom: `Homeroom_Wishlist_Poster_A4.html?hr=801` … 
 
 - **Homeroom script skeleton (2024 model):** introduce yourselves → what we're doing (vision:
   care boxes for people in shelters this winter) → why (one stat) → your homeroom's itemized
-  ask + collection dates (Dec 7–16) → where to drop (bin in your room / Room 8).
+  ask + collection dates (Dec 7–16) → where to drop (bin in your room / Room 8). If asked
+  "what about our country projects?" → the §7 one-liner: both run; the drive comes first only
+  on deadline days; country presentations are after the break.
 - **Announcement facts (one per day, Dec 4–16)** — seed list: 2026 PiT count 1,100+ in HRM;
   ~200 unsheltered; nearly doubled since 2022; shelter beds full most winter nights; Out of the
   Cold opens on cold nights; $80–150 for a new coat vs ~$15–25 to fill a care box; a new blanket
@@ -150,13 +152,23 @@ Posters are printed per homeroom: `Homeroom_Wishlist_Poster_A4.html?hr=801` … 
 - Printables are **black & white** on the mono printer — built on `Student_System/doc_theme.css`
   (`../../Student_System/doc_theme.css` from this folder); no meaning carried by color.
 
-## 7. Running in parallel with the Country Profile Project
+## 7. Running both projects at once — Country Profile + Winter Drive
 
-The Country-Profile-Project has no clock; this does. The two run in parallel without
-displacing each other: **Country Profile remains the graded academic work in class time; the
-service project lives in the Dec meetings listed above, lunch work bees, PA announcements, and
-the Dec 18 delivery.** Do not move the Country Profile deadline; the service project's own
-deadlines are the collection window (Dec 7–16) and delivery (Dec 18).
+**Both run simultaneously — that's the plan, not a conflict.** The winter drive has the clock
+(delivery Fri Dec 18); the Country Profile does not (Term 2 project, presentations after the
+break). Not everyone is on the drive all the time — everyone else is on Country Profile in
+that same time, so it chugs along.
+
+- **Priority rule:** when the drive has a deadline-driven task — homeroom visits, sorting, box
+  stuffing, delivery — it comes first. Otherwise Country Profile is the default.
+- **Time split in each December CIT9 class:** first ~10 min = drive standup (only students with
+  a task that day stay on it) → remainder is **Country Profile work time** (Top-3 bid →
+  assigned country → 4 sources → 6 slides + APA). Drive-heavy exceptions: **Dec 16**
+  (box-stuffing in class) and **Dec 18** (delivery). Lunch work bees (Dec 15) optional.
+- **The student-facing answer** to "what about our country projects?" (launch deck slide 8, and
+  in the homeroom script): *"Both. The winter drive has a deadline — Dec 18 — so when it needs
+  you, it comes first. The rest of the time you're on your country project. It doesn't pause;
+  presentations are after the break."*
 
 ## 8. Deliverables checklist
 
