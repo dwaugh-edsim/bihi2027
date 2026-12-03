@@ -37,6 +37,9 @@ are the best fit this December (§1).
   from the whole school community; sort, assemble, wrap and tag them into **care boxes**;
   deliver to local shelters. The master collection list is **803's whiteboard brainstorm** (Dec 3,
   transcribed in `803-brainstorm-whiteboard.md`) merged with the 2024 model — see §4.
+- **Starting target (benchmark we can set):** **30 care packages (15 men's, 15 women's)** —
+  in 2024 at EG we targeted **30** and ended up packing **90**. Teams can adjust the split once
+  Research confirms who each shelter serves, and scale up if donations beat the goal.
 - **How:** grade 9s run the whole machine — research, promotion, collection intake, assembly,
   delivery — in four teams, visiting every homeroom with a specific ask.
 - **Why (our stats — re-verify in the research task, these are the Dec 2026 starting points):**
@@ -92,8 +95,9 @@ are the best fit this December (§1).
 
 ### Phase 3 — Assembly into care boxes: target Dec 14–18
 - **Care box recipe (starting model from 2024):** one box or gift bag containing **1 winter
-  clothing item + 2–3 toiletries + 1 treat + a handwritten tag**, wrapped and labeled with the
-  recipient shelter.
+  clothing item + 2–3 toiletries + 1 treat + a handwritten tag**, wrapped and labeled **men's /
+  women's** + recipient shelter (starting target: **30 boxes — 15 men's, 15 women's**; scale up
+  if donations exceed the goal, as in 2024 when a 30-box target produced 90).
 - **Sort sessions:** target Dec 14 (902-CIT P5) and Dec 15 (lunch/work-bee in Room 8; final bin
   sweep end-of-day Tue Dec 15).
 - **Box-stuffing in class:** target Dec 16 (903 P1, 901 P4, 902 P5); final assembly + wrap/tag
@@ -225,7 +229,8 @@ deck slide 2.
 - Bins: one labeled bin per homeroom (801–804, 901–903) + a central bin in Room 8; posters
   taped above each.
 - Sorting space: back corner of Room 8, Dec 14–18; tables out during sort sessions.
-- Inventory sheet (logistics): item × count × day; tally by homeroom for the thank-you poster.
+- Inventory sheet (logistics): item × count × day, tracking progress toward our **30-package
+  target (15 men's, 15 women's)**; tally by homeroom for the thank-you poster.
 - Printables are **black & white** on the mono printer — built on `Student_System/doc_theme.css`
   (`../../Student_System/doc_theme.css` from this folder); no meaning carried by color.
 - **HARD BLOCK — no money, ever (see §5).** Items only at bins, in letters, and at delivery;
