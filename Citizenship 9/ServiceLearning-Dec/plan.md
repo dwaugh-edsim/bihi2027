@@ -23,8 +23,10 @@ winter." Coordinate with admin for PA announcements and grade-7 reach (see open 
 
 ## 1. Vision — what, how, why (the 2024 model, adapted)
 
-- **What:** collect winter clothing + toiletries + small boxes/gift bags from the whole school
-  community; sort, assemble, wrap and tag them into **care boxes**; deliver to local shelters.
+- **What:** collect winter clothing + blankets + toiletries + first aid + small boxes/gift bags
+  from the whole school community; sort, assemble, wrap and tag them into **care boxes**;
+  deliver to local shelters. The master collection list is **803's whiteboard brainstorm** (Dec 3,
+  transcribed in `803-brainstorm-whiteboard.md`) merged with the 2024 model — see §4.
 - **How:** grade 9s run the whole machine — research, promotion, collection intake, assembly,
   delivery — in four teams, visiting every homeroom with a specific ask.
 - **Why (our stats — re-verify in the research task, these are the Dec 2026 starting points):**
@@ -57,8 +59,10 @@ winter." Coordinate with admin for PA announcements and grade-7 reach (see open 
 
 ### Phase 2 — Collection: Mon Dec 7 – Wed Dec 16
 - Labeled bins in each of the 7 homerooms + Room 8; posters above bins.
-- Rules taught with the ILT drive-sort game (Dec 1): **clothing — used OK**; **toiletries,
-  underwear, menstrual products — new/unopened only**; **anything questionable — ask first**.
+- Rules taught with the ILT drive-sort game (Dec 1): **clothing & blankets — clean, used OK**;
+  **toiletries, underwear, menstrual products, first aid — new/unopened only**; **pillows —
+  used not accepted (hygiene)**; **sleeping bags — ask first, Room 8 bin only**; anything else
+  questionable — ask first. **Rainwear ("muddy buddies") does NOT go in these bins** — spring drive.
 - Daily item counts logged (logistics team) — one real dataset for the math/ELA tie-in.
 - **Mid-drive push Dec 10–11** (all three sections meet Dec 10).
 
@@ -98,10 +102,27 @@ participate. Reflection offers oral/alternative formats for students with that s
 | 902 | **women's underwear** (new, packaged) | can of pop |
 | 903 | **menstrual products** (pads/tampons) | puzzle book |
 
-**Everyone, every homeroom:** toothpaste, toothbrush, deodorant, soap/body wash, shampoo,
-hand sanitizer, floss, chapstick, travel-size tissues. Plus we collect **small boxes or gift
-bags** themselves. Posters are printed per homeroom:
-`Homeroom_Wishlist_Poster_A4.html?hr=801` … `?hr=903`.
+**Everyone, every homeroom — master shelter list (803's brainstorm brace + 2024 model):**
+- Winter clothing — coats, toques/hats, scarves, mittens & gloves, socks, boots: clean, gently used OK
+- **Blankets** (clean, used OK)
+- Toiletries, new/unopened: toothpaste, toothbrush, deodorant, soap/body wash, shampoo, hand sanitizer, floss, chapstick, travel-size tissues
+- Underwear & menstrual products: new, packaged only
+- **First aid, new/unopened:** band-aids, antiseptic wipes (from 803's list)
+- **Small boxes or gift bags** (we pack the care boxes into these)
+- One treat per homeroom (table above)
+
+**Big-ticket items — the ">$10" note on 803's board.** Sleeping bags and pillows were brainstormed
+with "??": the research team calls shelters this week and confirms. Until confirmed: **Room 8 bin
+only, ask first**; default rule is used pillows not accepted (hygiene), sleeping bags accepted by
+some shelters. Price research lists the average price next to every item and flags the >$10 ones
+(blankets, sleeping bags) — the 2024 "how much do these items cost" task.
+
+**Split out — NOT part of the winter shelter drive:** **muddy buddies / rainwear hand-me-downs
+(BiHi)**. 803's board groups these above the brace, for our own school (lost-and-found rehoming,
+ILT stream A) — so they get a **separate spring collection** (April, ahead of rainy season),
+not the December care boxes.
+
+Posters are printed per homeroom: `Homeroom_Wishlist_Poster_A4.html?hr=801` … `?hr=903`.
 
 ## 5. Comms kit
 
@@ -110,9 +131,10 @@ bags** themselves. Posters are printed per homeroom:
   ask + collection dates (Dec 7–16) → where to drop (bin in your room / Room 8).
 - **Announcement facts (one per day, Dec 4–16)** — seed list: 2026 PiT count 1,100+ in HRM;
   ~200 unsheltered; nearly doubled since 2022; shelter beds full most winter nights; Out of the
-  Cold opens on cold nights; $80–150 for a new coat vs ~$15–25 to fill a care box; 2-1-1 is the
-  24/7 info line; "check your closet — the rain pants worn twice before the growth spurt are
-  exactly what's needed." Research team adds verified ones.
+  Cold opens on cold nights; $80–150 for a new coat vs ~$15–25 to fill a care box; a new blanket
+  runs $30–60 (the ">$10" big-ticket flag from 803's board); 2-1-1 is the 24/7 info line; "check
+  your closet — the rain pants worn twice before the growth spurt are exactly what's needed"
+  (but rainwear goes to our spring drive, not this one). Research team adds verified ones.
 - **Family letter + email Thu Dec 4:** `Family_Letter_A4.html` (print B&W) + the same text by
   email/Google Classroom announcement to all families, with the general 7-wishlist description.
 
