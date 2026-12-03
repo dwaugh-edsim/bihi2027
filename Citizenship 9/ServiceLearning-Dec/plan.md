@@ -1,25 +1,33 @@
 # Winter Service Project 2026 — BiHi Grade 9 Citizenship (Dec 2026)
 
+> **Status: Planning mode (draft as of Dec 3, 2026).** Everything below is our starting blueprint
+> adapted from the 2024 EG model — shelter partners, homeroom asks, visit slots, and delivery
+> logistics are **proposals for students to confirm and shape** under **CIT9 U1** (*"Learners will
+> construct a collaboratively-designed service learning project which addresses a need in the school
+> or larger community"*). Only the **no-money guardrail (§5)** is locked.
+
 **Model:** the Dec 2024 Winter Service Project at EG (see `Copy of Winter Service Project.pdf`
-and its text extraction `winter-service-2024.txt` in this folder), re-run here at
+and its text extraction `winter-service-2024.txt` in this folder), adapted for
 Bicentennial Junior High, Room 8, with sections **901-CIT, 902-CIT, 903-CIT**.
 **Clock:** today is **Thu Dec 3, 2026**. Last school day before the break is **Fri Dec 18**.
 Christmas is Dec 25. That gives **12 school days**, and each CIT9 section meets 5–6 more times:
 
-| section | December meetings (period · cycle day) |
+| section | December meetings (period) |
 |---|---|
-| 901-CIT | **Dec 3 P1 (today — launch)**, Dec 7 P4, Dec 9 P4, Dec 10 P5, Dec 16 P4, Dec 17 P1 |
-| 902-CIT | Dec 7 P3 (launch), Dec 10 P2, Dec 14 P5, Dec 16 P5, **Dec 18 P4 (delivery day)** |
-| 903-CIT | Dec 7 P5 (launch), Dec 8 P4, Dec 10 P4, Dec 16 P1, **Dec 18 P3 (delivery day)** |
+| 901-CIT | **Dec 3 P1 (today — planning launch)**, Dec 7 P4, Dec 9 P4, Dec 10 P5, Dec 16 P4, Dec 17 P1 |
+| 902-CIT | Dec 7 P3 (join/launch), Dec 10 P2, Dec 14 P5, Dec 16 P5, **Dec 18 P4 (target delivery)** |
+| 903-CIT | Dec 7 P5 (join/launch), Dec 8 P4, Dec 10 P4, Dec 16 P1, **Dec 18 P3 (target delivery)** |
 
-Same students also meet in their HL sections on other cycle days — announcements and
-collection pushes can ride those periods too.
+*(Note: **no CIT9 or HL9 sections meet on Fri Dec 4** — Friday prep/rollout is teacher/admin-assisted,
+or shifts to Mon Dec 7.)* Same students also meet in their HL sections on other cycle days —
+announcements and collection pushes can ride those periods too.
 
-This is **service stream B ("warmth collection for local shelters") of the Oct 2026
-Bicentennial ILT service-learning proposal** — it was always scheduled for "heading into
-winter." **The principal supports it** (confirmed Dec 3): PA announcements and grade-7 reach
-go through admin (§10). The **two shelters we partnered with in 2024 are in BiHi's own
-territory** (EG is across Dartmouth) — they are the primary delivery targets (§1).
+This can serve as **service stream B ("warmth collection for local shelters") of the Oct 2026
+Bicentennial ILT service-learning proposal** and a direct contribution to students' **CIT9 U1
+service learning project**. **The principal supports it** (confirmed Dec 3): PA announcements and
+grade-7 reach can go through admin (§10). We can approach the **two shelters we partnered with in
+2024** first — both are in BiHi's own territory (EG is across Dartmouth) — and confirm whether they
+are the best fit this December (§1).
 
 ---
 
@@ -39,53 +47,62 @@ territory** (EG is across Dartmouth) — they are the primary delivery targets (
   - A new winter coat runs $80–150; filling one care box costs roughly $15–25. Most of this
     need is solved by **redistribution, not purchase** — exactly what a school drive is for.
   - **211 Nova Scotia** (call/text 2-1-1) is the 24/7 info line for shelter and support.
-- **Primary delivery targets — the two 2024 partner shelters, both in BiHi's territory**
-  (EG is on the other side of Dartmouth): **[2024 partner shelter #1 — name from Mr. Waugh]**
-  + **[2024 partner shelter #2 — name from Mr. Waugh]**. Research team re-confirms contact,
-  current wishlist, and drop-off logistics this week.
-- **Backup candidates to confirm by phone/email (research task):** 902 Man Up Emergency
+- **Candidate delivery targets — we can approach the same two 2024 partner shelters first**
+  (both in BiHi's territory; EG is on the other side of Dartmouth): **[2024 partner shelter #1 —
+  name from Mr. Waugh]** + **[2024 partner shelter #2 — name from Mr. Waugh]**. Research team can
+  reach out this week to confirm whether they're accepting donations, their current wishlist, and
+  drop-off/pickup logistics.
+- **Additional HRM candidates Research can check if needed:** 902 Man Up Emergency
   Shelter (Dartmouth, Windmill Rd) · the new downtown Dartmouth shelter (Adsum + Welcome
   Housing) · Shelter Nova Scotia · Adsum for Women & Children · Welcome Housing · Out of the
   Cold (winter-months program) · Coverdale Courtwork Society (Dartmouth). Each shelter's
-  **current wishlist** decides what we prioritize — that was the 2024 rule: "research the most
+  **current wishlist** should guide what we prioritize — that was the 2024 rule: "research the most
   needed/requested items at shelters, make a list."
 
-## 2. The three phases
+## 2. Proposed three phases (starting schedule)
 
-### Phase 1 — Promotion: Dec 3–11 (what we're doing, how and why, to the wider school)
-- **Thu Dec 3, 901-CIT P1 (this morning):** 10-minute launch on
-  `Launch_Deck_CIT9_WinterService.html` (8 slides, arrow-key nav; slide 1 shows the 2024 EG
-  group photo — save it as `2024-eg-group.jpg` in this folder, see `2024-photo-notes.md`),
-  then divide 901 into four teams (below), first tasks out the door. 902 launches Dec 7 P3,
-  903 launches Dec 7 P5 — same deck, same four teams.
-- **Homeroom visit blitz, Dec 7–11:** teams of 3–4 grade 9s visit homerooms for a 3–5 minute
-  scripted pitch with that homeroom's **specific ask** (table in §4). Each CIT section adopts
-  homerooms: **901 → 801 + 802, 902 → 803, 903 → 804** (plus their own 901/902/903). Visits to
-  801–804 happen in those classes' periods, coordinated with their HE teachers.
-- **Daily PA announcements Dec 4–16** — a different fact each day (§6 seeds).
-- **Thu Dec 4:** family **letter + all-school email** go home (`Family_Letter_A4.html` in this
-  folder); wishlist posters up in all 7 homerooms (`Homeroom_Wishlist_Poster_A4.html?hr=80x`).
-- **School newsletter:** Comms drafts the blurb **this class (Dec 3 P1)** — ready-to-paste text
-  in §6 — principal reviews, then it goes in the next newsletter.
+### Phase 1 — Promotion: Dec 3–11 (what we're proposing, how and why, to the wider school)
+- **Thu Dec 3, 901-CIT P1 (this morning):** 10-minute planning launch on
+  `Launch_Deck_CIT9_WinterService.html` (8 slides, arrow-key nav; slide 1 includes the CIT9 U1
+  outcome + 2024 EG group photo slot — save as `2024-eg-group.jpg`, see `2024-photo-notes.md`),
+  then divide 901 into four teams (below), first planning/research tasks out the door. 902 joins
+  Dec 7 P3, 903 joins Dec 7 P5 — same deck, same four teams.
+- **Homeroom visit blitz, target Dec 7–11:** small teams of 3–4 grade 9s can visit homerooms for
+  a 3–5 minute scripted pitch with that homeroom's **specific ask** (proposed table in §4). Visits
+  to 801–804 (and 70x if included) can be scheduled during CIT9 periods (901: Dec 7 P4 / Dec 9 P4;
+  902: Dec 7 P3 / Dec 10 P2; 903: Dec 8 P4 / Dec 10 P4), coordinated with those classes'
+  homeroom/subject teachers.
+- **Daily PA announcements (target Dec 4/7–15)** — a different verified fact each day (§6 seeds).
+- **Fri Dec 4 / Mon Dec 7:** once principal-approved, family **letter + all-school email** can go
+  home (`Family_Letter_A4.html`); wishlist posters up in participating homerooms
+  (`Homeroom_Wishlist_Poster_A4.html?hr=80x`).
+- **School newsletter:** Comms can draft the blurb **this class (Dec 3 P1)** — starting text in
+  §6 — principal reviews before submission.
 
-### Phase 2 — Collection: Mon Dec 7 – Wed Dec 16
-- Labeled bins in each of the 7 homerooms + Room 8; posters above bins.
-- Rules taught with the ILT drive-sort game (Dec 1): **clothing & blankets — clean, used OK**;
-  **toiletries, underwear, menstrual products, first aid — new/unopened only**; **pillows —
-  used not accepted (hygiene)**; **sleeping bags — ask first, Room 8 bin only**; anything else
-  questionable — ask first. **Rainwear ("muddy buddies") does NOT go in these bins** — spring drive.
+### Phase 2 — Collection: target Mon Dec 7 – Tue Dec 15 (closing before P1 Wed Dec 16)
+- Labeled bins in participating homerooms + Room 8 (plus how Grade 7 joins in — §10 #1); posters
+  above bins.
+- Rules taught with the ILT drive-sort game (Dec 1): **clothing & blankets — clean, used OK**
+  (socks: matched pairs; Research to confirm new vs. used); **toiletries, underwear, menstrual
+  products, first aid — new/unopened only**; **pillows — used not accepted (hygiene)**; **sleeping
+  bags — ask first, Room 8 bin only**; anything else questionable — ask first. **Rainwear ("muddy
+  buddies") does NOT go in these bins** — possible spring drive.
 - Daily item counts logged (logistics team) — one real dataset for the math/ELA tie-in.
-- **Mid-drive push Dec 10–11** (all three sections meet Dec 10).
+- **Mid-drive check-in Dec 10** (all three sections meet Dec 10).
 
-### Phase 3 — Assembly into care boxes: Dec 14–18
-- **Care box recipe** (2024 model): one box or gift bag containing **1 winter clothing item +
-  2–3 toiletries + 1 treat + a handwritten tag**, wrapped and labeled with the recipient shelter.
-- **Sort sessions:** Dec 14 (902-CIT P5) and Dec 15 (lunch/work-bee in Room 8).
-- **Box-stuffing in class:** Dec 16 (901 P4, 902 P5, 903 P1); final assembly + wrap/tag Dec 17
-  (901 P1) and the morning of Dec 18.
-- **Delivery Fri Dec 18** (902-CIT P4, 903-CIT P3): student delivery run to 1–2 confirmed
-  shelters, photos, thank-you notes. Then the class-log entry and a short reflection
-  (first week back in January) for the Citizenship take-action outcome.
+### Phase 3 — Assembly into care boxes: target Dec 14–18
+- **Care box recipe (starting model from 2024):** one box or gift bag containing **1 winter
+  clothing item + 2–3 toiletries + 1 treat + a handwritten tag**, wrapped and labeled with the
+  recipient shelter.
+- **Sort sessions:** target Dec 14 (902-CIT P5) and Dec 15 (lunch/work-bee in Room 8; final bin
+  sweep end-of-day Tue Dec 15).
+- **Box-stuffing in class:** target Dec 16 (903 P1, 901 P4, 902 P5); final assembly + wrap/tag
+  Dec 17 (901 P1) and morning of Dec 18.
+- **Target delivery Fri Dec 18:** options to confirm with admin & shelters — small student rep
+  delivery run (with permission forms) or shelter pickup at BiHi, plus photos and thank-you notes.
+  Then the class-log entry and a short **CIT9 U1 reflection** (first week back in January: linking
+  team-role choice → personal skills/strengths, shelter research → merit of the need, and delivery
+  → citizenship-skill growth).
 
 ## 3. Teams (901 first names; 902/903 mirror the same four teams at their Dec 7 launch)
 
@@ -101,9 +118,9 @@ Adaptations.md` before finalizing):** any student whose documented adaptations c
 a non-presenting role (research, logistics, assembly) — presenting is never the only way to
 participate. Reflection offers oral/alternative formats for students with that support.
 
-## 4. The specific ask per homeroom (7 homerooms = 7 wishlists, as in 2024)
+## 4. Proposed spotlight ask per homeroom (starting draft — adjust once shelters confirm)
 
-| homeroom | spotlight item (their specific ask) | treat item packed in their care boxes |
+| homeroom | possible spotlight item | possible treat ask (to confirm who supplies) |
 |---|---|---|
 | 801 | **toques** | bag of candy |
 | 802 | **scarves** | chocolate bars |
@@ -112,6 +129,10 @@ participate. Reflection offers oral/alternative formats for students with that s
 | 901 | **men's underwear** (new, packaged) | packs of gum |
 | 902 | **women's underwear** (new, packaged) | can of pop |
 | 903 | **menstrual products** (pads/tampons) | puzzle book |
+
+*(Open decision: add `70x` homerooms to this table, or invite Grade 7 families to contribute any
+master-list item to the Room 8 / main office bin; also decide whether treats are explicitly
+requested from each homeroom in the family letter/poster or dropped.)*
 
 **Everyone, every homeroom — master shelter list (803's brainstorm brace + 2024 model):**
 - Winter clothing — coats, toques/hats, scarves, mittens & gloves, socks, boots: clean, gently used OK
@@ -152,7 +173,7 @@ Every student has at least one of these; teams route tasks here.
 
 | item | rule |
 |---|---|
-| Socks, gloves, mittens, hats, scarves, coats, boots, blankets | **USED OK** — clean, no holes/rips (socks: no holes; single socks fine) |
+| Socks, gloves, mittens, hats, scarves, coats, boots, blankets | **USED OK** — clean, no holes/rips (socks: matched pairs; Research to confirm whether shelters require new socks) |
 | Toiletries, first aid, underwear, menstrual products | **NEW / UNOPENED only** |
 | Sleeping bags | **ASK FIRST** → Room 8 bin only (pending shelter confirmation) |
 | Pillows (used) | **NOT ACCEPTED** (hygiene) |
@@ -186,8 +207,8 @@ deck slide 2.
   ~200 unsheltered; nearly doubled since 2022; shelter beds full most winter nights; Out of the
   Cold opens on cold nights; $80–150 for a new coat vs ~$15–25 to fill a care box; a new blanket
   runs $30–60 (the ">$10" big-ticket flag from 803's board); 2-1-1 is the 24/7 info line; "check
-  your closet — the rain pants worn twice before the growth spurt are exactly what's needed"
-  (but rainwear goes to our spring drive, not this one). Research team adds verified ones.
+  your closet — the winter coat or boots outgrown after one winter are exactly what's needed."
+  Research team verifies and adds more.
 - **Family letter + email Thu Dec 4:** `Family_Letter_A4.html` (print B&W) + the same text by
   email/Google Classroom announcement to all families, with the general 7-wishlist description.
 - **School newsletter blurb** (Comms drafts Dec 3 P1; principal reviews before submission):
@@ -228,39 +249,40 @@ that same time, so it chugs along.
   you, it comes first. The rest of the time you're on your country project. It doesn't pause;
   presentations are after the break."*
 
-## 9. Deliverables checklist
+## 9. Proposed deliverables checklist (planning draft)
 
-| when | what | owner |
+| target date | possible milestone | owner |
 |---|---|---|
-| Dec 3 P1 | 901 launch: teams set, research calls start, script draft, newsletter blurb draft (Comms → principal) | all 901 |
-| Dec 4 | family letter printed + emailed; posters up in 7 homerooms; bins labeled & placed; announcement #1 | Comms + Logistics |
-| Dec 4–8 | company-letter drafts → Mr. Waugh review → sent from school email (products only, no money); replies logged | Comms drafts + Research sends/logs |
-| Dec 7–16 | bin intake staffed per the §5 triage table; daily counts logged | Logistics |
-| Dec 7 | 902-CIT P3 + 903-CIT P5 launches; collection opens; visits → 801, 802 | section teams |
-| Dec 8 | 903-CIT P4; visit → 803 | 902 team |
-| Dec 9 | 901-CIT P4; visit → 804 | 903 team |
-| Dec 10 | all three sections meet — mid-drive push | all |
+| Dec 3 P1 | 901 planning launch: teams set, shelter outreach starts (2024 partners first), script draft, newsletter blurb draft (Comms → principal) | all 901 |
+| Fri Dec 4 | *(No CIT9 classes)* — principal review of newsletter/letter; posters & bins staged for Mon (or letter/announcement #1 if ready) | teacher / admin + prep from Dec 3 |
+| Dec 4–8 | optional local in-kind donation letters (quick-turnaround businesses only) → Mr. Waugh review → sent from school email (products only, no money); replies logged | Comms drafts + Research sends/logs |
+| Dec 7–15 | bin intake staffed per §5 triage table; daily counts logged | Logistics |
+| Dec 7 | 902-CIT P3 + 903-CIT P5 join teams; target collection open; first homeroom visits (e.g., 901 P4 → 801/802) | section teams |
+| Dec 8 | 903-CIT P4 (e.g., visit → 803; 902-HL P1 optional check-in) | 903 team |
+| Dec 9 | 901-CIT P4 (e.g., visit → 804) | 901 team |
+| Dec 10 | all three sections meet — mid-drive check-in & gap push | all |
 | Dec 14 | 902-CIT P5: first sort session | Logistics + Assembly |
-| Dec 15 | lunch work-bee: sort | Logistics |
-| Dec 16 | collection closes; box-stuffing in 901 P4 / 902 P5 / 903 P1 | Assembly |
+| Dec 15 | lunch work-bee: sort; **target collection close end-of-day** (final bin sweep before P1 Wed) | Logistics |
+| Dec 16 | box-stuffing in 903 P1 / 901 P4 / 902 P5 | Assembly |
 | Dec 17 | 901 P1: final assembly, wrap, tag, total count | Assembly |
-| Dec 18 | 902 P4 + 903 P3: delivery run, photos, thank-yous; class-log entry | all three sections |
-| week of Jan 4 | short reflection (Citizenship take-action) | each student |
+| Dec 18 | **target delivery** (student rep run or shelter pickup, confirmed with admin/shelters); photos, thank-yous, class-log entry | reps / 902 P4 + 903 P3 |
+| week of Jan 4 | short CIT9 U1 reflection (skills/strengths, need, citizenship growth) | each student |
 
-## 10. Open questions for Mr. Waugh
+## 10. Open planning questions for Mr. Waugh & students
 
-1. ~~Grade 7 reach~~ **RESOLVED Dec 3:** principal supports it — grade 7 (70x) included via
-   admin: PA announcements + the family letter/email reach all families; posters can go to 70x
-   homerooms too.
-2. ~~Delivery targets~~ **mostly resolved Dec 3:** the two 2024 partner shelters (in BiHi's
-   territory) are primary — **Mr. Waugh to fill in their names in §1**. Research team confirms
-   wishlists + drop-off this week; backups listed in §1.
-3. Transport on Dec 18: school van / parent drivers / teacher cars?
-4. Box/bag budget if we run short: small admin ask, or collect from families (2024 model
-   collected them as donations)?
-5. 2024 group photo received Dec 3 (see `2024-photo-notes.md`): save the image as
-   `2024-eg-group.jpg` in this folder — it auto-appears on launch-deck slide 1. More 2024
-   photos welcome as `2024-*.jpg` for the thank-you poster.
+1. **Grade 7 (`70x`) integration:** principal supports Grade 7 inclusion via admin — decide whether
+   `70x` homerooms get their own bins/spotlight posters or drop master-list items in Room 8 / main
+   office (update `Family_Letter_A4.html` and `Homeroom_Wishlist_Poster_A4.html` once decided).
+2. **Candidate shelters:** we can approach the two 2024 partner shelters first (in BiHi's
+   territory) — **Mr. Waugh to add their names in §1**. Research team confirms wishlists +
+   drop-off/pickup options this week; backup HRM shelters listed in §1.
+3. **Delivery model on Dec 18:** small student rep group (school van / parent drivers with HRCE
+   forms), teacher drop-off, or shelter pickup at BiHi?
+4. **Supplies (bins, boxes/bags, wrapping paper, ribbon, tags, treats):** where do 8+ collection
+   bins and wrapping supplies come from, and are treats requested from homerooms or dropped?
+5. **2024 group photo** received Dec 3 (see `2024-photo-notes.md`): save as `2024-eg-group.jpg`
+   in this folder — it auto-appears on launch-deck slide 1. More 2024 photos welcome as
+   `2024-*.jpg` for the thank-you poster.
 
 ---
 *Plan authored 2026-12-03 by the Room 8 agent session (mavis) from the 2024 EG deck + BiHi
