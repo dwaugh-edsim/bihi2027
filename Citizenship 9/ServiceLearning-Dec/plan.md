@@ -14,9 +14,9 @@ Christmas is Dec 25. That gives **12 school days**, and each CIT9 section meets 
 
 | section | December meetings (period) |
 |---|---|
-| 901-CIT | **Dec 3 P1 (today — planning launch)**, Dec 7 P4, Dec 9 P4, Dec 10 P5, Dec 16 P4, Dec 17 P1 |
-| 902-CIT | Dec 7 P3 (join/launch), Dec 10 P2, Dec 14 P5, Dec 16 P5, **Dec 18 P4 (target delivery)** |
-| 903-CIT | Dec 7 P5 (join/launch), Dec 8 P4, Dec 10 P4, Dec 16 P1, **Dec 18 P3 (target delivery)** |
+| 901-CIT | **Dec 3 P1 (today — planning)**, Dec 7 P4, Dec 9 P4, Dec 10 P5, **Dec 16 P4 (assemble)**, **Dec 17 P1 (target delivery)** |
+| 902-CIT | Dec 7 P3 (join/rollout), Dec 10 P2, Dec 14 P5, **Dec 16 P5 (assemble)**, Dec 18 P4 (buffer/wrap-up) |
+| 903-CIT | Dec 7 P5 (join/rollout), Dec 8 P4 (rollout), Dec 10 P4, **Dec 16 P1 (assemble)**, Dec 18 P3 (buffer/wrap-up) |
 
 *(Note: **no CIT9 or HL9 sections meet on Fri Dec 4** — Friday prep/rollout is teacher/admin-assisted,
 or shifts to Mon Dec 7.)* Same students also meet in their HL sections on other cycle days —
@@ -64,51 +64,40 @@ are the best fit this December (§1).
 
 ## 2. Proposed three phases (starting schedule)
 
-### Phase 1 — Promotion: Dec 3–11 (what we're proposing, how and why, to the wider school)
-- **Thu Dec 3, 901-CIT P1 (this morning):** 10-minute planning launch on
-  `Launch_Deck_CIT9_WinterService.html` (8 slides, arrow-key nav; slide 1 includes the CIT9 U1
-  outcome + 2024 EG group photo slot — save as `2024-eg-group.jpg`, see `2024-photo-notes.md`),
-  then divide 901 into four teams (below), first planning/research tasks out the door. 902 joins
-  Dec 7 P3, 903 joins Dec 7 P5 — same deck, same four teams.
-- **Homeroom visit blitz, target Dec 7–11:** small teams of 3–4 grade 9s can visit homerooms for
-  a 3–5 minute scripted pitch with that homeroom's **specific ask** (proposed table in §4). Visits
-  to 801–804 (and 70x if included) can be scheduled during CIT9 periods (901: Dec 7 P4 / Dec 9 P4;
-  902: Dec 7 P3 / Dec 10 P2; 903: Dec 8 P4 / Dec 10 P4), coordinated with those classes'
-  homeroom/subject teachers.
-- **Daily PA announcements (target Dec 4/7–15)** — a different verified fact each day (§6 seeds).
-- **Fri Dec 4 / Mon Dec 7:** once principal-approved, family **letter + all-school email** can go
-  home (`Family_Letter_A4.html`); Grade 9 **Comms** students design and put up the **classroom
-  wishlist posters** across Grades 3–9 (hand-made or Canva/Slides; `Homeroom_Wishlist_Poster_A4.html`
-  is kept as a reference/backup spec only).
-- **School newsletter:** Comms can draft the blurb **this class (Dec 3 P1)** — starting text in
-  §6 — principal reviews before submission.
+### Phase 1 — Plan & Roll Out: Dec 3–8
+- **Thu Dec 3 (planning):** 901-CIT P1 launches on `Launch_Deck_CIT9_WinterService.html` (11
+  slides), sets four teams, starts shelter outreach, script/poster drafts, and newsletter blurb.
+- **Fri Dec 4 / Mon Dec 7 AM (prepare presentations):** finalize class presentation scripts,
+  student-made posters, and bins before visiting other grades *(note: Dec 6 is Sunday in 2026)*.
+- **Mon Dec 7 – Tue Dec 8 (roll out to other classes):** 902-CIT (Dec 7 P3) & 903-CIT (Dec 7 P5)
+  join; Grade 9 teams visit Grades 3–8 classes with short scripted pitches and student-made
+  wishlist posters; family letter/email goes home; daily PA announcements begin.
 
-### Phase 2 — Collection: target Mon Dec 7 – Tue Dec 15 (closing before P1 Wed Dec 16)
-- Labeled bins in participating homerooms + Room 8 (plus how Grade 7 joins in — §10 #1); posters
-  above bins.
+### Phase 2 — Collect & Lock In: Mon Dec 7 – Tue Dec 15
+- Labeled bins in participating classrooms (Grades 3–9) + Room 8; student-made posters above bins.
 - Rules taught with the ILT drive-sort game (Dec 1): **clothing & blankets — clean, used OK**
   (socks: matched pairs; Research to confirm new vs. used); **toiletries, underwear, menstrual
   products, first aid — new/unopened only**; **pillows — used not accepted (hygiene)**; **sleeping
   bags — ask first, Room 8 bin only**; anything else questionable — ask first. **Rainwear ("muddy
   buddies") does NOT go in these bins** — possible spring drive.
-- Daily item counts logged (logistics team) — one real dataset for the math/ELA tie-in.
-- **Mid-drive check-in Dec 10** (all three sections meet Dec 10).
+- Daily item counts logged (logistics team); **mid-drive check-in Dec 10** (all three sections meet).
+- **Tue Dec 15 (lock in stuff):** collection closes, final bin sweep, full inventory count, and
+  sorting ready for Wed Dec 16 assembly.
 
-### Phase 3 — Assembly into care boxes: target Dec 14–18
+### Phase 3 — Assemble & Deliver: Wed Dec 16 – Thu Dec 17 (Fri Dec 18 buffer)
 - **Care box recipe (starting model from 2024, box-contents focus):** one box or gift bag
   containing **1 winter clothing item or blanket + 2–3 toiletries / first aid (new/unopened) +
   1 essential (warm socks, underwear, or menstrual products) + a handwritten tag**, wrapped and
   labeled **men's / women's** + recipient shelter (starting target: **30 boxes — 15 men's, 15
   women's**; scale up if donations exceed the goal, as in 2024 when a 30-box target produced 90).
-- **Sort sessions:** target Dec 14 (902-CIT P5) and Dec 15 (lunch/work-bee in Room 8; final bin
-  sweep end-of-day Tue Dec 15).
-- **Box-stuffing in class:** target Dec 16 (903 P1, 901 P4, 902 P5); final assembly + wrap/tag
-  Dec 17 (901 P1) and morning of Dec 18.
-- **Target delivery Fri Dec 18:** options to confirm with admin & shelters — small student rep
-  delivery run (with permission forms) or shelter pickup at BiHi, plus photos and thank-you notes.
-  Then the class-log entry and a short **CIT9 U1 reflection** (first week back in January: linking
-  team-role choice → personal skills/strengths, shelter research → merit of the need, and delivery
-  → citizenship-skill growth).
+- **Wed Dec 16 (assemble):** all three CIT9 sections meet (903 P1, 901 P4, 902 P5) — stuff, wrap,
+  and tag care boxes in class.
+- **Thu Dec 17 (deliver):** target delivery to shelters (901 P1 final check + small student rep
+  delivery run or shelter pickup at BiHi, confirmed with admin/shelters), photos, thank-you notes.
+  **Fri Dec 18** stays as a built-in snow-day / wrap-up buffer before the break.
+- **Week of Jan 4:** class-log entry and short **CIT9 U1 reflection** (linking team-role choice →
+  personal skills/strengths, shelter research → merit of the need, and delivery → citizenship-skill
+  growth).
 
 ## 3. Teams (901 first names; 902/903 mirror the same four teams at their Dec 7 launch)
 
@@ -270,19 +259,13 @@ that same time, so it chugs along.
 
 | target date | possible milestone | owner |
 |---|---|---|
-| Dec 3 P1 | 901 planning launch: teams set, shelter outreach starts (2024 partners first), script draft, newsletter blurb draft (Comms → principal) | all 901 |
-| Fri Dec 4 | *(No CIT9 classes)* — principal review of newsletter/letter; bins staged for Mon (or letter/announcement #1 if ready) | teacher / admin + prep from Dec 3 |
-| Dec 4–8 | optional local in-kind donation letters (quick-turnaround businesses only) → Mr. Waugh review → sent from school email (products only, no money); replies logged | Comms drafts + Research sends/logs |
-| Dec 7–15 | bin intake staffed per §5 triage table; daily counts logged | Logistics |
-| Dec 7 | 902-CIT P3 + 903-CIT P5 join teams; target collection open; Comms finishes & posts student-made classroom posters; first visits | section teams |
-| Dec 8 | 903-CIT P4 (e.g., visit → 803; 902-HL P1 optional check-in) | 903 team |
-| Dec 9 | 901-CIT P4 (e.g., visit → 804) | 901 team |
-| Dec 10 | all three sections meet — mid-drive check-in & gap push | all |
-| Dec 14 | 902-CIT P5: first sort session | Logistics + Assembly |
-| Dec 15 | lunch work-bee: sort; **target collection close end-of-day** (final bin sweep before P1 Wed) | Logistics |
-| Dec 16 | box-stuffing in 903 P1 / 901 P4 / 902 P5 | Assembly |
-| Dec 17 | 901 P1: final assembly, wrap, tag, total count | Assembly |
-| Dec 18 | **target delivery** (student rep run or shelter pickup, confirmed with admin/shelters); photos, thank-yous, class-log entry | reps / 902 P4 + 903 P3 |
+| Thu Dec 3 | **Planning:** 901 P1 launch — teams set, shelter outreach starts, script/poster drafts, newsletter blurb draft | all 901 |
+| Fri Dec 4 / Mon AM | **Prepare presentations:** finalize class pitches, student-made posters, bins, and principal review *(Dec 6 is Sunday)* | Comms + Logistics + teacher/admin |
+| Mon Dec 7 – Tue Dec 8 | **Roll out to other classes:** 902 & 903 join; visit Grades 3–8 classes, post posters, open collection, start PA facts | all three sections |
+| Dec 7–15 | bin intake staffed per §5 triage table; daily counts logged; mid-drive check-in Dec 10 | Logistics + all |
+| Tue Dec 15 | **Lock in stuff:** collection closes end-of-day; final bin sweep, inventory count, and sort ready for assembly | Logistics + Assembly |
+| Wed Dec 16 | **Assemble:** all three CIT9 sections meet (903 P1 / 901 P4 / 902 P5) — stuff, wrap, and tag care boxes | all three sections |
+| Thu Dec 17 | **Deliver:** target delivery to shelters (901 P1 final check + rep run or shelter pickup); photos & thank-yous *(Fri Dec 18 buffer)* | reps / 901 P1 |
 | week of Jan 4 | short CIT9 U1 reflection (skills/strengths, need, citizenship growth) | each student |
 
 ## 10. Open planning questions for Mr. Waugh & students
