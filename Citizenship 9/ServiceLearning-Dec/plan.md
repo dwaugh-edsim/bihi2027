@@ -200,7 +200,12 @@ donor offers money: thank them, decline, and point them to the shelter's own don
 (or 2-1-1). This line appears on the poster, the family letter, the homeroom script, and launch
 deck slide 2.
 
-## 6. Comms kit
+## 6. Comms kit & writing suggestions (who students can write to)
+
+**Who students can write to** (deck slide 7; every external letter reviewed by Mr. Waugh, school contact only, items only — never money):
+- **Inside BiHi:** homeroom visit scripts · daily PA announcement facts · individualized family letters + all-school family email · school newsletter blurb for the principal.
+- **Outside BiHi:** outreach emails to the 2024 partner shelters & HRM backups (wishlists, capacity, logistics) · local Dartmouth/HRM businesses (pharmacies, grocery/dollar/box stores for in-kind products only) · optional community groups / service clubs / local councillors.
+- **Care & gratitude:** handwritten winter tags for every care box · thank-you notes for homerooms, staff, and donors.
 
 - **Homeroom script skeleton (2024 model):** introduce yourselves → what we're doing (vision:
   care boxes for people in shelters this winter) → why (one stat) → your homeroom's itemized
