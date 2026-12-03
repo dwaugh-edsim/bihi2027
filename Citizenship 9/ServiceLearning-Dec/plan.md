@@ -47,8 +47,11 @@ winter." Coordinate with admin for PA announcements and grade-7 reach (see open 
 ## 2. The three phases
 
 ### Phase 1 — Promotion: Dec 3–11 (what we're doing, how and why, to the wider school)
-- **Thu Dec 3, 901-CIT P1 (this morning):** 10-minute launch pitch, divide 901 into four teams
-  (below), first tasks out the door. 902 launches Dec 7 P3, 903 launches Dec 7 P5 — same four teams.
+- **Thu Dec 3, 901-CIT P1 (this morning):** 10-minute launch on
+  `Launch_Deck_CIT9_WinterService.html` (7 slides, arrow-key nav; slide 1 shows the 2024 EG
+  group photo — save it as `2024-eg-group.jpg` in this folder, see `2024-photo-notes.md`),
+  then divide 901 into four teams (below), first tasks out the door. 902 launches Dec 7 P3,
+  903 launches Dec 7 P5 — same deck, same four teams.
 - **Homeroom visit blitz, Dec 7–11:** teams of 3–4 grade 9s visit homerooms for a 3–5 minute
   scripted pitch with that homeroom's **specific ask** (table in §4). Each CIT section adopts
   homerooms: **901 → 801 + 802, 902 → 803, 903 → 804** (plus their own 901/902/903). Visits to
@@ -180,8 +183,9 @@ deadlines are the collection window (Dec 7–16) and delivery (Dec 18).
 3. Transport on Dec 18: school van / parent drivers / teacher cars?
 4. Box/bag budget if we run short: small admin ask, or collect from families (2024 model
    collected them as donations)?
-5. Photos from the 2024 drive (you mentioned you have them): drop them in this folder as
-   `2024-*.jpg` to use on the launch slide and the thank-you poster.
+5. 2024 group photo received Dec 3 (see `2024-photo-notes.md`): save the image as
+   `2024-eg-group.jpg` in this folder — it auto-appears on launch-deck slide 1. More 2024
+   photos welcome as `2024-*.jpg` for the thank-you poster.
 
 ---
 *Plan authored 2026-12-03 by the Room 8 agent session (mavis) from the 2024 EG deck + BiHi
