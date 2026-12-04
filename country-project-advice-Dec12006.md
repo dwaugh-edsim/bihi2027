@@ -1,155 +1,191 @@
 # Country Profile Project — Work-in-Progress Advice (901, 902, 903)
 
-*Reviewed: December 1, 2026 — Modified decks only (matched against `CIT9-CountryProfile-Top3` signup data).*
+*Initial review: December 1, 2026. Updated sweep: December 4, 2026 (901 worked Dec 3; 902 & 903 worked Dec 2 — matched against `CIT9-CountryProfile-Top3` signup data).*
 
 ---
 
 ## 901-CIT
 
-### Modified Decks & Advice
+### Modified Decks & Advice (as of Dec 3 edits)
 
 1. **Abby Endres & Adie Rent** — *Ukraine & the war with Russia*
-   - **Progress:** Slides 1–2 filled in with credits; Slide 3 has the global overview and one APA-formatted CFR source. Slides 4–7 are still template placeholders.
-   - **Advice:** Good start on Slide 2's background and getting a real APA citation onto Slide 3. Add **1–2 dated, sourced numbers** to Slide 3 (such as displaced people or civilian impact), name the specific UDHR rights affected, and convert the raw URLs on Slide 2 into APA 7th format before moving into Slide 4's government/international actions.
+   - **Dec 3 Update:** Added APA citations on Slide 2 (`Walker, 2026`; `Global Tenders`) and Slide 3 (`305,380` Ukrainians in Canada, `UDHR Article 13`).
+   - **Advice:** Great response to Dec 1 feedback—Slide 2/3 citations and the UDHR link are in place. Next, add **1–2 dated numbers on Ukraine itself** to Slide 3 (not just Canada's refugee intake), and move into Slides 4–6 (government/international actions, 5-lens consequences, Canada comparison).
 
 2. **Aurelia Moore & Danielle Pritchard** — *Cuba & financial struggles*
-   - **Progress:** Two active decks: the template copy (Slides 1–3 partially filled) and a custom `Cuba` deck (Slides 1–2 started; Slides 3–7 headings only).
-   - **Advice:** Pick **one** deck to work in (if using the custom `Cuba` deck, make sure it still covers all required template sections). Fix the Slide 2 location slip in `Cuba` ("South America" → North America/Caribbean) and remove the stray article byline on Slide 1 of the template. On Slide 3, add **1–2 real numbers** (e.g., inflation, poverty, or tourism drop) and connect specific policies/embargo impacts to daily life and rights.
+   - **Dec 3 Update:** Added Slide 3 details (`9 in 10 Cubans live in extreme poverty`) and Slide 4 (`1959–1965 Fidel Castro`).
+   - **Advice:** Good progress adding a concrete poverty stat on Slide 3 and starting Slide 4. Still need to **consolidate into one deck** (your template copy vs. the custom `Cuba` deck), add 1990s–2020s government actions/laws on Slide 4 (not just 1959), and cite APA sources on Slides 3–4.
 
 3. **Avery Peters & Marty Purcell** — *Nigeria: oil production & environmental damage*
-   - **Progress:** Slides 1–3 partially filled (missing hook, numbers, and sources); Slide 5 #1 started. Slides 4, 6, and 7 are still template.
-   - **Advice:** Strong topic and clear link to Niger Delta water contamination. Replace general phrases ("very sloppy," "makes a lot of money") with **1–2 dated, sourced statistics** and clean up leftover brackets. On Slide 5 #1, separate what cleanup laws were *intended* to do from the *weak enforcement* (which belongs in Slide 4 Follow-Through or Slide 5 #2 Unintended), and add APA sources to each slide.
+   - **Dec 3 Update:** Updated timestamp/visuals; slide text unchanged since Dec 1.
+   - **Advice:** Dec 1 notes still apply: replace general phrases ("very sloppy," "makes a lot of money") with **1–2 dated, sourced statistics**, clean up leftover brackets, separate *intended* cleanup laws from *weak enforcement* on Slide 5 #1 vs. Slide 4, and add APA sources to each slide.
 
 4. **Doun (Kiel) Kwak & Benjamin Legaarden** — *China & surveillance*
-   - **Progress:** Slides 1–2 filled in (including a 28% manufacturing stat and Wikipedia link). Slides 3–7 are still template placeholders.
-   - **Advice:** Clear topic on Slides 1–2. On Slide 2, explain *how* China's one-party government makes decisions (beyond just "communist") and swap Wikipedia for stronger news/human-rights sources in APA format. On Slide 3, add concrete numbers (e.g., camera/surveillance scale) and name the specific UDHR privacy/expression articles affected before tackling Slide 4.
+   - **Dec 3 Update:** Filled out Slide 3 with concrete numbers (`700+ million` cameras, `1.4 billion` WeChat users) and UDHR mention (`The Economist` credit + URLs).
+   - **Advice:** Strong improvement on Slide 3 with real numbers. Next, name the **specific UDHR article(s)** violated (e.g., Article 12 privacy), format your raw URLs into APA 7th (and swap Wikipedia for a stronger source), and expand Slide 2's government type beyond just "communist" before tackling Slide 4.
 
 5. **Drew Jarvis & Nolan Cheney** — *Pakistan: flooding & climate impacts*
-   - **Progress:** Slides 1–2 complete (strong `<1%` emissions context), Slide 3 title only, Slide 4 has two dated actions (`2017 Pakistan Climate Change Act`, `2022 4RF Plan`). *(Nolan's separate file only has one placeholder box deleted.)*
-   - **Advice:** Great start—especially the `<1%` emissions context on Slide 2 and two dated actions on Slide 4. Fill in Slide 3 with real flood statistics and everyday rights impacts, complete the "Promises vs. reality / what blocks action" half of Slide 4, clean up leftover brackets, and format your Slide 2 URL in APA 7th.
+   - **Dec 3 Update:** Major progress—completed Slide 3 (`2022 mega floods`: `33M` affected, `8M` displaced, `\$30B+` damages, `UDHR Articles 25 & 26`), Slide 4 Follow-Through/Gaps, and Slide 5 #1 (`COP27 Loss & Damage Fund`).
+   - **Advice:** Excellent work addressing almost all Dec 1 notes. Next, finish Slide 5 (#2 Unintended, #3–4 Short/Long-term, #5 Who carries the cost) and Slide 6 (Canada comparison + reflection), clean up leftover template brackets/prompts, and format your World Bank URLs in APA 7th.
 
 6. **Duncan Mattatall & Aiden Henderson** — *South Africa: inequality & poverty*
-   - **Progress:** Slide 1 has topic and names (hook still placeholder); Slide 2 has population (`65 million`) only; Slides 3–7 untouched.
-   - **Advice:** Good topic choice, now it's time to build out the research. Finish Slide 2 (location/neighbours, government type, economy, credited map, and a context detail like apartheid's legacy) and then move to Slide 3 with 1–2 concrete stats (e.g., unemployment or poverty rate) tied to daily life and rights.
+   - **Dec 3 Update:** Added Slide 1 hook + Slide 2 government type, languages (`IsiZulu and English`), and neighbours.
+   - **Advice:** Nice progress finishing Slide 1 and most of Slide 2. Add Slide 2's economy, credited map, and APA sources, then build Slide 3 with 1–2 concrete stats (e.g., unemployment or Gini/poverty rate) tied to daily life and rights.
 
 7. **Finn Grace & Justin Alamo MacLennan** — *DR Congo & cobalt mining*
-   - **Progress:** Slide 1 has topic and hook (cobalt for lithium batteries); Slide 2 has neighbours, government type, and economy; Slide 7 has 1 URL pasted. Slides 3–6 are template.
-   - **Advice:** Great hook connecting DRC cobalt to phones and EV batteries. Finish the missing Slide 2 basics (population, languages, credited map, and a context bullet linking mining to the economy/conflict) before moving to Slide 3 with real numbers (e.g., % of global cobalt, child/artisanal mining stats) and UDHR rights. Format your Slide 7 URL in APA 7th and cite sources on each slide.
+   - **Dec 3 Update:** Added Slide 2 population (`105,789,731`), government (`Democratic`), and mining labor-abuse context.
+   - **Advice:** Good step forward on Slide 2. Clarify the government type (semi-presidential republic, plus reality of governance/corruption), add languages and a credited map, and move into Slide 3 with real numbers (e.g., % of global cobalt, child/artisanal mining stats) and UDHR rights, citing APA sources on each slide.
 
 8. **Isaac Nguyen (solo)** — *France & cost-of-living protests*
-   - **Progress:** Slides 1–2 started (includes 87% service-sector stat and a TikTok link on Slide 1). Slides 3–7 are template.
-   - **Advice:** Nice job getting specific Slide 2 details. On Slide 1, replace the TikTok link with a credible news/reference photo and credit. On Slide 3, pin down which specific protest wave you're analyzing with 1–2 real numbers (turnout, inflation, or school funding) and explain how it connects to rights.
+   - **Dec 3 Update:** Added Slide 2 context (September high-school student protest), `Britannica` & `CFR` APA citations, and Slide 3 headline.
+   - **Advice:** Great job adding credible `CFR` and `Britannica` APA citations on Slide 2. Swap out the TikTok link on Slide 1 for a credible photo source, then fill in Slide 3's bullets with 1–2 concrete stats (turnout, inflation, or education funding) and human-rights connections.
 
 9. **Johnny Conlon (solo)** — *India: air pollution*
-   - **Progress:** Slide 1 partial title only ("Air pollution and public"); Slides 2–7 untouched.
-   - **Advice:** Strong topic with clear data and policy angles. Finish your Slide 1 title, add a 1-sentence hook and credited photo, and complete Slide 2's country snapshot before researching 1–2 air-quality/health stats for Slide 3.
+   - **Dec 3 Update:** No new edits since Dec 1 (Slide 1 partial title `"Air pollution and public"` only).
+   - **Advice:** Finish your Slide 1 title, add a 1-sentence hook and credited photo, and complete Slide 2's country snapshot before researching 1–2 air-quality/health stats for Slide 3.
 
-10. **Nova Bray & Tess Bonin-Townsend** — *Amazon deforestation (Brazil)*
-    - **Progress:** Custom 8-slide explorer-themed deck (`Meet your EXPLORERS`, `Dih amizon is birning`), Slide 5 location, Slides 6–7 visuals only, Slide 8 one URL.
-    - **Advice:** Fun explorer theme, and your own layout is fine as long as it covers the same core content: you still need country background (population, government, economy—likely focusing on Brazil), real stats/rights impact, specific laws & enforcement gaps (Action vs. Inaction), the 5-lens Consequences breakdown, and the Canada comparison + reflection. Also tighten the spelling/tone on Slide 4 and format your sources in APA 7th.
+10. **Lauren Latham & Cameo Smith** — *Afghanistan: women's rights* *(NEW Dec 3)*
+    - **Dec 3 Progress:** Created a 9-slide custom deck (`womens rights in afgahnastan`) covering country background (`48.6M`), Taliban decrees (`100+` decrees), education/work stats (`2.4M` girls, `78%` NEET, `7%` employed), inaction, and consequences.
+    - **Advice:** Very strong first build with clear, specific statistics. Next, add **Slide 6 (Canada Comparison + Reflection)** so you don't miss that required section, name specific UDHR articles on your issue slide, fix spelling/capitalization typos (e.g., `afgahnastan`, `theIr`), and format all raw URLs into APA 7th on a final sources slide.
 
-11. **Olivia Doherty & Brielle Fifield** — *Mexico & cartel drugs*
-    - **Progress:** Slide 1 ($200B hook) + partial Slide 2 (map, neighbours, plus a U.S.–Mexico security bullet). Slides 3–7 are template.
-    - **Advice:** Strong hook on Slide 1 (just back up the "$200 billion" figure with a credible APA source) and good start adding a map on Slide 2. Finish the missing Slide 2 basics (population, government type, economy, map credit), move the U.S.–Mexico intelligence/security bullet to Slide 4 where it fits best, and build out Slide 3 with sourced stats and rights impacts.
+11. **Nova Bray & Tess Bonin-Townsend** — *Amazon deforestation (Brazil)*
+    - **Dec 3 Update:** Added Slide 7 stats (`2.3 million sq miles`, `10%` of known wildlife species, `400 billion` trees) and Slide 8 dialogue.
+    - **Advice:** Good stats on Slide 7, and your explorer theme is creative—just make sure your deck still covers the core rubric pieces: Brazil's government/economy background, specific government laws & enforcement gaps (Action vs. Inaction), the 5-lens Consequences breakdown, and Canada comparison + reflection, all backed by APA 7th sources.
 
-12. **Roselyn Brison (solo)** — *Syria: humanitarian crisis & displacement*
-    - **Progress:** Slide 1 (`16–16.7 million` stat, missing hook/photo credit) + extra "THE END!" slide. Slides 2–6 and 8 are template.
-    - **Advice:** Strong opening stat on Slide 1—turn that into a 1-sentence hook explaining *why* people are displaced and add a photo credit. Next, build Slide 2 (Syria's background, map, and context) and Slide 3 (displacement into neighbouring countries and rights affected), and remove the extra "THE END!" slide before your APA Sources slide.
+12. **Olivia Doherty & Brielle Fifield** — *Mexico & cartel drugs*
+    - **Dec 3 Update:** Added Slide 1 photo credit (`AFP / NPR.org / Getty Images`) and Slide 2 headline, population (`133M`), government (`Federal`), and languages.
+    - **Advice:** Good progress on Slides 1–2. Complete Slide 2's economy and context detail, move the U.S.–Mexico security bullet to Slide 4 where it fits best, back up the `\$200 billion` Slide 1 stat with an APA source, and build out Slide 3 with sourced stats and rights impacts.
 
-13. **Trenton Johnson (solo)** — *North Korea*
-    - **Progress:** Custom 1-slide file (`north korea Profile Project`) with no readable text yet; template copy untouched.
-    - **Advice:** Using your own deck is fine, just make sure it includes all required template sections (background, global issue + stats, government action/inaction, 5-lens consequences, Canada comparison/reflection, and APA sources). Start by adding your title, issue, and 1-sentence hook, then build out Slide 2's country snapshot.
+13. **Roselyn Brison (solo)** — *Syria: humanitarian crisis & displacement*
+    - **Dec 3 Update:** Minimal edit on Slide 2 (`Abo`, `Map credit: BBC`).
+    - **Advice:** Finish Slide 2 (Syria's background, map, and context), add a 1-sentence hook and photo credit on Slide 1, build out Slide 3 (displacement into neighbouring countries and UDHR rights affected), and remove the extra "THE END!" slide before APA Sources.
 
-### 901-CIT Signups Not Yet Modified
+14. **Trenton Johnson (solo)** — *North Korea*
+    - **Dec 3 Update:** No new edits since Dec 1 (`north korea Profile Project` still has 1 slide with no readable text).
+    - **Advice:** Add your title, specific issue, and 1-sentence hook on Slide 1, then build out Slide 2's country snapshot and make sure your custom deck covers all required template sections.
+
+### 901-CIT Signups Still Untouched
 - **Clara Beach & Madeleine Tretiak** (Kenya / Brazil / UK)
-- **Lauren Latham & Cameo Smith** (Afghanistan / France / Mexico)
 - **Anastasia Sparks (solo)** (Venezuela / Pakistan / Somalia)
 
 ---
 
 ## 902-CIT
 
-### Modified Decks & Advice
+### Modified Decks & Advice (as of Dec 2 edits)
 
 1. **Anna Tan & Mona** — *Afghanistan & women's rights and education*
-   - **Progress:** Slides 1, 2, and 4 started (population 45.7M, Islamic Emirate, Dari/Pashto, 6 neighbours, economy, 1996/2021 Taliban bullet).
-   - **Advice:** Good start on Slide 2's background and getting the 1996/2021 timeline onto Slide 4. Finish the missing Slide 2 pieces (explain how an Islamic Emirate makes decisions, add a credited map, and connect a key context detail to women's rights/education), then build Slide 3 with real numbers (e.g., % of girls barred from secondary school) and specific UDHR articles before expanding Slide 4's follow-through/gaps and formatting your URLs in APA 7th.
+   - **Dec 2 Update:** Added Slide 2 government-type explanation (`unitary, autocratic theocratic emirate`), Slide 3 start, and Slide 6 Canada comparison note.
+   - **Advice:** Good progress clarifying the government type on Slide 2 and starting Slide 6. Still need a credited map and context detail on Slide 2, real numbers (e.g., % of girls out of school) and UDHR articles on Slide 3, follow-through/gaps on Slide 4, and APA 7th formatting for all URLs.
 
 2. **John Henry Borromeo & Tristan Hansford** — *Egypt: Water Security & the Nile Dispute*
-   - **Progress:** Slides 1–3 started.
-   - **Advice:** Good topic and clear explanation of why the Nile dispute crosses borders, **but check Slide 2 and Slide 3 carefully**: Slide 2 mixes up Egypt and Ethiopia's roles (Ethiopia is upstream and supplies ~80% of the Blue Nile's flow into GERD; Egypt is downstream—also verify Egypt's actual government type and neighbours). On Slide 3, replace the unfinished placeholder text (*"was left as a placeholder..."*) with **1–2 actual dated numbers** (e.g., % of Egypt's water from the Nile or per-capita water supply) and replace the Google Search URL with 2+ credible APA 7th sources.
+   - **Dec 2 Update:** Updated Slide 2 government type (`unitary semi-presidential republic` — though left a duplicate `"federal parliamentary"` bullet below it) and Nile context, and filled Slide 5 (`90%–98%` water dependence, Sept 2025 GERD inauguration).
+   - **Advice:** Good fix on Egypt's context and strong detail on Slide 5. Clean up the duplicate government-type bullet on Slide 2 (and verify neighbours—Egypt does not border Ethiopia directly), **replace the leftover placeholder text on Slide 3** (*"was left as a placeholder..."*) with 1–2 actual dated numbers, and replace the Google Search URL with 2+ credible APA 7th sources.
 
 3. **Nova Turner & Marla** — *Japan: aging population and social policy*
-   - **Progress:** Slide 1 (missing hook & photo credit) + Slide 2 basic stats (Slides 2 and 3 are currently swapped in order).
-   - **Advice:** Good start on Japan's basic stats, though Slides 2 and 3 got swapped—drag Slide 2 ("Country Background") back before Slide 3 ("The Global Issue"). Finish Slide 1's 1-sentence hook and photo credit, complete the rest of Country Background (location/neighbours, how the government works, economy, map, and context), and then dive into Slide 3 with real numbers (e.g., % of population over 65 or birthrate) and APA sources.
+   - **Dec 2 Update:** Added Slide 2 economy (`C\$32,000 to C\$43,100 per year`).
+   - **Advice:** Slides 2 and 3 are still swapped in order—drag Slide 2 ("Country Background") back before Slide 3 ("The Global Issue"). Finish Slide 1's hook and photo credit, complete the rest of Slide 2 (location/neighbours, how the government works, map, context), clean up leftover prompt brackets, and build Slide 3 with real aging/birthrate stats and APA sources.
 
-### 902-CIT Signups Not Yet Modified (10 groups/solos)
+4. **Oscar Pinks & Simon** — *France: Social Protests & Riots for Educational Rights* *(NEW Dec 2)*
+   - **Dec 2 Progress:** Slides 1–3 started (`69.1M`, neighbours, high-school protest quote, `SCMP` & `BBC` URLs, Shutterstock map URL).
+   - **Advice:** Strong start with a clear focus on student/education protests. On Slide 2, expand your context detail to connect *why* France's economy/education policies spark protests (beyond "beautiful vs. ugly problem"). On Slide 3, add 1–2 dated statistics (e.g., protest turnout or class-size/budget data) and UDHR rights, and format all URLs in APA 7th.
+
+5. **Tom & Jax (`cuba`)** — *Cuba: Sanctions & Everyday Life* *(NEW Dec 2)*
+   - **Dec 2 Progress:** Custom 6-slide deck drafted through Slide 5 (background, 1962 U.S. embargo/seizures, healthcare/economic promises, consequences; Slide 6 heading only).
+   - **Advice:** Solid draft covering Slides 1–5. Make sure your custom deck still includes all required elements: add Cuba's government type and a credited map on Slide 2, add 1–2 concrete numbers and UDHR rights on Slide 3, complete Slide 6 (Canada comparison + Nova Scotia/everyday connection + reflection), and add a final APA 7th Sources slide.
+
+6. **Zackory Negus-Dickinson** — *Greenland* *(NEW Dec 2)*
+   - **Dec 2 Progress:** Slide 1 name + Slide 2 location/neighbours only.
+   - **Advice:** Good start on Greenland's location. Next, fill in Slide 1's title/issue/hook, finish Slide 2's basics (population, government/Kingdom of Denmark relationship, economy, credited map), and start Slide 3 with your specific global issue and stats.
+
+### 902-CIT Signups Still Untouched (7 of 13 groups)
 - `bgl335308` & Nolan (Brazil / Australia / Egypt)
 - `bnd359795` & Arlo Janz (Brazil / North Korea / Kenya)
 - `flg351511` / Lyla Fleet & Chelsea Rendell (Australia / Brazil / Colombia)
 - `hsl342098` & Douglas Landry (North Korea / Germany / Mexico)
 - `ks284653` / Sofie S. & Sofia K. (Russia / Ukraine / Germany)
-- `mst373713` & Oscar Pinks (France / Brazil / Ukraine)
-- `ndzw885591` & Zackory Negus-Dickinson (Japan / North Korea / Greenland)
 - `ome496118` / Mhareon Olores & Jordan Heath (Australia / Philippines / UK)
-- `otw406273` & Thomas Overmars (Cuba / France / South Africa)
 - `sha342106` & Jordan Skinner (Mexico / Colombia / Finland)
 
 ---
 
 ## 903-CIT
 
-### Modified Decks & Advice
+### Modified Decks & Advice (as of Dec 2 edits)
 
-1. **Ava Giacomantonio (solo)** — *Brazil & Deforestation ("Ashes of the amazon")*
-   - **Progress:** Slide 1 complete (strong title, hook, and APA-style photo credit).
-   - **Advice:** Great Slide 1 hook and effort on formatting your photo credit in APA style (just add the full article URL and capitalize the title/publisher). Next, work through Slide 2 (Brazil's population, government, economy, credited map, and a context detail linking ranching/logging to deforestation) and Slide 3 with 1–2 real numbers (e.g., square kilometres cleared or % lost) and human/Indigenous rights impacts.
+1. **Addy (`cah001883`) & Zana Shala** — *Saudi Arabia: Women's Rights & Social Change* *(NEW Dec 2)*
+   - **Dec 2 Progress:** 7-slide custom deck drafted through Slide 6 (male guardianship, `2025` Labor Law / `2026` Enforcement Law, intended/unintended consequences, `2018` Canada–Saudi diplomatic clash).
+   - **Advice:** Impressive first draft—especially the 2018 Canada–Saudi diplomatic clash on Slide 6. Next, fill in the missing Slide 5 sections (`Short-term vs. Long-term` and `Who carries the cost?`), add a real stat to Slide 3 (noticed `"Percentage of married woman reporting total lifetime violence"` has no number yet) + UDHR articles, and format your sources into a clean APA 7th list (replacing Wikipedia and fixing typos like `Expedia`/`Arabia`).
 
-2. **Avery Fisher & Oscar Donaldson** — *North Korea: Nuclear Weapons & Isolation*
-   - **Progress:** Custom deck (`Avery Fisher - Country Profile Project`), Slides 1–3 filled with APA-style sources (`Radio Free Asia`, `Al Jazeera`); Slides 4–6 have section questions; Slide 7 has placeholder junk.
-   - **Advice:** Strong start—your Slide 2–3 explanations are detailed and you're already citing credible sources in APA format (just fix typos like "Aisa" and "propoganda"). Make sure Slide 2 also covers the basic country snapshot (map, population, location/neighbours, economy) alongside how the dictatorship works, and on Slide 3 name the specific UDHR rights violated. Then build out Slides 4–6 and clean up Slide 7 for your final APA list.
+2. **Andrew MacDonald** — *Colombia's peace process and cartel drug trade* *(NEW Dec 2)*
+   - **Dec 2 Progress:** Slide 1 (title, name, `wikipedia.com` photo credit) + Slide 2 location/neighbours.
+   - **Advice:** Good topic choice. Finish Slide 2's basics (population, government type, economy, credited map, and context connecting peace/cartels to Colombia's economy) and swap `wikipedia.com` for a specific image credit + credible APA sources before moving to Slide 3.
 
-3. **Blessing (Kossy) Umeokafor (solo)** — *Sudan: Conflict, Displacement & Food Crisis*
-   - **Progress:** Slide 1 (by-line `kossy`, missing hook/photo credit), Slide 2 (population `50.3–53.9 million` only), Slide 3 (deleted placeholder prompts, answers blank).
-   - **Advice:** Important, timely topic. Finish Slide 1's 1-sentence hook and photo credit, then fill in Slide 2's basics (location/neighbours, government/conflict context, economy, credited map). On Slide 3, add 1–2 real numbers (e.g., millions displaced or facing acute hunger) and connect them to specific UDHR rights, plus 2+ APA sources per slide.
+3. **April Flaherty** — *Mexico & Drug Cartels and Public Safety* *(NEW Dec 2)*
+   - **Dec 2 Progress:** Slides 1–3 started (`133M`, economy, violent crime/homicide/extortion overview, 1 Wikipedia APA attempt).
+   - **Advice:** Good start across Slides 1–3. Fix the typo on Slide 2 (`"Feral republic"` → Federal republic), add Belize to Mexico's neighbours, and add 1–2 concrete numbers on Slide 3 (e.g., annual homicides or disappearances) + UDHR rights, backed by 2+ non-Wikipedia APA sources per slide.
 
-4. **Oliver Salcedo & Tommy (`Copy of Oliver Salcedo`)** — *France & Protesting*
-   - **Progress:** Slide 1 (topic, hook, Wikipedia flag link) and Slide 2 (population ~70M, French ~87%, neighbours, average income €42,000; missing government type, context, map, APA sources).
-   - **Advice:** Good start on Slides 1–2—verify France's population (~68M) and finish the missing Slide 2 pieces (government type, credited map, and a context detail connecting to protests). On Slide 1 and Slide 3, narrow down *which* protests you're focusing on (e.g., pension reform or cost-of-living protests) and why they happen, rather than just "burning city bikes," and back it up with 1–2 real stats and APA sources.
+4. **Ava Giacomantonio (solo)** — *Brazil & Deforestation ("Ashes of the amazon")*
+   - **Dec 2 Update:** Formatted Slide 1 Guardian APA citation and started Slide 2 (`210M`, Portuguese, `Federal Presidential constitutional republic`, `Britannica`/`Chatham House` citations).
+   - **Advice:** Great job fixing Slide 1's citation and adding credible Slide 2 sources. Finish the cut-off neighbours list (`"Brazil's in South America beside..."`), add Slide 2's economy, context detail, and credited map, and then move into Slide 3 with deforestation numbers and human/Indigenous rights impacts.
 
-5. **Pauline Samillano & Patience Sampson (`Country Profile Project`)** — *Cuba, Sanctions & Everyday Life*
-   - **Progress:** Slides 1–3 and Slide 5 (#1–#2) started, with strong 2026 sources (`NYT`, `HRW`, `Migration Policy`).
-   - **Advice:** Strong research and current sources. Quick factual fix on Slide 2: Cuba is in **North America (Caribbean)**, not South America. On Slide 3, add the everyday impact / UDHR rights bullet and format your URLs into APA 7th. On Slide 5 #1, describe what the policies/sanctions *intended* to achieve (rather than the crisis itself, which belongs in #2 Unintended or Slide 3), and tackle Slide 4 (Action/Inaction) next.
+5. **Avery Fisher & Oscar Donaldson** — *North Korea: Nuclear Weapons & Isolation*
+   - **Dec 2 Update:** Fixed `"Aisa"`/`"propoganda"` typos, added neighbours/population (`26.6M`)/GDP per capita (`\$912–\$1,877`) on Slide 2, and added UDHR rejection on Slide 3.
+   - **Advice:** Nice job addressing the Dec 1 notes—Slide 2–3 are much tighter now. Next, name a few specific UDHR articles violated on Slide 3, build out Slides 4–6 (government actions/inaction, 5-lens consequences, Canada comparison), and clean up Slide 7's placeholder text for your APA list.
 
-6. **Daphne Ann Mique & Misha** — *Philippines: Natural Disasters & Climate Resilience*
-   - **Progress:** Slide 1 complete (strong 2-sentence hook with `>70%` stat, UN/Euromoney links).
-   - **Advice:** Strong opening hook with a clear stat (`over 70%` in high-risk zones). Move your UN/Euromoney links into proper APA 7th format (and add a photo credit for your Slide 1 image), then build out Slide 2 (Philippines background, map, population, government, economy) and Slide 3 (specific typhoon/disaster numbers and human rights impacts).
+6. **Bella Kustudic Burke** — *Saudi Arabia: Women's Rights & Social Change* *(NEW Dec 2)*
+   - **Dec 2 Progress:** Slide 1 (topic, hook) + partial Slide 2 (`GDP of \$1.389`).
+   - **Advice:** Good start picking a clear issue. Clean up typos on Slide 1 (`"iligal"`, `"less thailand"` → less than, `"with a man"` → without a man) and finish the GDP unit (`\$1.389 trillion`) and the rest of Slide 2 (population, location/neighbours, government type, map, context) before moving to Slide 3 with sourced stats.
 
-7. **Evan Smith (solo)** — *Nepal & Sherpa Safety*
-   - **Progress:** Slide 1 (missing headline/hook/photo credit) and Slide 2 (map credit `Wikipedia / CC BY-SA 4.0`, population `~31.1M`, neighbours, partial government sentence cut off at `"they are"`).
-   - **Advice:** Great start on Slide 2 and proper map licensing credit. Finish the cut-off government sentence on Slide 2, add languages, economy, and a context detail connecting tourism/Everest to Nepal's economy, and complete Slide 1's headline, hook, and photo credit before moving to Slide 3 with real numbers on Sherpa/mountaineering safety.
+7. **Blessing (Kossy) Umeokafor (solo)** — *Sudan: Conflict, Displacement & Food Crisis*
+   - **Dec 2 Update:** No new edits since Nov 26 (Slide 1 + Slide 2 population only).
+   - **Advice:** Finish Slide 1's 1-sentence hook and photo credit, complete Slide 2's basics (location/neighbours, government/conflict context, economy, credited map), and add 1–2 real displacement/hunger stats + UDHR rights and APA sources on Slide 3.
 
-8. **Michelle Nwokoro & Chie** — *Japan: Textile Waste / Fast Fashion / Shifting Climates*
-   - **Progress:** Slide 1 only (lists several issues at once; missing hook and photo credit).
-   - **Advice:** Right now Slide 1 lists several big topics at once (textile waste, fast fashion, shifting climates, aging populations, rising import costs). **Pick one clear, specific issue** to focus on (e.g., *Textile Waste & Fast Fashion* or *Aging Population*), finish Slide 1's 1-sentence hook and photo credit, and then build out Slide 2's country background.
+8. **Callum MacDonald & Milo Hussey** — *Ukraine: Conflict & International Relations (TNCs)* *(NEW Dec 2)*
+   - **Dec 2 Progress:** Slides 1–3 started (`39.54M`, semi-presidential republic, TNC/sanctions framing on Slide 3).
+   - **Advice:** Strong TNC angle on Slide 3. Fill in Slide 2's missing pieces (location/neighbours, economy, credited map, context detail), add 1–2 concrete numbers on Slide 3 (e.g., specific TNCs that exited or economic impact) + UDHR rights, and cite 2+ APA sources per slide.
 
-9. **Walter D'Addario & Liam Maclean** — *Russia & Freedom of Expression*
-   - **Progress:** Slides 1–3 started (Slide 2 has background + war-speech context; Slide 3 names UDHR Articles 2, 18, 19, 30 and links `Amnesty`, `RSF`, `HRW`, missing the `1–2 real numbers` bullet).
-   - **Advice:** Strong progress on Slides 2–3, especially naming specific UDHR Articles (`2, 18, 19, 30`) and gathering credible human-rights sources. Fix the typo on Slide 2 ("freedom of depression" → "freedom of expression"), add **1–2 dated, sourced numbers** to Slide 3 (e.g., arrests, blocked sites, or Press Freedom Index rank), and format your raw URLs into APA 7th before moving to Slide 4.
+9. **Daphne Ann Mique & Misha** — *Philippines: Natural Disasters & Climate Resilience*
+   - **Dec 2 Update:** Formatted Slide 1 APA links and completed all of Slide 2 (`114.5–118.1M`, `130–184` languages, Ring of Fire/`~20 typhoons`, 4 sources).
+   - **Advice:** Excellent progress—Slide 2 is thorough and well-sourced (just remove the duplicate `WikiMedia Commons` citation and add article titles to your APA entries). Move into Slide 3 with specific typhoon/disaster numbers and human-rights impacts.
 
-10. **Zeiden Sampang (solo)** — *Germany & Energy Usage (Energiewende)*
-    - **Progress:** Slide 1 (Hotels.com photo credit, missing hook) and Slide 2 (`Federal Government` + 1 German government URL, rest placeholders).
-    - **Advice:** Great topic (`Energiewende`). Finish Slide 1's 1-sentence hook and swap the Hotels.com link for a direct image source/licence if needed. Complete Slide 2's missing basics (population, location/neighbours, economy, map, and a context detail on Germany's energy transition) and format your URL in APA 7th before moving to Slide 3.
+10. **Evan Smith (solo)** — *Nepal & Sherpa Safety*
+    - **Dec 2 Update:** Added Slide 1 headline (`Reaching The Top Of The Mountain`), hook, and `CC BY-SA 3.0` photo credit, and finished the cut-off government sentence on Slide 2.
+    - **Advice:** Great job addressing Dec 1 feedback. Finish Slide 2's remaining items (languages, economy, context detail linking Everest/trekking to Nepal's economy, and APA sources) before building Slide 3 with real numbers on Sherpa/mountaineering safety.
 
-### 903-CIT Signups Not Yet Modified (13 groups/solos)
-- `cah001883` & Zana Shala (Saudi Arabia / Kenya / Afghanistan)
+11. **Jacob Murphy** — *Greenland: U.S. Interest in Resources & Territory* *(NEW Dec 2)*
+    - **Dec 2 Progress:** Slide 1 title/issue/name only.
+    - **Advice:** Interesting geopolitical topic. Add your 1-sentence hook and credited photo on Slide 1, then build Slide 2's background (population, Kingdom of Denmark governance, economy/resources, credited map) before researching Slide 3.
+
+12. **Michelle Nwokoro & Chie** — *Japan: Textile Waste / Fast Fashion / Shifting Climates*
+    - **Dec 2 Update:** Added Japan background across Slides 3–5 (`123M`, Constitutional monarchy, neighbours, economy, aging-population context, and a `chatgpt.com` UTM tag on a `japan.go.jp` link).
+    - **Advice:** Good progress filling out Japan's background, **but narrow down Slide 1's topic**: it still lists textile waste, fast fashion, shifting climates, aging populations, and rising import costs all at once, while your Slide 5 context focuses on aging population. Pick **one** clear issue, clean up typos (`"aaaaaautoautomobiles"`, `"Tjis"`, `"sevres"`), remove the `?utm_source=chatgpt.com` tag from your URL, and consolidate the extra background slides back into Slide 2.
+
+13. **Oliver Salcedo & Tommy (`Copy of Oliver Salcedo`)** — *France: Cost-of-Living Protests*
+    - **Dec 2 Update:** Narrowed Slide 1 to cost-of-living protests and added Slide 2 population (`69.1M`) and government type (`semi-presidential republic`).
+    - **Advice:** Good response to Dec 1 feedback—the cost-of-living focus is much clearer. Finish Slide 2's economy sentence (currently cut off at `"Frances"`), add a credited map and context detail, format your EU/Wikipedia URLs into APA 7th (and replace Wikipedia), and move into Slide 3 with concrete cost-of-living stats.
+
+14. **Pauline Samillano & Patience Sampson (`Country Profile Project`)** — *Cuba, Sanctions & Everyday Life*
+    - **Dec 2 Update:** Fixed Slide 2 location (`North America (Caribbean)`), added Slide 3 everyday impacts, and started Slide 4 (`1993 Dollarization`, plus a stray `1984 Antarctic Treaty System` entry).
+    - **Advice:** Great job fixing the Caribbean location and expanding Slide 3. On Slide 4, remove the unrelated `"1984 - Artarctic Treaty System"` placeholder, finish the judicial/enforcement bullet, and add Follow-Through/Gaps. On Slide 5 #1, still replace the crisis description with what the policies/sanctions *intended* to do, and format all URLs in APA 7th.
+
+15. **Walter D'Addario & Liam Maclean** — *Russia & Freedom of Expression*
+    - **Dec 2 Update:** Fixed `"freedom of depression"` → `"freedom of expression"`, added Slide 4 (`Victoria Roshchyna` + `Newsweek`), and filled Slide 5 (`20,000+` citizens arrested since 2022, `Anna Politkovskaya` 2006).
+    - **Advice:** Strong progress across Slides 4–5. You still need **1–2 dated numbers on Slide 3** (where the placeholder prompt is) and to finish Slide 4's specific Russian censorship laws (e.g., 2022 "fake news" law) and Follow-Through/Gaps, plus Slide 6 (Canada comparison + reflection) and APA 7th formatting for your URLs.
+
+16. **Zeiden Sampang (solo)** — *Germany & Energy Usage (Energiewende)*
+    - **Dec 2 Update:** Completed Slides 1–2 basics (`83.6M`, Federal, German, Social Market Economy) and drafted Slides 3–5 (`55%` Russian gas, Nord Stream cut, coal return, `2000 RESA`).
+    - **Advice:** Big leap forward—Slides 3–5 tell a clear cause-and-effect story. Next, add Slide 2's context detail and credited map, name any everyday cost/rights impact on Slide 3, expand Slide 4's Follow-Through/Gaps, complete Slide 6 (Canada comparison + reflection), and add APA 7th citations on every slide.
+
+17. **Zoe Muise & Kenzie Laidlaw** — *New Zealand & The Treaty of Waitangi* *(NEW Dec 2)*
+    - **Dec 2 Progress:** Slides 1–2 started in Zoe's file (`5.3–5.4M`, constitutional monarchy, English & Māori, economy). *(Kenzie's own template was opened Dec 2 but left blank.)*
+    - **Advice:** Good start on Slide 2's background. Add a 1-sentence hook and photo credit on Slide 1, add Slide 2's context detail connecting the Treaty of Waitangi to modern land/rights issues, and move into Slide 3 with concrete numbers and UDHR/Indigenous rights, backed by APA 7th sources.
+
+### 903-CIT Signups Still Untouched
 - `fae329988` (Mexico / Saudi Arabia / Egypt)
 - `fbc385162` (solo — Chile / Colombia / Brazil)
 - `kbs359829` & `ubk472845` (India / Ethiopia / Afghanistan; Haiti / Somalia / UK)
-- `mam320128` (solo — Colombia / DR Congo / Somalia)
-- `mcf360280` & Milo Hussey (North Korea / Russia / Ukraine)
 - `mjb346339` (solo — Greenland / Vanuatu / Cuba)
-- `mzg359902` & Kenzie (New Zealand / Greenland / Egypt)
 - `nmo054189` (solo — Japan / South Africa / Russia)
 - `rme359837` & Gwenna White (Egypt / Greenland / Brazil)
 - `sej215641` (solo — Australia / Cuba / Taiwan)
