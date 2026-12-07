@@ -18,13 +18,20 @@
 
   .top-toolbar { position:sticky; top:0; z-index:50; background:#0f172a; color:#fff; padding:9px 18px; display:flex; align-items:center; gap:12px; }
   .tb-title { font-family:'Roboto Slab',serif; font-weight:800; font-size:1rem; }
-  .tb-count { font-family:'JetBrains Mono',monospace; font-size:.8rem; color:#94a3b8; margin-left:auto; }
+  .tb-count { font-family:'JetBrains Mono',monospace; font-size:.82rem; color:#94a3b8; margin-left:auto; }
+  .tb-btn { background:#1e293b; color:#e2e8f0; border:1px solid #475569; border-radius:6px; padding:4px 11px; font-family:'Inter',sans-serif; font-size:.78rem; font-weight:700; cursor:pointer; }
+  .tb-btn:hover { background:#334155; border-color:#94a3b8; }
   .progress-container { height:4px; background:#1e293b; }
   .progress-bar-fill { height:100%; background:var(--teal); width:0; transition:width .18s ease; }
 
-  .stage { max-width:1280px; margin:14px auto 12px auto; padding:0 20px; }
-  .slide { background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 6px 22px rgba(15,23,42,.10); padding:30px 42px; display:none; min-height:520px; }
-  .slide.active { display:block; }
+  .stage { max-width:1360px; margin:14px auto 12px auto; padding:0 20px; }
+  .slide { background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 6px 22px rgba(15,23,42,.10); padding:34px 46px; display:none; min-height:calc(100vh - 122px); cursor:pointer; }
+  .slide.active { display:flex; flex-direction:column; justify-content:center; }
+
+  :fullscreen body, :-webkit-full-screen body { background:#fff; }
+  :fullscreen .stage { max-width:100%; margin:0; padding:0; }
+  :fullscreen .slide { border:none; border-radius:0; box-shadow:none; min-height:calc(100vh - 96px); padding:36px 64px; }
+  :fullscreen .nav-bar { max-width:100%; padding:8px 28px; margin:0; background:#f8fafc; border-top:1px solid var(--line); }
 
   .slide-num { font-family:'JetBrains Mono',monospace; font-size:.8rem; font-weight:800; letter-spacing:.1em; color:var(--teal); text-transform:uppercase; margin-bottom:8px; }
   .course-pill { font-family:'JetBrains Mono',monospace; font-size:.82rem; font-weight:800; background:#ccfbf1; color:var(--teal); border:1.5px solid #99f6e4; padding:4px 12px; border-radius:6px; letter-spacing:.08em; text-transform:uppercase; display:inline-block; margin-bottom:16px; }
@@ -88,6 +95,7 @@
 <div class="top-toolbar">
   <span class="tb-title">HL8 O3 Class 2 &bull; Brain Mechanics of Avoidance, Coping &amp; NS Help-Seeking</span>
   <span class="tb-count" id="count">1 / 15</span>
+  <button class="tb-btn" id="fsBtn" title="Toggle Fullscreen (F)">Fullscreen (F)</button>
 </div>
 <div class="progress-container"><div class="progress-bar-fill" id="prog"></div></div>
 
@@ -95,7 +103,7 @@
 
 <div class="nav-bar">
   <button class="nav-btn" id="prev">&larr; Previous</button>
-  <span style="font-size:.85rem;color:#64748b;font-weight:600;">Keys: &larr; / &rarr; or Space (Slide 6 keeps all Definitions on screen during work time)</span>
+  <span style="font-size:.85rem;color:#64748b;font-weight:600;">Click slide, Space, or &rarr; to advance/reveal &bull; F for Fullscreen</span>
   <button class="nav-btn primary" id="next">Next &rarr;</button>
 </div>
 
@@ -415,20 +423,31 @@ function step(d) {
 }
 document.getElementById('prev').onclick = function() { show(cur - 1); };
 document.getElementById('next').onclick = function() { step(1); };
+function toggleFS() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(function(){});
+  } else {
+    document.exitFullscreen().catch(function(){});
+  }
+}
+document.getElementById('fsBtn').onclick = toggleFS;
+document.addEventListener('fullscreenchange', function() {
+  document.getElementById('fsBtn').textContent = document.fullscreenElement ? 'Exit Fullscreen (Esc)' : 'Fullscreen (F)';
+});
 document.getElementById('deck').addEventListener('click', function(e) {
   if (e.target.closest('[data-hide-answer]')) {
     var el = activeSlide();
     if (el) { el.classList.remove('revealed'); syncNextBtn(); }
     return;
   }
-  var slide = e.target.closest('.slide.has-reveal');
-  if (slide && !slide.classList.contains('revealed')) {
-    revealCurrent();
-  }
+  if (e.target.closest('button, a, input, select, textarea')) return;
+  if (window.getSelection && String(window.getSelection()).length > 0) return;
+  step(1);
 });
 document.addEventListener('keydown', function(e) {
   if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') { e.preventDefault(); step(1); }
-  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(cur - 1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') { e.preventDefault(); show(cur - 1); }
+  if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFS(); }
 });
 render();
 show(0);
