@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HL8 O3 Class 2: Brain Mechanics of Avoidance, Coping &amp; NS Help-Seeking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Roboto+Slab:wght@700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --text-main:#0f172a; --text-muted:#475569; --bg:#e2e8f0;
+    --teal:#0f766e; --accent:#2563eb; --amber:#b45309; --red:#b91c1c; --green:#15803d;
+    --line:#cbd5e1;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Inter',-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--text-main); background:var(--bg); line-height:1.42; }
+
+  .top-toolbar { position:sticky; top:0; z-index:50; background:#0f172a; color:#fff; padding:9px 18px; display:flex; align-items:center; gap:12px; }
+  .tb-title { font-family:'Roboto Slab',serif; font-weight:800; font-size:1rem; }
+  .tb-count { font-family:'JetBrains Mono',monospace; font-size:.8rem; color:#94a3b8; margin-left:auto; }
+  .progress-container { height:4px; background:#1e293b; }
+  .progress-bar-fill { height:100%; background:var(--teal); width:0; transition:width .18s ease; }
+
+  .stage { max-width:1280px; margin:14px auto 12px auto; padding:0 20px; }
+  .slide { background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 6px 22px rgba(15,23,42,.10); padding:32px 44px; display:none; min-height:520px; }
+  .slide.active { display:block; }
+
+  .slide-num { font-family:'JetBrains Mono',monospace; font-size:.8rem; font-weight:800; letter-spacing:.1em; color:var(--teal); text-transform:uppercase; margin-bottom:10px; }
+  .course-pill { font-family:'JetBrains Mono',monospace; font-size:.82rem; font-weight:800; background:#ccfbf1; color:var(--teal); border:1.5px solid #99f6e4; padding:4px 12px; border-radius:6px; letter-spacing:.08em; text-transform:uppercase; display:inline-block; margin-bottom:16px; }
+  .big { font-family:'Roboto Slab',serif; font-size:2.85rem; font-weight:900; line-height:1.12; }
+  .h2 { font-family:'Roboto Slab',serif; font-size:2.1rem; font-weight:900; line-height:1.15; margin-bottom:12px; }
+  .big-sub { font-size:1.15rem; color:var(--text-muted); font-weight:600; margin-top:10px; }
+
+  .outcome-box { margin-top:22px; border-top:2px solid var(--line); padding-top:14px; }
+  .outcome-tag { font-family:'JetBrains Mono',monospace; font-size:.76rem; font-weight:800; letter-spacing:.08em; color:var(--teal); text-transform:uppercase; margin-bottom:4px; }
+  .outcome-text { font-size:1.06rem; color:var(--text-main); font-weight:700; }
+  .outcome-focus { font-size:.96rem; color:var(--text-muted); margin-top:4px; }
+
+  .two-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:14px; }
+  .three-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-top:14px; }
+  .four-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-top:12px; }
+
+  .card { border:2px solid var(--line); border-left:6px solid var(--teal); border-radius:10px; padding:13px 16px; background:#f8fafc; }
+  .card.red { border-left-color:var(--red); background:#fef2f2; }
+  .card.green { border-left-color:var(--green); background:#f0fdf4; }
+  .card.blue { border-left-color:var(--accent); background:#eff6ff; }
+  .card.amber { border-left-color:#d97706; background:#fffbeb; }
+  .card h3 { font-family:'Roboto Slab',serif; font-size:1.14rem; font-weight:800; margin-bottom:5px; }
+  .card p { font-size:.97rem; color:var(--text-main); font-weight:500; line-height:1.42; }
+
+  .svg-box { border:2px solid var(--line); border-radius:10px; background:#f8fafc; padding:12px; display:flex; flex-direction:column; justify-content:center; }
+  .warn-strip { margin-top:14px; background:#fef3c7; border:2px solid #f59e0b; border-radius:10px; padding:11px 16px; font-size:.98rem; font-weight:600; color:#78350f; }
+
+  .case-story { background:#f8fafc; border:2px solid var(--line); border-left:7px solid var(--accent); border-radius:12px; padding:18px 22px; font-size:1.25rem; font-weight:600; line-height:1.45; color:var(--text-main); margin-bottom:16px; }
+  .reveal-prompt { border:2.5px dashed #94a3b8; border-radius:12px; padding:26px 24px; text-align:center; background:#f8fafc; cursor:pointer; transition:all .16s ease; user-select:none; }
+  .reveal-prompt:hover { border-color:var(--teal); background:#f0fdfa; }
+  .reveal-prompt b { font-family:'Roboto Slab',serif; font-size:1.22rem; color:var(--teal); display:block; margin-bottom:4px; }
+  .reveal-prompt span { font-size:.92rem; color:var(--text-muted); font-weight:600; }
+
+  .answer-box { display:none; border:2.5px solid var(--teal); border-left:9px solid var(--teal); border-radius:12px; padding:18px 22px; background:#f0fdfa; }
+  .slide.revealed .reveal-prompt { display:none; }
+  .slide.revealed .answer-box { display:block; }
+  .ans-kicker { font-family:'JetBrains Mono',monospace; font-size:.78rem; font-weight:800; color:var(--teal); text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px; display:flex; justify-content:space-between; }
+  .hide-link { cursor:pointer; color:#64748b; text-decoration:underline; }
+  .ans-main { font-family:'Roboto Slab',serif; font-size:1.35rem; font-weight:900; color:#0f172a; margin-bottom:8px; }
+  .ans-body { font-size:1.06rem; font-weight:600; color:#1e293b; line-height:1.46; }
+
+  .nav-bar { max-width:1280px; margin:0 auto 20px auto; padding:0 20px; display:flex; justify-content:space-between; align-items:center; }
+  .nav-btn { font-family:'Inter',sans-serif; font-weight:800; font-size:.95rem; padding:10px 22px; border-radius:8px; border:1.5px solid var(--line); background:#fff; color:var(--text-main); cursor:pointer; }
+  .nav-btn.primary { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .nav-btn.reveal-mode { background:#d97706; border-color:#d97706; color:#fff; }
+  .nav-btn:disabled { opacity:.45; cursor:not-allowed; }
+</style>
+</head>
+<body>
+
+<div class="top-toolbar">
+  <span class="tb-title">HL8 O3 Class 2 &bull; Brain Mechanics of Avoidance, Coping &amp; NS Help-Seeking</span>
+  <span class="tb-count" id="count">1 / 15</span>
+</div>
+<div class="progress-container"><div class="progress-bar-fill" id="prog"></div></div>
+
+<div class="stage" id="deck"></div>
+
+<div class="nav-bar">
+  <button class="nav-btn" id="prev">&larr; Previous</button>
+  <span style="font-size:.85rem;color:#64748b;font-weight:600;">Keys: &larr; / &rarr; or Space (Space reveals answer first on Case slides)</span>
+  <button class="nav-btn primary" id="next">Next &rarr;</button>
+</div>
+
+<script>
+var cur = 0;
+var DECK = [
+  /* SLIDE 1 */
+  `<section class="slide">
+    <span class="course-pill">Healthy Living 8 &bull; Unit 3: Mental Health Literacy (Class 2)</span>
+    <h1 class="big">How Avoidance Wires the Brain,<br>Physiological Resets &amp; NS Triage</h1>
+    <p class="big-sub">Today: real brain mechanisms (negative reinforcement, vagus-nerve braking, gut-brain shunting) + an 8-card forensic lab.</p>
+    <div class="three-grid" style="margin-top:22px;">
+      <div class="card blue"><h3>1. Brain Loops</h3><p>Why escaping a safe stressor rewards the escape and trains your amygdala to fire louder next week.</p></div>
+      <div class="card green"><h3>2. Body Mechanics</h3><p>Vagus-nerve exhale ratios, caffeine adenosine blockade, sleep-debt disconnect, and real gut-brain cramps.</p></div>
+      <div class="card amber"><h3>3. System Rules</h3><p>CBT vs. medication myths, Nova Scotia help doors (811 / 988 / 686868), and the 3 legal confidentiality exceptions.</p></div>
+    </div>
+    <div class="outcome-box">
+      <div class="outcome-tag">Curriculum Outcome &bull; HL8 CO3</div>
+      <div class="outcome-text">"Learners will reflect on the importance of mental health literacy."</div>
+      <div class="outcome-focus">Focus: Brain function in stress &amp; illness &bull; Stigma myths vs. neuroscience &bull; Help-seeking &amp; confidentiality rules.</div>
+    </div>
+  </section>`,
+
+  /* SLIDE 2: NEGATIVE REINFORCEMENT VS HABITUATION */
+  `<section class="slide">
+    <div class="slide-num">Slide 2 &bull; Brain Mechanism 1: Negative Reinforcement vs. Habituation</div>
+    <h2 class="h2">Why Avoidance Feels Good Tonight and Backfires Next Week</h2>
+    <div class="two-grid">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card red">
+          <h3>Curve A: Negative Reinforcement (Escape Trap)</h3>
+          <p>When you <b>escape</b> a safe stressor (skipping class, leaving the room), your distress drops instantly. In neuroscience, removing discomfort rewards that behaviour (<b>negative reinforcement</b>). Your brain tags the escape as survival, wiring the <b>amygdala</b> to fire an even bigger alarm next time.</p>
+        </div>
+        <div class="card green">
+          <h3>Curve B: Habituation &amp; Extinction Learning</h3>
+          <p>Adrenaline cannot stay maxed forever. If you <b>stay without escaping</b>, anxiety peaks and naturally drops on its own (<b>habituation</b>). That lets the <b>prefrontal cortex</b> send an inhibitory "false alarm" signal back to quiet the amygdala next week.</p>
+        </div>
+      </div>
+      <div class="svg-box">
+        <svg viewBox="0 0 420 245" width="100%" aria-label="Escape vs Habituation Graph">
+          <rect x="0" y="0" width="420" height="245" fill="#f8fafc"/>
+          <line x1="44" y1="20" x2="44" y2="205" stroke="#334155" stroke-width="2"/>
+          <line x1="44" y1="205" x2="395" y2="205" stroke="#334155" stroke-width="2"/>
+          <text x="12" y="30" font-size="11" font-weight="700" fill="#334155">10</text>
+          <text x="16" y="115" font-size="11" font-weight="700" fill="#334155">5</text>
+          <text x="16" y="203" font-size="11" font-weight="700" fill="#334155">0</text>
+          <text x="48" y="224" font-size="11" font-weight="700" fill="#334155">Min 0</text>
+          <text x="135" y="224" font-size="11" font-weight="700" fill="#334155">Min 5 (Escape)</text>
+          <text x="255" y="224" font-size="11" font-weight="700" fill="#334155">Min 18</text>
+          <text x="325" y="224" font-size="11" font-weight="700" fill="#334155">Next Week</text>
+          <!-- Curve A (Red - Escape) -->
+          <polyline fill="none" stroke="#dc2626" stroke-width="3.5" points="50,60 135,52 155,172 280,172"/>
+          <circle cx="355" cy="28" r="6" fill="#dc2626"/>
+          <line x1="280" y1="172" x2="355" y2="28" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5,4"/>
+          <text x="275" y="24" font-size="11" font-weight="800" fill="#dc2626">Curve A: 9.5/10 Next Week</text>
+          <!-- Curve B (Green - Stay/Habituate) -->
+          <polyline fill="none" stroke="#15803d" stroke-width="3.5" points="50,60 140,50 205,95 280,152"/>
+          <circle cx="355" cy="125" r="6" fill="#15803d"/>
+          <line x1="280" y1="152" x2="355" y2="125" stroke="#15803d" stroke-width="2.5" stroke-dasharray="5,4"/>
+          <text x="262" y="146" font-size="11" font-weight="800" fill="#15803d">Curve B: 4.5/10 Next Week</text>
+        </svg>
+      </div>
+    </div>
+  </section>`,
+
+  /* SLIDE 3: VAGUS NERVE, ADENOSINE & SLEEP DEBT */
+  `<section class="slide">
+    <div class="slide-num">Slide 3 &bull; Brain Mechanism 2: Autonomic Brake, Caffeine &amp; Sleep Debt</div>
+    <h2 class="h2">You Cannot "Think" Out of a 105 BPM Hijack - Downshift Body First</h2>
+    <div class="three-grid">
+      <div class="card green">
+        <h3>1. Vagus-Nerve Brake (4s In / 8s Out)</h3>
+        <p>Inhale slightly speeds the heart; <b>slow exhale</b> stimulates the <b>vagus nerve</b>, activating the <b>parasympathetic brake</b>. Making your exhale twice as long as your inhale lowers heart rate so the <b>prefrontal cortex</b> comes back online.</p>
+      </div>
+      <div class="card amber">
+        <h3>2. Caffeine &amp; Adenosine Blockade</h3>
+        <p>Energy drinks (180-200 mg caffeine) do <b>not</b> create brain energy. Caffeine plugs into <b>adenosine receptors</b> (blocking your brain's sleepiness gauge) while spiking adrenaline and resting heart rate.</p>
+      </div>
+      <div class="card red">
+        <h3>3. Sleep-Debt Circuit Disconnect</h3>
+        <p>Cutting sleep from ~8 hours down to under 4 hours weakens the inhibitory wire from your <b>prefrontal cortex</b> to your <b>amygdala</b>. Minor next-day annoyances trigger full fight-or-flight reactions.</p>
+      </div>
+    </div>
+    <div class="warn-strip">
+      <b>Key Test:</b> Real physiological resets <b>lower sympathetic arousal</b> (slow exhale, 15-min walk, cold water on face) so you can stay in the task - fake coping spikes arousal or escapes the task.
+    </div>
+  </section>`,
+
+  /* SLIDE 4: GUT-BRAIN & STIGMA VS NEUROSCIENCE */
+  `<section class="slide">
+    <div class="slide-num">Slide 4 &bull; Brain Mechanism 3: Gut-Brain Cramps &amp; Clinical Stigma Myths</div>
+    <h2 class="h2">Real Physical Pain Without a Virus + How Treatment Actually Works</h2>
+    <div class="two-grid">
+      <div class="card blue">
+        <h3>Sympathetic Gut-Brain Blood Shunting</h3>
+        <p>During fight-or-flight, your <b>sympathetic nervous system</b> diverts blood away from your stomach toward leg/arm muscles and fires signals down to your gut's <b>enteric nervous system</b>.<br><br>
+        <b>Result:</b> The stomach cramps and nausea are <b>100% physically real</b> (the person is NOT lying), even when there is zero stomach virus.</p>
+      </div>
+      <div class="card">
+        <h3>Neuroscience vs. Two Dangerous Stigma Myths</h3>
+        <p><b>Myth A ("Meds are happy pills for weak willpower"):</b> False. Clinical anxiety/depression involve persistent <b>HPA-axis cortisol</b> and <b>neurotransmitter</b> dysregulation. Doctor-prescribed <b>SSRIs</b> adjust synaptic signalling so <b>CBT</b> (prefrontal exposure rewiring) can work.<br><br>
+        <b>Myth B ("Asking about suicide plants the idea"):</b> False. Crisis research proves asking directly and calmly <b>lowers risk</b> and opens the door to adult help.</p>
+      </div>
+    </div>
+  </section>`,
+
+  /* SLIDE 5: NS HELP-SEEKING DOORS & 3 LEGAL EXCEPTIONS */
+  `<section class="slide">
+    <div class="slide-num">Slide 5 &bull; System Mechanics: Nova Scotia Doors &amp; Confidentiality Rules</div>
+    <h2 class="h2">Which Door Fits When - and What Stays Private</h2>
+    <div class="four-grid">
+      <div class="card green"><h3>4-8 Exhale + Stay</h3><p><b>When:</b> 5-min situational nerves (speech, test) when life works fine otherwise.</p></div>
+      <div class="card blue"><h3>School Counsellor</h3><p><b>When:</b> Weekday daytime; 2+ weeks of school/family stress or avoidance loops.</p></div>
+      <div class="card amber"><h3>Call 811 (NS)</h3><p><b>When:</b> Non-crisis nurse navigation; finding free HRM youth clinics on evenings/weekends.</p></div>
+      <div class="card red"><h3>988 or Text 686868</h3><p><b>When:</b> 24/7 (especially late night when school is closed) for suicide or acute crisis. (911 if immediate danger.)</p></div>
+    </div>
+    <div class="two-grid" style="margin-top:14px;">
+      <div class="card">
+        <h3>Transcript Myth: BUSTED</h3>
+        <p>School counselling visits are <b>confidential support records</b>. They are <b>never</b> printed on your permanent high-school transcript and are <b>not</b> automatically emailed home.</p>
+      </div>
+      <div class="card red">
+        <h3>The Exact 3 Legal Exceptions to Confidentiality</h3>
+        <p>Counsellors (and friends!) <b>cannot</b> keep a secret when:<br>
+        <b>1.</b> Risk of hurting yourself (self-harm / suicide) &bull; <b>2.</b> Plan to seriously hurt someone else &bull; <b>3.</b> Abuse or neglect of a minor under 19.</p>
+      </div>
+    </div>
+  </section>`,
+
+  /* SLIDE 6: WORK GATE */
+  `<section class="slide">
+    <div class="slide-num">Slide 6 &bull; Forensic Lab Instructions (30 Minutes)</div>
+    <h2 class="h2">STOP HERE: Desk Paper Pack + Google Classroom Doc</h2>
+    <div class="three-grid" style="margin-top:18px;">
+      <div class="card blue">
+        <h3>Step 1: Paper Desk Pack</h3>
+        <p>Keep the 2-sided <b>Paper Scenario Pack</b> on your desk. It is a reusable class set - <b>do not write or draw on the paper sheet</b>.</p>
+      </div>
+      <div class="card green">
+        <h3>Step 2: Classroom Google Doc</h3>
+        <p>Open your <b>HL8 Mental Health Lab Response Doc</b> in Google Classroom. Use the Reference Bank at the top of the Doc.</p>
+      </div>
+      <div class="card amber">
+        <h3>Step 3: Cite Paper Codes</h3>
+        <p>Every prompt requires exact codes and numbers from the paper sheet (<b>T3</b>, <b>Q1-Q4</b>, <b>L3</b>, <b>Slip Beta</b>, <b>BPM</b>). Answers without paper evidence do not score.</p>
+      </div>
+    </div>
+    <div class="warn-strip" style="margin-top:22px;font-size:1.05rem;">
+      <b>Teacher Gate:</b> Leave this slide on screen during work time. Slides 7-14 reveal the answers to Case Cards #1-#8 one by one.
+    </div>
+  </section>`,
+
+  /* SLIDE 7: CARD 1 REVEAL */
+  `<section class="slide has-reveal">
+    <div class="slide-num">Debrief &bull; Paper Card #1 (Exhibit 1A)</div>
+    <h2 class="h2">Card #1: Two Lab-Demo Anxiety Curves (Curve A vs. Curve B)</h2>
+    <div class="case-story">Curve A escaped to the hallway at Minute 4 (8/10 &rarr; 2/10 at Min 6). Curve B stayed at the table through the peak (8/10 &rarr; 3/10 at Min 18). Why did Curve A jump to 9.5/10 Next Week while Curve B dropped to 4.5/10?</div>
+    <div class="reveal-prompt"><b>Click or Press Space / &rarr; to Reveal Card #1 Key</b><span>Check your Min 6, Min 18, and Next Week numbers first</span></div>
+    <div class="answer-box">
+      <div class="ans-kicker"><span>Card #1 Answer Key (3 pts)</span><span class="hide-link" data-hide-answer>Hide</span></div>
+      <div class="ans-main">Curve A: Min 6 = 2/10, Next Week = 9.5/10 &nbsp;|&nbsp; Curve B: Min 18 = 3/10, Next Week = 4.5/10</div>
+      <div class="ans-body"><b>Brain Mechanism:</b> Escaping in Curve A created <b>negative reinforcement</b> - the instant relief rewarded escaping and taught the <b>amygdala</b> the demo was truly dangerous. Staying in Curve B allowed <b>habituation</b> (adrenaline peaked and fell naturally), letting the <b>prefrontal cortex</b> send an "all clear" signal to quiet next week's alarm.</div>
+    </div>
+  </section>`,
+
+  /* SLIDE 8: CARD 2 REVEAL */
+  `<section class="slide has-reveal">
+    <div class="slide-num">Debrief &bull; Paper Card #2 (Exhibit 2A)</div>
+    <h2 class="h2">Card #2: Autonomic Nervous System Trial Strip (T1-T4)</h2>
+    <div class="case-story">Which 90-second trial engaged the parasympathetic brake, how did its inhale/exhale ratio work, and what receptor did Trial T2 (200 mg caffeine) block?</div>
+    <div class="reveal-prompt"><b>Click or Press Space / &rarr; to Reveal Card #2 Key</b><span>Check your Trial Code (T1-T4) and Start/End BPM</span></div>
+    <div class="answer-box">
+      <div class="ans-kicker"><span>Card #2 Answer Key (3 pts)</span><span class="hide-link" data-hide-answer>Hide</span></div>
+      <div class="ans-main">Parasympathetic Reset = Trial T3 (98 BPM &rarr; 71 BPM)</div>
+      <div class="ans-body"><b>Vagus Nerve:</b> Making the exhale twice as long as the inhale (4s in / 8s out) stimulates the <b>vagus nerve</b>, slowing heart rate so the <b>prefrontal cortex</b> comes back online. (T1's fast exhale raised BPM to 103.)<br><b>Trial T2:</b> Blocks <b>adenosine receptors</b> - hiding sleepiness without resting the brain while raising BPM (82 &rarr; 97).</div>
+    </div>
+  </section>`,
+
+  /* SLIDE 9: CARD 3 REVEAL */
+  `<section class="slide has-reveal">
+    <div class="slide-num">Debrief &bull; Paper Card #3 (Exhibit 3A)</div>
+    <h2 class="h2">Card #3: Three-Week Gut-Brain &amp; French Class Log</h2>
+    <div class="case-story">Why is it NOT a 3-week stomach virus, why is Classmate Claim [C3] ("his pain is fake/lying") biologically wrong, and why did cramps climb 1 &rarr; 3 &rarr; 5?</div>
+    <div class="reveal-prompt"><b>Click or Press Space / &rarr; to Reveal Card #3 Key</b><span>Check Weekday Period 2 vs. Saturday Hockey numbers</span></div>
+    <div class="answer-box">
+      <div class="ans-kicker"><span>Card #3 Answer Key (3 pts)</span><span class="hide-link" data-hide-answer>Hide</span></div>
+      <div class="ans-main">Not a Virus AND Not Fake Pain - Sympathetic Gut-Brain Loop</div>
+      <div class="ans-body"><b>1. Not a virus:</b> Cramps happen at 9:35 AM before French (1 &rarr; 3 &rarr; 5), while Saturday 9:00 AM Hockey is <b>2/2 every week with 0 cramps</b>.<br><b>2. Not lying ([C3] refuted):</b> Fight-or-flight <b>sympathetic shunting</b> pulls blood from digestion and signals the gut's <b>enteric nerves</b>, causing 100% real physical cramps.<br><b>3. Escalation:</b> Early pickups (0 &rarr; 2 &rarr; 4) <b>negatively reinforced</b> avoidance, strengthening the gut alarm each week.</div>
+    </div>
+  </section>`,
+
+  /* SLIDE 10: CARD 4 REVEAL */
+  `<section class="slide has-reveal">
+    <div class="slide-num">Debrief &bull; Paper Card #4 (Exhibit 4A)</div>
+    <h2 class="h2">Card #4: Two-Night Smartwatch Sleep &amp; Reactivity Log</h2>
+    <div class="case-story">Contrast Night X vs. Night Y sleep and BPM numbers, and explain why a snapped pencil lead triggered a 112 BPM outburst on Friday morning.</div>
+    <div class="reveal-prompt"><b>Click or Press Space / &rarr; to Reveal Card #4 Key</b><span>Check Night X and Night Y hours</span></div>
+    <div class="answer-box">
+      <div class="ans-kicker"><span>Card #4 Answer Key (3 pts)</span><span class="hide-link" data-hide-answer>Hide</span></div>
+      <div class="ans-main">Night X: 7 hr 50 min (80 BPM) &nbsp;|&nbsp; Night Y: 3 hr 40 min (112 BPM)</div>
+      <div class="ans-body"><b>Prefrontal-Amygdala Disconnect:</b> Severe sleep debt (3h 40m after scrolling until 2:35 AM) weakens the inhibitory brake from the <b>prefrontal cortex</b> to the <b>amygdala</b>, causing an oversized fight-or-flight alarm to a tiny everyday frustration.</div>
+    </div>
+  </section>`,
+
+  /* SLIDE 11: CARD 5 REVEAL */
+  `<section class="slide has-reveal">
+    <div class="slide-num">Debrief &bull; Paper Card #5 (Exhibit 5A)</div>
+    <h2 class="h2">Card #5: Lunch-Table Quotes (Q1-Q4) - Stigma vs. Neuroscience</h2>
+    <div class="case-story">Sort Q1, Q2, Q3, and Q4 into Stigma Myths vs. Neuroscience/Clinical Facts, and refute both myths.</div>
+    <div class="reveal-prompt"><b>Click or Press Space / &rarr; to Reveal Card #5 Key</b><span>Check your 2 Myth codes and 2 Fact codes</span></div>
+    <div class="answer-box">
+      <div class="ans-kicker"><span>Card #5 Answer Key (3 pts)</span><span class="hide-link" data-hide-answer>Hide</span></div>
+      <div class="ans-main">Stigma Myths = Q1 &amp; Q3 &nbsp;|&nbsp; Neuroscience / Clinical Facts = Q2 &amp; Q4</div>
+      <div class="ans-body"><b>Q1 Refuted:</b> Clinical anxiety/depression involve real neurotransmitter and HPA-axis dysregulation, not "weak willpower"; doctor-prescribed <b>SSRIs</b> adjust synaptic signalling so <b>CBT</b> rewiring can work.<br><b>Q3 Refuted:</b> Asking directly and calmly about suicide does <b>not</b> plant the idea - evidence shows it reduces isolation and opens the door to help.</div>
+    </div>
+  </section>`,
+
+  /* SLIDE 12: CARD 6 REVEAL */
+  `<section class="slide has-reveal">
+    <div class="slide-num">Debrief &bull; Paper Card #6 (Exhibits 6A &amp; 6B)</div>
+    <h2 class="h2">Card #6: Transcript Myth &amp; Intake Slips Alpha vs. Beta</h2>
+    <div class="case-story">Which line in Exhibit 6A is false, and how do Slip Alpha and Slip Beta differ under legal confidentiality rules?</div>
+    <div class="reveal-prompt"><b>Click or Press Space / &rarr; to Reveal Card #6 Key</b><span>Check Line L1-L4 and Slips Alpha/Beta</span></div>
+    <div class="answer-box">
+      <div class="ans-kicker"><span>Card #6 Answer Key (3 pts)</span><span class="hide-link" data-hide-answer>Hide</span></div>
+      <div class="ans-main">False Line = L3 &nbsp;|&nbsp; Slip Alpha = Stays Confidential &nbsp;|&nbsp; Slip Beta = Mandatory Report</div>
+      <div class="ans-body"><b>L3 Busted:</b> Counsellor visits never appear on high-school academic transcripts and are not auto-emailed home.<br><b>Slip Alpha ([A-2]):</b> Test/friend stress with zero safety risk stays confidential.<br><b>Slip Beta ([B-2]):</b> Adult leaving bruises and locking a youth out hits <b>Exception 3 (Abuse or neglect of a minor under 19)</b> - mandatory legal protection report.</div>
+    </div>
+  </section>`,
+
+  /* SLIDE 13: CARD 7 REVEAL */
+  `<section class="slide has-reveal">
+    <div class="slide-num">Debrief &bull; Paper Card #7 (Exhibit 7A - 10:45 PM)</div>
+    <h2 class="h2">Card #7: Late-Night Crisis DM Thread &amp; Replies X, Y, Z</h2>
+    <div class="case-story">Which reply is safe, which legal exception overrides the [D4] secrecy demand, and what exact help works at 10:45 PM when school is closed?</div>
+    <div class="reveal-prompt"><b>Click or Press Space / &rarr; to Reveal Card #7 Key</b><span>Check Reply X/Y/Z and the 10:45 PM clock</span></div>
+    <div class="answer-box">
+      <div class="ans-kicker"><span>Card #7 Answer Key (3 pts)</span><span class="hide-link" data-hide-answer>Hide</span></div>
+      <div class="ans-main">Safe Reply = Reply Y &nbsp;|&nbsp; Exception 1: Risk of Self-Harm / Suicide</div>
+      <div class="ans-body"><b>Why Reply Y:</b> Refuses a dangerous secret calmly while staying connected (Reply X hides life-threatening risk; Reply Z diagnoses and abandons them).<br><b>At 10:45 PM (School Closed):</b> Wake/tell a trusted adult immediately AND call or text <b>988</b> (Suicide Crisis Helpline) or text <b>686868</b> (Kids Help Phone) - or <b>911</b> if immediate danger.</div>
+    </div>
+  </section>`,
+
+  /* SLIDE 14: CARD 8 REVEAL */
+  `<section class="slide has-reveal">
+    <div class="slide-num">Debrief &bull; Paper Card #8 (Exhibits 8A &amp; 8B)</div>
+    <h2 class="h2">Card #8: NS Door Routing (A, B, C) &amp; Broken Script Repair</h2>
+    <div class="case-story">Match Profiles A, B, and C to the right first door, and name the flaws in [S1] and [S2].</div>
+    <div class="reveal-prompt"><b>Click or Press Space / &rarr; to Reveal Card #8 Key</b><span>Check Profiles A/B/C and [S1]/[S2]</span></div>
+    <div class="answer-box">
+      <div class="ans-kicker"><span>Card #8 Answer Key (3 pts)</span><span class="hide-link" data-hide-answer>Hide</span></div>
+      <div class="ans-main">A &rarr; Call 811 &nbsp;|&nbsp; B &rarr; 4-8 Vagus Exhale + Stay &nbsp;|&nbsp; C &rarr; School Counsellor</div>
+      <div class="ans-body"><b>Script Flaws:</b> <b>[S1] = Minimizing</b> (brushes off 6 weeks of 3-hr sleep and quitting guitar); <b>[S2] = Diagnosing without a doctor</b> (peers cannot diagnose major depression or prescribe pills).<br><b>Strong 2-Sentence Repair:</b> Acknowledge the concrete 6-week change without labelling it + offer to walk with them to the school counsellor or help tell a parent/doctor.</div>
+    </div>
+  </section>`,
+
+  /* SLIDE 15: WRAP UP */
+  `<section class="slide">
+    <div class="slide-num">Slide 15 &bull; Wrap-Up &amp; Hand-In Check</div>
+    <h2 class="h2">Before You Pack Up</h2>
+    <div class="three-grid" style="margin-top:20px;">
+      <div class="card green">
+        <h3>1. Return Paper Pack Clean</h3>
+        <p>Pass your unmarked <b>2-sided Paper Scenario Pack</b> to the front table so the next Grade 8 class has a clean set.</p>
+      </div>
+      <div class="card blue">
+        <h3>2. Check Codes in Your Doc</h3>
+        <p>Make sure every box in your Google Doc cites the specific code or number from the card (<b>T3</b>, <b>Q1/Q3</b>, <b>L3</b>, <b>Slip Beta</b>, <b>988 / 686868</b>).</p>
+      </div>
+      <div class="card amber">
+        <h3>3. Turn In on Classroom</h3>
+        <p>Click <b>Turn In</b> on Google Classroom once all sections in your Doc are complete.</p>
+      </div>
+    </div>
+  </section>`
+];
+
+function render() { document.getElementById('deck').innerHTML = DECK.join(''); }
+function activeSlide() { return document.querySelectorAll('.slide')[cur]; }
+function syncNextBtn() {
+  var s = document.querySelectorAll('.slide');
+  var el = s[cur];
+  var btn = document.getElementById('next');
+  var needsReveal = el && el.classList.contains('has-reveal') && !el.classList.contains('revealed');
+  if (needsReveal) {
+    btn.innerHTML = 'Reveal Answer &rarr;';
+    btn.classList.add('reveal-mode');
+    btn.disabled = false;
+  } else {
+    btn.innerHTML = 'Next &rarr;';
+    btn.classList.remove('reveal-mode');
+    btn.disabled = (cur === s.length - 1);
+  }
+}
+function revealCurrent() {
+  var el = activeSlide();
+  if (el && el.classList.contains('has-reveal') && !el.classList.contains('revealed')) {
+    el.classList.add('revealed');
+    syncNextBtn();
+    return true;
+  }
+  return false;
+}
+function show(i) {
+  var s = document.querySelectorAll('.slide');
+  if (i < 0) i = 0;
+  if (i >= s.length) i = s.length - 1;
+  for (var k = 0; k < s.length; k++) s[k].classList.remove('active');
+  s[i].classList.remove('revealed');
+  s[i].classList.add('active');
+  cur = i;
+  document.getElementById('prog').style.width = ((i + 1) / s.length * 100) + '%';
+  document.getElementById('count').textContent = (i + 1) + ' / ' + s.length;
+  document.getElementById('prev').disabled = (i === 0);
+  syncNextBtn();
+}
+function step(d) {
+  if (d > 0 && revealCurrent()) return;
+  show(cur + d);
+}
+document.getElementById('prev').onclick = function() { show(cur - 1); };
+document.getElementById('next').onclick = function() { step(1); };
+document.getElementById('deck').addEventListener('click', function(e) {
+  if (e.target.closest('[data-hide-answer]')) {
+    var el = activeSlide();
+    if (el) { el.classList.remove('revealed'); syncNextBtn(); }
+    return;
+  }
+  var slide = e.target.closest('.slide.has-reveal');
+  if (slide && !slide.classList.contains('revealed')) {
+    revealCurrent();
+  }
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(cur - 1); }
+});
+render();
+show(0);
+</script>
+</body>
+</html>
