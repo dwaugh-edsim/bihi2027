@@ -173,7 +173,7 @@ Every student has at least one of these; teams route tasks here.
 |---|---|---|---|
 | **Ask family & friends** | The Dec 4 family letter covers family; students extend the ask verbally to relatives, neighbours, family friends | Donations come to **school bins only** (homeroom bin / Room 8) — no doorstep collection by students, no home-to-home transport of items | everyone; wording from Comms |
 | **Write letters to companies for in-kind donations** | Draft letters to local Dartmouth/HRM businesses (pharmacy, grocery, dollar/box stores) asking for **products**: unopened toiletries, first aid, socks, boxes/bags | **Products only — the letter says so explicitly.** Mr. Waugh reviews every letter before it goes out; sent from the school email or handed over in person; no personal contact details in the letter; replies logged by Research | Comms drafts · Research sends/logs · Mr. Waugh approves |
-| **Sort & triage at the bins** | Staff intake Dec 7–16 and the Dec 14–15 sort sessions, applying the drive-sort rules (Dec 1 game) to every item | Triage table below; questionable → ASK FIRST pile, never guess | Logistics (intake) + Assembly (sort) |
+| **Sort & triage at the bins** | Staff intake Dec 7–15 and the Dec 14–15 sort sessions, applying the drive-sort rules (Dec 1 game) to every item | Triage table below; questionable → ASK FIRST pile, never guess | Logistics (intake) + Assembly (sort) |
 | **Promote** | Homeroom visit blitz, PA announcements, posters, family-network posts | Use the script + the §8 one-liner; no money language anywhere | Comms |
 | **Research** | Shelter calls (wishlists, who they serve, capacity), HRM/NS stats, price list with >$10 flags, company-letter target list | Aggregate facts only; no personal data | Research |
 | **Assemble & deliver** | Care-box stuffing Dec 16–17, wrap & tag, the Dec 18 delivery run | Supervised; transport per §10 Q3 | Assembly |
@@ -214,7 +214,7 @@ deck slide 2.
 
 - **Homeroom script skeleton (2024 model):** introduce yourselves → what we're doing (vision:
   care boxes for people in shelters this winter) → why (one stat) → your homeroom's itemized
-  ask + collection dates (Dec 7–16) → where to drop (bin in your room / Room 8). If asked
+  ask + collection dates (Dec 7–15) → where to drop (bin in your room / Room 8). If asked
   "what about our country projects?" → the §8 one-liner: both run; the drive comes first only
   on deadline days; country presentations are after the break.
 - **Announcement facts (one per day, Dec 4–16)** — seed list: 2026 PiT count 1,100+ in HRM;
