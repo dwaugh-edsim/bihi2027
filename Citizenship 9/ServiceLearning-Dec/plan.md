@@ -42,13 +42,22 @@ are the best fit this December (§1).
   Research confirms who each shelter serves, and scale up if donations beat the goal.
 - **How:** grade 9s run the whole machine — research, promotion, collection intake, assembly,
   delivery — in four teams, visiting every homeroom with a specific ask.
-- **Why (our stats — re-verify in the research task, these are the Dec 2026 starting points):**
-  - The **2026 Point-in-Time Count** (AHANS + Mi'kmaw Native Friendship Centre, released
-    Nov 2026) counted **more than 1,100 people experiencing homelessness in HRM**, about
-    **17% (~200) unsheltered** — outside, in cars, in doorways.
-  - HRM homelessness has **nearly doubled since 2022** (1,132 in the 2025 count).
-  - A new winter coat runs $80–150; filling one care box costs roughly $15–25. Most of this
-    need is solved by **redistribution, not purchase** — exactly what a school drive is for.
+- **Why (verified Dec 3, 2026 — the research task re-checks before anything is published):**
+  - The **2026 Point-in-Time Count** (AHANS + Mi'kmaw Native Friendship Centre; counted the night of
+    **Oct 14–15, 2026**, released **Nov 3, 2026**) found **1,078 people experiencing homelessness in HRM**.
+    Of those, **164 were unsheltered** — outside, in vehicles, or in doorways.
+  - **51 were sleeping in a vehicle** (up from 34 in 2025), and **17 of those were in rural HRM where no
+    shelter exists**. **69 were sleeping alone outdoors** in streets and parks (up from 42). **44 were in
+    encampments** (down from 121).
+  - The count is a **one-night minimum**, not a total — AHANS notes rain that night made people harder to
+    find, and calls the vehicle figure a likely undercount.
+  - **Trend, stated honestly:** the 2026 total is slightly **lower** than 2025's **1,150** (2024 was
+    **1,132**). The real story is *where* people are sleeping — fewer in encampments, more alone in
+    streets, parks and vehicles. HRM's own staff report (Sept 17, 2026) says homelessness here has
+    **more than doubled since 2022**. **Do not write "rising fast"** — a parent who follows the news will
+    know the total dipped.
+  - A new winter coat runs $80–150; filling one care box costs roughly $15–25 *(Research to confirm)*.
+    Most of this need is solved by **redistribution, not purchase** — exactly what a school drive is for.
   - **211 Nova Scotia** (call/text 2-1-1) is the 24/7 info line for shelter and support.
 - **Candidate delivery targets — we can approach the same two 2024 partner shelters first**
   (both in BiHi's territory; EG is on the other side of Dartmouth): **[2024 partner shelter #1 —
@@ -153,8 +162,8 @@ not the December care boxes.
 posters for each participating class (Grades 3–9), hand-drawn or in Canva/Slides. Every poster
 must include: (1) that grade/class's spotlight box-contents item + condition rule, (2) drop-off
 dates & bin location, (3) **"Items only — no money or gift cards"**, and (4) Room 8 contact.
-`Homeroom_Wishlist_Poster_A4.html` is kept in this folder as a **teacher reference / backup spec
-only**.
+**The students work from `Classroom_Poster_Spec_A4.html`** — a content spec (ask table, the five
+must-haves, the never-list, mono-printer constraints, self-check), **not** a finished poster.
 
 ## 5. What students can do — the participation menu (and the hard blocks)
 
@@ -214,8 +223,10 @@ deck slide 2.
   runs $30–60 (the ">$10" big-ticket flag from 803's board); 2-1-1 is the 24/7 info line; "check
   your closet — the winter coat or boots outgrown after one winter are exactly what's needed."
   Research team verifies and adds more.
-- **Family letter + email Thu Dec 4:** `Family_Letter_A4.html` (print B&W) + the same text by
-  email/Google Classroom announcement to all families, with the general 7-wishlist description.
+- **Family letter + email:** students write it from **`Family_Letter_Spec_A4.html`** (a content spec:
+  the five questions it must answer, the verified fact box, hard rules, self-check — **not** finished
+  prose). Mr. Waugh reviews and signs. Same text goes out by email/Google Classroom announcement to all
+  families. **Timing note:** because students write it, it cannot go home Thu Dec 4 — see §9.
 - **School newsletter blurb** (Comms drafts Dec 3 P1; principal reviews before submission):
 
   > This December, Bicentennial's grade 9 Citizenship classes are running a **Winter Warmth
