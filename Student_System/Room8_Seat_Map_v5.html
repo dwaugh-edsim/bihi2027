@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Room 8 Seat Map v5 — Dec 2026 layout</title>
+<!--
+  Room 8 Seat Map v5 — drag-and-drop seating editor for the NEW Dec-2026 desk layout.
+  Based on the previous systems in this folder: Room8_Seat_Map.html (v4 rows),
+  Room8_Pod_Seat_Map.html (pods), Seating_Editor.html (sp2 editor).
+
+  ROOM LAYOUT v5 (Dec 2026 reshuffle) — 4 rows x 4 cluster columns, 29 desks:
+    Front    2 3 3 2  = 10 desks (seats 1-10)
+    2nd      2 3 3 2  = 10 desks (seats 11-20)
+    3rd      2 3 2 0  =  7 desks (seats 21-27)
+    4th      0 0 2 0  =  2 desks (seats 28-29) + teacher desk back-right (row 4, col 4)
+  Seats are numbered front-to-back, left-to-right within each row (1..29), same
+  convention as class_seating_data.js.
+
+  NAMES — loads students_roster_data.js (the public NAMES-ONLY roster). first_name
+  there is the PREFERRED name (e.g. "Kossy", not the Google-account variant
+  "Blessing" — see bihipri-27 Private_Student_Data-priv/NAME-ALIASES.md). Desks show
+  "First L." (surname prefix auto-extended on same-first-name collisions, e.g.
+  "Samuel Mi." / "Samuel Ma."); the tray shows full "First Last".
+
+  SAVING
+  - Every edit auto-saves to THIS browser: localStorage key "r8v5_<homeroom>"
+    = { seats: {"<seat>": "Full Name"}, tray: ["Full Name", ...] }, plus version key
+    "r8v5_ver_<hr>" and active-tab key "r8v5_tab". Projector-local only, does not
+    travel between machines.
+  - "Copy snapshot code" emits a ready-to-paste class_seating_data.js -> snapshots
+    entry (that file travels via git, so it reaches the other machine).
+  - "Download JSON" exports all 7 classes (full names + v5 seat geometry).
+  - Deliberately does NOT write "sp2_<homeroom>": Class_Startup.html's seating popup
+    still renders the old v7 3-row blueprint, so v5 seat numbers would land on the
+    wrong desks there. Update that popup's blueprint to v5 separately before
+    mirroring into sp2_.
+
+  ADAPTATIONS — class_seating_data.js adaptationSeats is currently EMPTY
+  (re-derivation against the new layout is still pending). Before finalizing a
+  reshuffle, check it and ../bihipri-27/curriculum-planning-priv/
+  ADAPTATIONS-REFERENCE-2026-09-30.md, and never render seat reasons on any
+  student-facing surface.
+
+  Self-test: open with ?selftest=1 — runs assertions and reports PASS/FAIL count
+  in document.title and on the page (for headless Edge checks).
+-->
+<style>
+  :root {
+    --bg: #eef1f7; --card: #ffffff; --text: #1c2333; --muted: #64748b;
+    --border: #d7deea; --accent: #7c3aed; --accent-soft: #ede9fe;
+    --ok: #047857; --danger: #b91c1c;
+    --group-c: #7c3aed; --group-bg: #f5f3ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10141f; --card: #1a2130; --text: #e8ecf5; --muted: #8b96ab;
+      --border: #2c3550; --accent-soft: #2a2440; --group-bg: #171c2b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    padding-bottom: 24px;
+  }
+  .bar {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .bar h1 { font-size: 1.05rem; margin: 0 6px 0 0; letter-spacing: -0.01em; white-space: nowrap; }
+  .bar .sub { color: var(--muted); font-size: 0.78rem; margin-right: 6px; }
+  select, button {
+    font: inherit; font-size: 0.85rem; padding: 6px 11px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab {
+    font: inherit; font-weight: 700; font-size: 0.9rem; padding: 6px 14px; border-radius: 9px;
+    border: 1.5px solid var(--border); background: var(--card); color: var(--text); cursor: pointer;
+  }
+  .tab .cnt { font-weight: 600; font-size: 0.72rem; opacity: 0.75; margin-left: 5px; }
+  .tab.active { border-color: var(--group-c); background: var(--group-bg); color: var(--group-c); }
+  .spacer { flex: 1; }
+  .save-pill {
+    font-size: 0.78rem; font-weight: 700; color: var(--ok);
+    border: 1px solid #a7f3d0; background: #ecfdf5; border-radius: 999px; padding: 4px 12px;
+    white-space: nowrap;
+  }
+  @media (prefers-color-scheme: dark) {
+    .save-pill { background: #052e22; border-color: #065f46; }
+  }
+  .spec {
+    padding: 6px 16px; font-family: ui-monospace, Consolas, monospace; font-size: 0.74rem;
+    color: var(--muted); background: var(--card); border-bottom: 1px solid var(--border);
+  }
+  .spec b { color: var(--text); }
+
+  main { padding: 14px 16px 0; max-width: 1720px; margin: 0 auto; }
+  .front-banner {
+    text-align: center; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.22em;
+    color: #7a80a0; border: 2px dashed var(--border); border-radius: 8px;
+    padding: 6px 0; margin-bottom: 12px; background: var(--card);
+  }
+  .room-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 18px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px 18px;
+  }
+  .cell { min-height: 0; min-width: 0; display: flex; }
+  .cell.void { border: 1.5px dashed var(--border); border-radius: 10px; opacity: 0.45; }
+  .cluster {
+    flex: 1; min-width: 0; display: flex; gap: 8px; align-items: stretch;
+    border: 1.5px solid var(--border); border-radius: 10px; padding: 8px;
+    background: var(--group-bg);
+  }
+  .row-tag {
+    grid-column: 1 / -1; font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.09em; color: var(--muted); margin: 2px 0 -8px 2px;
+  }
+  .row-tag em { font-style: normal; font-family: ui-monospace, Consolas, monospace; margin-left: 8px; }
+  .desk {
+    position: relative; flex: 1; min-width: 0; aspect-ratio: 1.55 / 1; min-height: 58px;
+    border: 1.5px solid var(--border); border-radius: 8px; background: var(--card);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    user-select: none; cursor: grab;
+  }
+  .desk .sn {
+    position: absolute; top: 2px; left: 6px; font-size: 0.62rem; font-weight: 700;
+    color: var(--muted); font-family: ui-monospace, Consolas, monospace;
+  }
+  .desk .nm {
+    font-weight: 700; font-size: clamp(0.72rem, 1.05vw, 1.05rem); text-align: center;
+    padding: 0 16px 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    max-width: 100%;
+  }
+  .desk .desk-act {
+    position: absolute; top: 2px; right: 3px; width: 18px; height: 18px; line-height: 1;
+    padding: 0; border-radius: 6px; border: none; background: transparent; color: var(--muted);
+    font-size: 0.85rem; cursor: pointer; display: none;
+  }
+  .desk:hover .desk-act { display: block; }
+  .desk .desk-act:hover { color: var(--danger); }
+  .desk.empty { border-style: dashed; }
+  .desk.empty .nm { color: var(--muted); font-weight: 600; font-size: 0.72rem; }
+  .desk.filled { border-color: var(--group-c); }
+  .desk.sel { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .desk.drag-over, .tray-chips.drag-over { outline: 3px dashed var(--accent); outline-offset: 2px; }
+  .tdesk {
+    flex: 1; border: 2px dashed #059669; background: #ecfdf5; border-radius: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; text-align: center; min-height: 58px;
+  }
+  @media (prefers-color-scheme: dark) { .tdesk { background: #052e22; } }
+  .tdesk .t-title { font-weight: 800; color: #065f46; font-size: 0.85rem; }
+  .tdesk .t-sub { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; color: #059669; text-transform: uppercase; }
+
+  .tray {
+    margin-top: 12px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 14px;
+  }
+  .tray-title { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .tray-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; min-height: 10px; padding: 4px; border-radius: 8px; }
+  .uchip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+    border: 1.5px solid var(--border); background: var(--bg); font-size: 0.82rem; font-weight: 600;
+    cursor: grab; user-select: none;
+  }
+  .uchip.sel { outline: 3px solid var(--accent); }
+  .uchip .del-perm { color: var(--muted); cursor: pointer; font-weight: 800; }
+  .uchip .del-perm:hover { color: var(--danger); }
+  .tray-empty { color: var(--muted); font-size: 0.8rem; padding: 4px 2px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+    background: #111827; color: #f9fafb; font-size: 0.85rem; font-weight: 600;
+    padding: 9px 18px; border-radius: 999px; opacity: 0; pointer-events: none;
+    transition: opacity 0.18s; z-index: 60; max-width: 90vw;
+  }
+  .toast.show { opacity: 0.95; }
+
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65);
+    z-index: 50; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    max-width: 760px; width: 100%; max-height: 82vh; display: flex; flex-direction: column; padding: 16px 18px;
+  }
+  .modal h3 { margin: 0 0 6px; font-size: 1rem; }
+  .modal .note { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+  .modal textarea {
+    flex: 1; min-height: 260px; width: 100%; resize: vertical; font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.74rem; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text);
+  }
+  .modal .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+
+  #selftest {
+    display: none; margin: 14px 16px; padding: 12px 16px; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    font-family: ui-monospace, Consolas, monospace; font-size: 0.76rem; white-space: pre-wrap;
+  }
+  #selftest.show { display: block; }
+
+  @media print {
+    .bar, .spec, .tray, .toast, .modal-bg, #selftest { display: none !important; }
+    body { background: #fff; padding: 0; }
+    main { padding: 0; max-width: none; }
+    .room-grid { border: none; border-radius: 0; }
+    .desk { cursor: default; }
+    .desk .desk-act { display: none !important; }
+    @page { size: landscape; margin: 10mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <h1>Room 8 Seat Map v5</h1>
+  <span class="sub">Dec 2026 layout · 7 classes · drag &amp; drop · auto-saves to this browser</span>
+  <div class="tabs" id="tabs"></div>
+  <span class="spacer"></span>
+  <span class="save-pill" id="saveBadge">&#10003; Saved</span>
+  <button id="undoBtn" title="Undo last change (this class)">&#8630; Undo</button>
+  <button id="clearBtn" title="Move everyone seated back to the tray">Clear to tray</button>
+  <button id="resetBtn" title="Reload the starting plan (current snapshot order)">Reset seed</button>
+  <button id="snapBtn" class="primary" title="Copy a class_seating_data.js snapshots entry for this class">Copy snapshot code</button>
+  <button id="dlBtn" title="Download all 7 classes as JSON">Download JSON</button>
+  <button id="printBtn" title="Print the current class blueprint (landscape)">Print</button>
+  <button id="fsBtn" title="Fullscreen (F)">&#9974; Fullscreen</button>
+</div>
+<div class="spec" id="topSpec"></div>
+
+<main>
+  <div class="front-banner">&#11014; FRONT OF ROOM &middot; WHITEBOARD &amp; PROJECTOR SCREEN &#11014;</div>
+  <div class="room-grid" id="roomGrid"></div>
+  <div class="tray" id="trayBox">
+    <span class="tray-title">Tray — not seated in this class (drag onto a desk, or click a name then click a desk):</span>
+    <div class="tray-chips" id="trayChips"></div>
+  </div>
+</main>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">Snapshot code</h3>
+    <div class="note" id="modalNote"></div>
+    <textarea id="modalText" readonly></textarea>
+    <div class="row">
+      <button id="modalCopy">Copy to clipboard</button>
+      <button id="modalClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="selftest"></div>
+
+<script src="students_roster_data.js?v=7"></script>
+<script src="class_seating_data.js?v=7"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- layout v5 (Dec 2026): 4 rows x 4 cluster columns, 29 desks ---------- */
+  var ROWS_V5 = [
+    ["Front", [2, 3, 3, 2]],
+    ["Row 2", [2, 3, 3, 2]],
+    ["Row 3", [2, 3, 2, 0]],
+    ["Row 4 · Back", [0, 0, 2, 0]]
+  ];
+  var TEACHER_CELL = { row: 3, col: 3 }; // row 4, col 4 (back-right)
+  var TOTAL_DESKS = 29;
+  var CLASSES = ["901", "902", "903", "801", "802", "803", "804"];
+  var CLASS_COLORS = {
+    "901": "#7c3aed", "902": "#2563eb", "903": "#059669",
+    "801": "#d97706", "802": "#dc2626", "803": "#0891b2", "804": "#db2777"
+  };
+  var STORE_VER = "v5-dec2026";
+
+  /* seat numbering: front-to-back, left-to-right within each row */
+  function seatList() {
+    var out = [], n = 1;
+    for (var r = 0; r < ROWS_V5.length; r++) {
+      var clusters = ROWS_V5[r][1];
+      for (var c = 0; c < clusters.length; c++) {
+        for (var k = 0; k < clusters[c]; k++) out.push({ seat: n++, row: r, col: c });
+      }
+    }
+    return out;
+  }
+  var SEATS = seatList();
+
+  /* ---------- roster (preferred first names) ---------- */
+  function rosterFor(hr) {
+    var all = window.MASTER_ROSTER_DATA || [];
+    return all.filter(function (s) { return s.homeroom === hr; });
+  }
+  function keyOf(s) { return s.first_name + "|" + s.last_name; }
+  function fullOf(s) { return s.first_name + " " + s.last_name; }
+
+  /* collision-aware "First L." labels per class (Samuel Mi. / Samuel Ma.) */
+  function buildLabels(students) {
+    var byFirst = {};
+    students.forEach(function (s) {
+      (byFirst[s.first_name] = byFirst[s.first_name] || []).push(s);
+    });
+    var labels = {};
+    Object.keys(byFirst).forEach(function (first) {
+      var group = byFirst[first];
+      var len = 1;
+      while (len < 12) {
+        var seen = {}, clash = false;
+        for (var i = 0; i < group.length; i++) {
+          var lab = first + " " + group[i].last_name.slice(0, len) + ".";
+          if (seen[lab]) { clash = true; break; }
+          seen[lab] = true;
+        }
+        if (!clash) break;
+        len++;
+      }
+      group.forEach(function (s) {
+        labels[keyOf(s)] = first + " " + s.last_name.slice(0, len) + ".";
+      });
+    });
+    return labels;
+  }
+  var LABELS = {};
+  CLASSES.forEach(function (hr) { LABELS[hr] = buildLabels(rosterFor(hr)); });
+
+  function labelFor(hr, fullName) {
+    var s = findRoster(hr, fullName);
+    if (s) return LABELS[hr][keyOf(s)] || fullName;
+    return fullName; // free-text name: show as entered
+  }
+
+  /* tolerant match of a stored "First L." / "First Ls" string back to a roster entry */
+  function findRoster(hr, nameStr) {
+    var list = rosterFor(hr);
+    var want = String(nameStr || "").trim();
+    if (!want) return null;
+    for (var i = 0; i < list.length; i++) {
+      if (fullOf(list[i]) === want) return list[i];
+    }
+    var sp = want.indexOf(" ");
+    if (sp > 0) {
+      var wFirst = want.slice(0, sp).toLowerCase();
+      var wStem = want.slice(sp + 1).replace(/\.$/, "").toLowerCase();
+      for (var j = 0; j < list.length; j++) {
+        if (list[j].first_name.toLowerCase() !== wFirst) continue;
+        var lStem = list[j].last_name.toLowerCase();
+        if (lStem === wStem || lStem.indexOf(wStem) === 0 || wStem.indexOf(lStem) === 0) return list[j];
+      }
+    }
+    return null;
+  }
+
+  /* ---------- state: { seats: {"<seat>": "Full Name"}, tray: ["Full Name"] } ---------- */
+  var STATES = {};
+  var UNDO = {};
+  var current = "901";
+  var sel = null; // { kind: 'desk'|'tray', seat?, name }
+
+  function seedState(hr) {
+    var snap = (window.CLASS_SEATING && window.CLASS_SEATING.snapshots || {})[hr];
+    var seats = {}, used = {}, seat = 1;
+    if (snap && snap.seats) {
+      var keys = Object.keys(snap.seats).sort(function (a, b) { return (+a) - (+b); });
+      keys.forEach(function (k) {
+        var nm = snap.seats[k];
+        if (!nm || seat > TOTAL_DESKS) return;
+        var match = findRoster(hr, nm);
+        var full = match ? fullOf(match) : nm;
+        var ukey = match ? keyOf(match) : full;
+        if (used[ukey]) return;
+        used[ukey] = true;
+        seats[String(seat++)] = full;
+      });
+    }
+    var tray = rosterFor(hr)
+      .filter(function (s) { return !used[keyOf(s)]; })
+      .map(fullOf)
+      .sort(function (a, b) { return a.localeCompare(b); });
+    return { seats: seats, tray: tray };
+  }
+
+  function loadState(hr) {
+    if (STATES[hr]) return STATES[hr];
+    var st = null;
+    try {
+      if (localStorage.getItem("r8v5_ver_" + hr) !== STORE_VER) {
+        localStorage.removeItem("r8v5_" + hr);
+      } else {
+        var raw = localStorage.getItem("r8v5_" + hr);
+        if (raw) {
+          var p = JSON.parse(raw);
+          if (p && typeof p === "object" && p.seats) st = { seats: p.seats || {}, tray: p.tray || [] };
+        }
+      }
+      localStorage.setItem("r8v5_ver_" + hr, STORE_VER);
+    } catch (e) {}
+    if (!st) st = seedState(hr);
+    STATES[hr] = st;
+    UNDO[hr] = [];
+    return st;
+  }
+
+  function saveState(hr) {
+    try {
+      localStorage.setItem("r8v5_" + hr, JSON.stringify(STATES[hr]));
+      localStorage.setItem("r8v5_ver_" + hr, STORE_VER);
+      var b = document.getElementById("saveBadge");
+      if (b) b.textContent = "\u2713 Saved " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    } catch (e) {
+      toast("Could not save to this browser (storage blocked?) — use Copy snapshot code / Download JSON.");
+    }
+  }
+
+  function commit(hr, next, msg) {
+    UNDO[hr].push(JSON.stringify(STATES[hr]));
+    if (UNDO[hr].length > 60) UNDO[hr].shift();
+    STATES[hr] = next;
+    saveState(hr);
+    sel = null;
+    render();
+    if (msg) toast(msg);
+  }
+
+  /* ---------- rendering ---------- */
+  function escHtml(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function seatedCount(hr) {
+    var st = STATES[hr], n = 0;
+    for (var k in st.seats) if (st.seats[k]) n++;
+    return n;
+  }
+
+  function renderTabs() {
+    var host = document.getElementById("tabs");
+    var html = "";
+    CLASSES.forEach(function (hr) {
+      var active = hr === current ? " active" : "";
+      html += '<button class="tab' + active + '" data-hr="' + hr + '" style="' +
+        (active ? "--group-c:" + CLASS_COLORS[hr] + ";" : "") + '">' + hr +
+        '<span class="cnt">' + seatedCount(hr) + "/" + TOTAL_DESKS + "</span></button>";
+    });
+    host.innerHTML = html;
+    host.querySelectorAll(".tab").forEach(function (t) {
+      t.addEventListener("click", function () { switchClass(this.getAttribute("data-hr")); });
+    });
+  }
+
+  function updateSpec() {
+    var parts = ROWS_V5.map(function (r) {
+      var sum = r[1].reduce(function (a, b) { return a + b; }, 0);
+      return r[0].toUpperCase() + " " + r[1].join("\u00b7") + " = " + sum;
+    });
+    document.getElementById("topSpec").innerHTML =
+      "<b>v5 layout:</b> " + parts.join(" &nbsp;\u00b7&nbsp; ") +
+      " &nbsp;\u00b7&nbsp; <b>" + TOTAL_DESKS + " desks</b> + teacher desk (row 4, right) &nbsp;\u00b7&nbsp; seats numbered front-to-back, left-to-right";
+  }
+
+  function render() {
+    var hr = current;
+    var st = loadState(hr);
+    document.documentElement.style.setProperty("--group-c", CLASS_COLORS[hr]);
+    document.documentElement.style.setProperty("--group-bg", hr === "901" ? "#f5f3ff" : "var(--card)");
+    renderTabs();
+    updateSpec();
+
+    var grid = document.getElementById("roomGrid");
+    var html = "";
+    var seatIdx = 0;
+    for (var r = 0; r < ROWS_V5.length; r++) {
+      html += '<div class="row-tag">' + escHtml(ROWS_V5[r][0]) + "<em>" + ROWS_V5[r][1].join(" \u00b7 ") + "</em></div>";
+      for (var c = 0; c < 4; c++) {
+        var size = ROWS_V5[r][1][c];
+        if (r === TEACHER_CELL.row && c === TEACHER_CELL.col) {
+          html += '<div class="cell"><div class="tdesk"><span class="t-title">Mr. Waugh</span><span class="t-sub">Teacher Desk</span></div></div>';
+          continue;
+        }
+        if (size === 0) {
+          html += '<div class="cell void"></div>';
+          continue;
+        }
+        html += '<div class="cell"><div class="cluster">';
+        for (var k = 0; k < size; k++) {
+          var sn = SEATS[seatIdx++].seat;
+          var name = st.seats[String(sn)] || "";
+          var filled = !!name;
+          var isSel = sel && sel.kind === "desk" && sel.seat === sn;
+          html += '<div class="desk ' + (filled ? "filled" : "empty") + (isSel ? " sel" : "") + '"' +
+            ' draggable="true" data-seat="' + sn + '" data-name="' + escHtml(name) + '">' +
+            '<span class="sn">#' + sn + "</span>" +
+            (filled ? '<button type="button" class="desk-act" data-act="tray" data-seat="' + sn + '" title="Move ' + escHtml(labelFor(hr, name)) + ' to tray">&times;</button>' : "") +
+            '<span class="nm" title="' + escHtml(name) + '">' + (filled ? escHtml(labelFor(hr, name)) : "Spare") + "</span>" +
+            "</div>";
+        }
+        html += "</div></div>";
+      }
+    }
+    grid.innerHTML = html;
+    wireDesks(hr);
+    renderTray(hr);
+  }
+
+  function renderTray(hr) {
+    var st = STATES[hr];
+    var host = document.getElementById("trayChips");
+    if (!st.tray.length) {
+      host.innerHTML = '<span class="tray-empty">Tray is empty — every student in ' + hr + " is seated.</span>";
+    } else {
+      var html = "";
+      st.tray.forEach(function (nm) {
+        var isSel = sel && sel.kind === "tray" && sel.name === nm;
+        html += '<span class="uchip' + (isSel ? " sel" : "") + '" draggable="true" data-name="' + escHtml(nm) + '">' +
+          "<span>" + escHtml(nm) + "</span>" +
+          '<span class="del-perm" data-delname="' + escHtml(nm) + '" title="Remove from this class list">&times;</span>' +
+          "</span>";
+      });
+      host.innerHTML = html;
+    }
+    host.querySelectorAll(".uchip").forEach(function (chip) {
+      chip.addEventListener("click", function (ev) {
+        var del = ev.target.getAttribute("data-delname");
+        if (del) {
+          ev.stopPropagation();
+          var next = clone(STATES[hr]);
+          next.tray = next.tray.filter(function (n) { return n !== del; });
+          commit(hr, next, "Removed " + del + " from the " + hr + " tray (saved).");
+          return;
+        }
+        var nm = this.getAttribute("data-name");
+        if (sel && sel.kind === "tray" && sel.name === nm) { sel = null; render(); }
+        else { sel = { kind: "tray", name: nm }; render(); toast("Selected " + nm + " — click or drop on a desk to seat them."); }
+      });
+      chip.addEventListener("dragstart", function (ev) {
+        ev.dataTransfer.setData("text/plain", JSON.stringify({ kind: "tray", name: chip.getAttribute("data-name") }));
+        ev.dataTransfer.effectAllowed = "move";
+      });
+    });
+    host.addEventListener("dragover", function (ev) { ev.preventDefault(); host.classList.add("drag-over"); });
+    host.addEventListener("dragleave", function () { host.classList.remove("drag-over"); });
+    host.addEventListener("drop", function (ev) {
+      ev.preventDefault();
+      host.classList.remove("drag-over");
+      var d = JSON.parse(ev.dataTransfer.getData("text/plain") || "null");
+      if (d) dropOnTray(hr, d);
+    });
+  }
+
+  function wireDesks(hr) {
+    document.querySelectorAll("#roomGrid .desk").forEach(function (dk) {
+      var sn = +dk.getAttribute("data-seat");
+      dk.addEventListener("dragstart", function (ev) {
+        ev.dataTransfer.setData("text/plain", JSON.stringify({ kind: "desk", seat: sn, name: STATES[hr].seats[String(sn)] || "" }));
+        ev.dataTransfer.effectAllowed = "move";
+      });
+      dk.addEventListener("dragover", function (ev) { ev.preventDefault(); dk.classList.add("drag-over"); });
+      dk.addEventListener("dragleave", function () { dk.classList.remove("drag-over"); });
+      dk.addEventListener("drop", function (ev) {
+        ev.preventDefault();
+        dk.classList.remove("drag-over");
+        var d = JSON.parse(ev.dataTransfer.getData("text/plain") || "null");
+        if (d) dropOnDesk(hr, sn, d);
+      });
+      dk.addEventListener("click", function (ev) {
+        if (ev.target.classList.contains("desk-act")) return; // handled below
+        if (sel && sel.kind === "desk" && sel.seat === sn) { sel = null; render(); return; }
+        if (sel) { applySelToDesk(hr, sn); return; }
+        if (STATES[hr].seats[String(sn)]) {
+          sel = { kind: "desk", seat: sn };
+          render();
+          toast("Selected desk #" + sn + " (" + labelFor(hr, STATES[hr].seats[String(sn)]) + ") — click another desk to swap, or the tray to unseat.");
+        } else {
+          // empty desk with nothing selected: prompt for a manual name
+          var entered = prompt("Seat a name manually in desk #" + sn + " (blank = cancel):");
+          if (entered && entered.trim()) {
+            var next = clone(STATES[hr]);
+            next.seats[String(sn)] = entered.trim();
+            commit(hr, next, "Seated " + entered.trim() + " in " + hr + " desk #" + sn + " (saved).");
+          }
+        }
+      });
+      dk.addEventListener("click", function (ev) {
+        var act = ev.target.closest(".desk-act");
+        if (!act) return;
+        ev.stopPropagation();
+        var next = clone(STATES[hr]);
+        var nm = next.seats[String(sn)];
+        delete next.seats[String(sn)];
+        if (nm) next.tray.push(nm);
+        commit(hr, next, "Moved " + labelFor(hr, nm) + " to the " + hr + " tray (saved).");
+      });
+    });
+  }
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  /* ---------- mutations ---------- */
+  function dropOnDesk(hr, seat, from) {
+    var st = STATES[hr];
+    if (from.kind === "desk" && from.seat === seat) return;
+    var next = clone(st);
+    if (from.kind === "desk") {
+      var a = String(from.seat), b = String(seat);
+      var tmp = next.seats[a] || "";
+      next.seats[a] = next.seats[b] || "";
+      next.seats[b] = tmp;
+      var na = tmp ? labelFor(hr, tmp) : "spare";
+      var nb = next.seats[a] ? labelFor(hr, next.seats[a]) : "spare";
+      commit(hr, next, "Swapped desk #" + a + " (" + na + ") with desk #" + b + " (" + nb + ") in " + hr + " (saved).");
+    } else if (from.kind === "tray") {
+      var occupant = next.seats[String(seat)] || "";
+      next.seats[String(seat)] = from.name;
+      next.tray = next.tray.filter(function (n) { return n !== from.name; });
+      if (occupant) next.tray.push(occupant);
+      commit(hr, next, "Seated " + labelFor(hr, from.name) + " in " + hr + " desk #" + seat +
+        (occupant ? " (" + labelFor(hr, occupant) + " moved to tray)" : "") + " (saved).");
+    }
+  }
+
+  function dropOnTray(hr, from) {
+    if (from.kind === "tray") return;
+    var st = STATES[hr];
+    var next = clone(st);
+    var nm = next.seats[String(from.seat)];
+    delete next.seats[String(from.seat)];
+    if (nm && next.tray.indexOf(nm) === -1) next.tray.push(nm);
+    commit(hr, next, "Moved " + (nm ? labelFor(hr, nm) : "desk #" + from.seat) + " to the " + hr + " tray (saved).");
+  }
+
+  function applySelToDesk(hr, seat) {
+    var from = sel;
+    sel = null;
+    if (from.kind === "desk") dropOnDesk(hr, seat, from);
+    else if (from.kind === "tray") dropOnDesk(hr, seat, { kind: "tray", name: from.name });
+  }
+
+  /* click a tray chip (selected) then a desk — handled via sel; also allow
+     click tray chip -> click tray background to cancel */
+  document.getElementById("trayBox").addEventListener("click", function (ev) {
+    if (ev.target.id === "trayChips" && sel) { sel = null; render(); }
+  });
+
+  function switchClass(hr) {
+    current = hr;
+    sel = null;
+    try { localStorage.setItem("r8v5_tab", hr); } catch (e) {}
+    render();
+  }
+
+  function undo(hr) {
+    var stack = UNDO[hr];
+    if (!stack || !stack.length) { toast("Nothing to undo in " + hr + "."); return; }
+    STATES[hr] = JSON.parse(stack.pop());
+    saveState(hr);
+    sel = null;
+    render();
+    toast("Undo in " + hr + " (saved).");
+  }
+
+  function clearToTray(hr) {
+    var next = clone(STATES[hr]);
+    var moved = [];
+    Object.keys(next.seats).forEach(function (k) {
+      if (next.seats[k]) {
+        moved.push(next.seats[k]);
+        if (next.tray.indexOf(next.seats[k]) === -1) next.tray.push(next.seats[k]);
+        delete next.seats[k];
+      }
+    });
+    next.tray.sort(function (a, b) { return a.localeCompare(b); });
+    commit(hr, next, "Cleared " + moved.length + " students to the " + hr + " tray (saved).");
+  }
+
+  function resetSeed(hr) {
+    if (!confirm("Reset " + hr + " to the starting plan (current snapshot order, rest in tray)? Unsaved drag-and-drop edits in this browser will be lost.")) return;
+    UNDO[hr].push(JSON.stringify(STATES[hr]));
+    STATES[hr] = seedState(hr);
+    saveState(hr);
+    sel = null;
+    render();
+    toast("Reset " + hr + " to seed plan (saved).");
+  }
+
+  /* ---------- export ---------- */
+  function snapshotCode(hr) {
+    var st = STATES[hr];
+    var lines = [];
+    lines.push('"' + hr + '": {');
+    lines.push('    updated: "' + new Date().toISOString().slice(0, 10) + '-v5",');
+    lines.push("    seats: {");
+    var keys = Object.keys(st.seats).filter(function (k) { return st.seats[k]; }).sort(function (a, b) { return (+a) - (+b); });
+    keys.forEach(function (k, i) {
+      lines.push('        "' + k + '": "' + labelFor(hr, st.seats[k]) + '"' + (i < keys.length - 1 ? "," : ""));
+    });
+    lines.push("    }");
+    lines.push("}");
+    return lines.join("\n");
+  }
+
+  function openModal(title, note, text) {
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalNote").textContent = note;
+    document.getElementById("modalText").value = text;
+    document.getElementById("modalBg").classList.add("open");
+  }
+  function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
+
+  document.getElementById("snapBtn").addEventListener("click", function () {
+    var code = "// Paste into class_seating_data.js -> snapshots. Seat numbers are v5 geometry:\n" +
+      "// Front 2-3-3-2 (1-10) · Row2 2-3-3-2 (11-20) · Row3 2-3-2 (21-27) · Row4 0-0-2-0 (28-29) + teacher desk\n" +
+      "// NOTE: Class_Startup.html's popup still renders the old 3-row blueprint — update it to v5 before relying on sp2_ mirror.\n" +
+      snapshotCode(current) + ",";
+    openModal("Snapshot code — class " + current,
+      "Paste this entry into class_seating_data.js -> CLASS_SEATING.snapshots (tracked file, travels via git). Unseated/tray students are not part of the snapshot.",
+      code);
+  });
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  document.getElementById("modalBg").addEventListener("click", function (ev) { if (ev.target === this) closeModal(); });
+  document.getElementById("modalCopy").addEventListener("click", function () {
+    var ta = document.getElementById("modalText");
+    ta.select();
+    var done = false;
+    try { done = document.execCommand("copy"); } catch (e) {}
+    if (!done && navigator.clipboard) navigator.clipboard.writeText(ta.value).catch(function () {});
+    toast(done || navigator.clipboard ? "Copied to clipboard." : "Select all + Ctrl+C to copy.");
+  });
+
+  document.getElementById("dlBtn").addEventListener("click", function () {
+    var out = { layout: "v5-dec2026", rows: ROWS_V5.map(function (r) { return r[1]; }), totalDesks: TOTAL_DESKS, classes: {} };
+    CLASSES.forEach(function (hr) {
+      var st = STATES[hr];
+      var seats = {};
+      Object.keys(st.seats).forEach(function (k) {
+        if (st.seats[k]) seats[k] = { full: st.seats[k], label: labelFor(hr, st.seats[k]) };
+      });
+      out.classes[hr] = { seats: seats, tray: st.tray.slice() };
+    });
+    var blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "room8_seating_v5_" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    toast("Downloaded JSON for all 7 classes.");
+  });
+
+  document.getElementById("undoBtn").addEventListener("click", function () { undo(current); });
+  document.getElementById("clearBtn").addEventListener("click", function () { clearToTray(current); });
+  document.getElementById("resetBtn").addEventListener("click", function () { resetSeed(current); });
+  document.getElementById("printBtn").addEventListener("click", function () { window.print(); });
+  document.getElementById("fsBtn").addEventListener("click", function () {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  });
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
+      var i = CLASSES.indexOf(current);
+      var n = ev.key === "ArrowRight" ? (i + 1) % CLASSES.length : (i + CLASSES.length - 1) % CLASSES.length;
+      switchClass(CLASSES[n]);
+    } else if (ev.key === "f" || ev.key === "F") {
+      document.getElementById("fsBtn").click();
+    } else if (ev.key === "Escape") {
+      if (document.getElementById("modalBg").classList.contains("open")) closeModal();
+      else if (sel) { sel = null; render(); }
+    }
+  });
+
+  /* ---------- init ---------- */
+  try { current = localStorage.getItem("r8v5_tab") || "901"; } catch (e) {}
+  var urlClass = new URLSearchParams(location.search).get("class");
+  if (urlClass && CLASSES.indexOf(urlClass) !== -1) current = urlClass;
+  if (CLASSES.indexOf(current) === -1) current = "901";
+  CLASSES.forEach(loadState);
+  render();
+
+  /* ---------- selftest (?selftest=1) ---------- */
+  if (location.search.indexOf("selftest=1") !== -1) {
+    var fails = [], passes = 0;
+    function ok(cond, name) { if (cond) passes++; else fails.push(name); }
+    ok(SEATS.length === 29, "29 seats");
+    ok(SEATS[0].seat === 1 && SEATS[0].row === 0 && SEATS[0].col === 0, "seat 1 at front-left");
+    ok(SEATS[9].seat === 10 && SEATS[9].row === 0 && SEATS[9].col === 3, "seat 10 end of front row");
+    ok(SEATS[10].seat === 11 && SEATS[10].row === 1 && SEATS[10].col === 0, "seat 11 starts row 2");
+    ok(SEATS[26].seat === 27 && SEATS[26].row === 2 && SEATS[26].col === 2, "seat 27 end of row 3");
+    ok(SEATS[27].seat === 28 && SEATS[27].row === 3 && SEATS[27].col === 2, "seat 28 in back row col 3");
+    ok(SEATS[28].seat === 29 && SEATS[28].row === 3 && SEATS[28].col === 2, "seat 29 last desk");
+    var rowSums = ROWS_V5.map(function (r) { return r[1].reduce(function (a, b) { return a + b; }, 0); });
+    ok(rowSums.join(",") === "10,10,7,2", "row sums 10,10,7,2");
+    CLASSES.forEach(function (hr) {
+      var st = STATES[hr];
+      var rosterN = rosterFor(hr).length;
+      ok(rosterN <= 29, hr + " roster fits (" + rosterN + ")");
+      var seated = Object.keys(st.seats).filter(function (k) { return st.seats[k]; }).length;
+      ok(seated + st.tray.length >= rosterN - 0, hr + " seated+tray covers roster (" + seated + "+" + st.tray.length + " vs " + rosterN + ")");
+      // every roster member accounted for exactly once
+      var seen = {};
+      Object.keys(st.seats).forEach(function (k) { if (st.seats[k]) seen[st.seats[k]] = (seen[st.seats[k]] || 0) + 1; });
+      st.tray.forEach(function (n) { seen[n] = (seen[n] || 0) + 1; });
+      var dup = Object.keys(seen).filter(function (n) { return seen[n] > 1; });
+      ok(dup.length === 0, hr + " no duplicate names " + dup.join(","));
+      // labels unique within class for roster members
+      var labs = {};
+      rosterFor(hr).forEach(function (s) {
+        var l = LABELS[hr][keyOf(s)];
+        labs[l] = (labs[l] || 0) + 1;
+      });
+      var dupL = Object.keys(labs).filter(function (l) { return labs[l] > 1; });
+      ok(dupL.length === 0, hr + " labels unique " + dupL.join(","));
+    });
+    // preferred name check: 903 must carry Kossy, never Blessing
+    var kossy = rosterFor("903").some(function (s) { return s.first_name === "Kossy"; });
+    ok(kossy, "903 roster uses preferred name Kossy");
+    var all = JSON.stringify(window.MASTER_ROSTER_DATA || []);
+    ok(all.indexOf("Blessing") === -1, "no 'Blessing' variant in public roster");
+    // save/load roundtrip
+    try {
+      var before = localStorage.getItem("r8v5_901");
+      STATES["901"].seats["29"] = "Selftest Probe";
+      saveState("901");
+      var re = JSON.parse(localStorage.getItem("r8v5_901"));
+      ok(re.seats["29"] === "Selftest Probe", "save/load roundtrip");
+      if (before) localStorage.setItem("r8v5_901", before); else localStorage.removeItem("r8v5_901");
+      delete STATES["901"].seats["29"];
+    } catch (e) { fails.push("save/load roundtrip threw: " + e.message); }
+    var el = document.getElementById("selftest");
+    el.classList.add("show");
+    var verdict = fails.length === 0 ? "PASS" : "FAIL";
+    el.textContent = "SELFTEST " + verdict + " — " + passes + " passed, " + fails.length + " failed" +
+      (fails.length ? "\n" + fails.join("\n") : "");
+    document.title = "SeatMapv5 selftest: " + passes + "/" + (passes + fails.length) + " " + verdict;
+  }
+})();
+</script>
+</body>
+</html>
