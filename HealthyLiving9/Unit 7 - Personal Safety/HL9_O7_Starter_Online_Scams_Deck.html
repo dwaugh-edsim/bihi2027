@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HL9 O7 Starter: Online Scams, AI Tricks, and Canadian News</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Roboto+Slab:wght@700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --text-main:#0f172a; --text-muted:#475569; --bg:#e2e8f0;
+    --accent:#1d4ed8; --teal:#0f766e; --amber:#b45309; --red:#b91c1c; --green:#15803d;
+    --line:#cbd5e1;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Inter',-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--text-main); background:var(--bg); line-height:1.42; }
+
+  .top-toolbar { position:sticky; top:0; z-index:50; background:#0f172a; color:#fff; padding:9px 18px; display:flex; align-items:center; gap:12px; }
+  .tb-title { font-family:'Roboto Slab',serif; font-weight:800; font-size:1rem; }
+  .tb-count { font-family:'JetBrains Mono',monospace; font-size:.8rem; color:#94a3b8; margin-left:auto; }
+  .progress-container { height:4px; background:#1e293b; }
+  .progress-bar-fill { height:100%; background:var(--accent); width:0; transition:width .18s ease; }
+
+  .stage { max-width:1280px; margin:14px auto 12px auto; padding:0 20px; }
+  .slide { background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 6px 22px rgba(15,23,42,.10); padding:30px 44px; display:none; min-height:515px; }
+  .slide.active { display:block; }
+
+  .slide-num { font-family:'JetBrains Mono',monospace; font-size:.78rem; font-weight:800; letter-spacing:.1em; color:var(--accent); text-transform:uppercase; margin-bottom:10px; }
+  .course-pill { font-family:'JetBrains Mono',monospace; font-size:.8rem; font-weight:800; background:#eff6ff; color:var(--accent); border:1.5px solid #bfdbfe; padding:4px 12px; border-radius:6px; letter-spacing:.08em; text-transform:uppercase; display:inline-block; margin-bottom:16px; }
+  .big { font-family:'Roboto Slab',serif; font-size:2.75rem; font-weight:900; line-height:1.12; }
+  .big-sub { font-size:1.14rem; color:var(--text-muted); font-weight:600; margin-top:10px; }
+
+  .split { display:grid; grid-template-columns:1.25fr 300px; gap:26px; align-items:center; }
+  .art { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:12px; border:2px solid var(--line); box-shadow:0 6px 18px rgba(15,23,42,.12); background:#f8fafc; display:block; }
+
+  .outcome-box { margin-top:22px; border-top:2px solid var(--line); padding-top:14px; }
+  .outcome-tag { font-family:'JetBrains Mono',monospace; font-size:.75rem; font-weight:800; letter-spacing:.08em; color:var(--accent); text-transform:uppercase; margin-bottom:4px; }
+  .outcome-text { font-size:1.05rem; color:var(--text-main); font-weight:700; }
+  .outcome-focus { font-size:.95rem; color:var(--text-muted); margin-top:4px; }
+
+  .cards { display:flex; flex-direction:column; gap:11px; margin-top:14px; }
+  .card { border:2px solid var(--line); border-left:6px solid var(--accent); border-radius:10px; padding:12px 16px; background:#f8fafc; }
+  .card.red { border-left-color:var(--red); }
+  .card.teal { border-left-color:var(--teal); }
+  .card.amber { border-left-color:var(--amber); }
+  .card h3 { font-family:'Roboto Slab',serif; font-size:1.18rem; font-weight:900; margin-bottom:3px; }
+  .card p { font-size:.98rem; color:var(--text-main); font-weight:500; }
+
+  .two-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+  .news-card { border:2px solid var(--line); border-top:6px solid var(--red); border-radius:10px; padding:16px 18px; background:#fff; }
+  .news-card.blue { border-top-color:var(--accent); }
+  .news-tag { font-family:'JetBrains Mono',monospace; font-size:.74rem; font-weight:800; color:var(--red); text-transform:uppercase; margin-bottom:5px; }
+  .news-card.blue .news-tag { color:var(--accent); }
+  .news-card h3 { font-family:'Roboto Slab',serif; font-size:1.22rem; font-weight:900; margin-bottom:6px; }
+  .news-card p { font-size:.96rem; color:var(--text-muted); font-weight:600; margin-bottom:10px; }
+  .news-link { display:inline-block; background:#eff6ff; color:var(--accent); border:1.5px solid #bfdbfe; padding:6px 12px; border-radius:7px; font-weight:800; font-size:.88rem; text-decoration:none; }
+  .news-link:hover { background:#dbeafe; }
+
+  .topic-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:14px; }
+  .topic-pill { border:2px solid var(--line); border-left:5px solid var(--teal); border-radius:9px; padding:10px 12px; background:#f8fafc; }
+  .topic-pill b { display:block; font-size:.96rem; color:var(--text-main); margin-bottom:2px; }
+  .topic-pill span { font-size:.82rem; color:var(--text-muted); font-weight:600; }
+
+  .search-box { margin-top:14px; background:#f8fafc; border:2px dashed #64748b; border-radius:10px; padding:12px 16px; }
+  .search-box h4 { font-size:.92rem; font-weight:800; margin-bottom:6px; color:#0f172a; }
+  .search-chip { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.8rem; background:#fff; border:1.5px solid #94a3b8; border-radius:6px; padding:4px 9px; margin:3px 6px 3px 0; color:#0f172a; }
+
+  .three-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-top:16px; }
+  .q-card { border:2px solid var(--line); border-top:7px solid var(--teal); border-radius:10px; padding:16px; background:#fff; }
+  .q-card .qk { font-family:'JetBrains Mono',monospace; font-size:.72rem; font-weight:800; color:var(--teal); text-transform:uppercase; margin-bottom:5px; }
+  .q-card .qt { font-family:'Roboto Slab',serif; font-size:1.22rem; font-weight:900; margin-bottom:6px; }
+  .q-card .qd { font-size:.96rem; color:var(--text-muted); font-weight:600; }
+
+  .warn-strip { margin-top:15px; background:#fef3c7; border:2px solid #f59e0b; border-radius:10px; padding:11px 16px; font-size:.95rem; font-weight:600; color:#78350f; }
+
+  .nav-foot { max-width:1280px; margin:0 auto 14px auto; padding:0 20px; display:flex; justify-content:space-between; align-items:center; gap:14px; }
+  .nav-btn { background:#fff; border:1.5px solid var(--line); border-radius:8px; padding:10px 20px; cursor:pointer; font-weight:700; font-size:.9rem; color:var(--text-main); }
+  .nav-btn:hover:not(:disabled) { background:#f1f5f9; border-color:var(--text-main); }
+  .nav-btn:disabled { opacity:.4; cursor:default; }
+  .nav-outcome { font-size:.82rem; color:var(--text-muted); font-weight:600; display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line); padding:6px 14px; border-radius:6px; }
+  .nav-outcome-tag { font-family:'JetBrains Mono',monospace; font-size:.72rem; font-weight:800; background:#eff6ff; color:var(--accent); border:1px solid #bfdbfe; padding:2px 6px; border-radius:3px; }
+
+  @media (max-width:980px) { .split, .three-grid, .two-grid, .topic-grid { grid-template-columns:1fr; } .art { max-width:240px; margin:0 auto; } }
+  @media print { .top-toolbar,.nav-foot,.progress-container { display:none; } .slide { display:block !important; page-break-after:always; box-shadow:none; min-height:auto; } }
+</style>
+</head>
+<body>
+
+<div class="top-toolbar">
+  <div class="tb-title">HL9 &middot; O7 Starter: Online Scams, AI Tricks &amp; Canadian News</div>
+  <div class="tb-count" id="count"></div>
+</div>
+<div class="progress-container"><div class="progress-bar-fill" id="prog"></div></div>
+
+<div class="stage" id="deck"></div>
+
+<div class="nav-foot">
+  <button class="nav-btn" id="prev">&larr; Back</button>
+  <div class="nav-outcome"><span class="nav-outcome-tag">HL9 O7</span> Care for personal safety &amp; prevent injury online and offline</div>
+  <button class="nav-btn" id="next">Next &rarr;</button>
+</div>
+
+<script>
+// Clean flat-editorial SVG illustrations for slides without raster files
+var SVG_PHISH = '<svg class="art" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">' +
+  '<rect width="300" height="300" fill="#fefce8"/>' +
+  '<circle cx="150" cy="150" r="115" fill="#fef3c7"/>' +
+  '<rect x="70" y="95" width="160" height="125" rx="14" fill="#0f172a"/>' +
+  '<rect x="80" y="105" width="140" height="96" rx="8" fill="#ffffff"/>' +
+  '<path d="M150 28 C150 62,150 75,150 92" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round"/>' +
+  '<path d="M150 92 C150 112,172 112,172 95 C172 86,164 84,160 89" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round"/>' +
+  '<rect x="108" y="128" width="84" height="54" rx="8" fill="#ef4444"/>' +
+  '<path d="M108 134 L150 162 L192 134" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>' +
+  '<circle cx="215" cy="195" r="34" fill="#0f766e" stroke="#ffffff" stroke-width="4"/>' +
+  '<path d="M201 186 Q207 192 212 186 M218 186 Q224 192 229 186 M204 203 Q215 212 226 203" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>' +
+  '</svg>';
+
+var SVG_DEEPFAKE = '<svg class="art" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">' +
+  '<rect width="300" height="300" fill="#eff6ff"/>' +
+  '<circle cx="150" cy="150" r="115" fill="#dbeafe"/>' +
+  '<rect x="44" y="74" width="128" height="106" rx="12" fill="#0f172a"/>' +
+  '<rect x="52" y="82" width="112" height="82" rx="6" fill="#ffffff"/>' +
+  '<circle cx="108" cy="113" r="18" fill="#94a3b8"/>' +
+  '<path d="M78 158 C78 138,138 138,138 158" fill="#94a3b8"/>' +
+  '<rect x="92" y="96" width="32" height="34" rx="10" fill="none" stroke="#ef4444" stroke-width="3" stroke-dasharray="4 3"/>' +
+  '<rect x="178" y="102" width="78" height="134" rx="14" fill="#0f172a"/>' +
+  '<rect x="185" y="114" width="64" height="104" rx="6" fill="#f8fafc"/>' +
+  '<rect x="193" y="132" width="48" height="34" rx="8" fill="#0f766e"/>' +
+  '<path d="M202 149 L207 141 L212 157 L217 138 L222 156 L227 144 L232 149" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+  '<circle cx="217" cy="192" r="14" fill="#ef4444"/>' +
+  '<path d="M210 192 L224 192" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>' +
+  '</svg>';
+
+var SVG_PRIVACY = '<svg class="art" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">' +
+  '<rect width="300" height="300" fill="#fef2f2"/>' +
+  '<circle cx="150" cy="150" r="115" fill="#fee2e2"/>' +
+  '<path d="M150 48 L226 80 L226 144 C226 198,188 232,150 250 C112 232,74 198,74 144 L74 80 Z" fill="#0f172a"/>' +
+  '<path d="M150 62 L212 88 L212 142 C212 188,180 218,150 234 C120 218,88 188,88 142 L88 88 Z" fill="#ffffff"/>' +
+  '<rect x="116" y="128" width="68" height="54" rx="10" fill="#b91c1c"/>' +
+  '<path d="M128 128 L128 110 C128 96,172 96,172 110 L172 128" fill="none" stroke="#b91c1c" stroke-width="8" stroke-linecap="round"/>' +
+  '<circle cx="150" cy="152" r="7" fill="#ffffff"/>' +
+  '<rect x="147" y="156" width="6" height="13" rx="3" fill="#ffffff"/>' +
+  '</svg>';
+
+var SVG_NEWS = '<svg class="art" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">' +
+  '<rect width="300" height="300" fill="#f0fdfa"/>' +
+  '<circle cx="150" cy="150" r="115" fill="#ccfbf1"/>' +
+  '<rect x="58" y="72" width="160" height="156" rx="12" fill="#ffffff" stroke="#0f172a" stroke-width="5"/>' +
+  '<rect x="74" y="90" width="128" height="28" rx="4" fill="#dc2626"/>' +
+  '<rect x="74" y="132" width="58" height="52" rx="6" fill="#cbd5e1"/>' +
+  '<rect x="142" y="134" width="60" height="10" rx="4" fill="#475569"/>' +
+  '<rect x="142" y="152" width="60" height="10" rx="4" fill="#94a3b8"/>' +
+  '<rect x="142" y="170" width="44" height="10" rx="4" fill="#94a3b8"/>' +
+  '<rect x="74" y="196" width="128" height="10" rx="4" fill="#94a3b8"/>' +
+  '<circle cx="212" cy="196" r="36" fill="#eff6ff" stroke="#1d4ed8" stroke-width="6"/>' +
+  '<line x1="238" y1="222" x2="262" y2="246" stroke="#1d4ed8" stroke-width="10" stroke-linecap="round"/>' +
+  '</svg>';
+
+var DECK = [
+
+  // 1 TITLE + OUTCOME
+  '<div class="slide"><div class="split">' +
+  '<div><div class="course-pill">HL9 &middot; Outcome 7 &middot; Personal Safety</div>' +
+  '<div class="big">Online Scams, AI Tricks, and What Is Really Happening</div>' +
+  '<div class="big-sub">Plain-English guide to the scams hitting phones right now, plus your Canadian news hunt.</div></div>' +
+  '<img class="art" src="assets/o7_s1_hero.jpg" alt="Smartphone surrounded by phishing hook, catfish mask, padlock, and voice wave">' +
+  '</div>' +
+  '<div class="outcome-box"><div class="outcome-tag">Outcome O7 &middot; Personal Safety &amp; Injury Prevention</div>' +
+  '<div class="outcome-text">&ldquo;Learners will investigate ways to care for one&rsquo;s personal safety and ways to prevent injury online and offline.&rdquo;</div>' +
+  '<div class="outcome-focus">Today: 1) Explain 8 key words in your own simple words &nbsp;&middot;&nbsp; 2) Find 1 real Canadian news story and report what happened.</div></div></div>',
+
+  // 2 WORDS 1 & 2: CATFISHING + PHISHING
+  '<div class="slide"><div class="slide-num">Words 1 &amp; 2 &middot; Fake People and Fake Messages</div>' +
+  '<div class="split">' +
+  '<div><div class="big" style="font-size:2.4rem;">Catfishing &amp; Phishing</div>' +
+  '<div class="cards">' +
+    '<div class="card red"><h3>1. Catfishing</h3><p>Someone makes a <b>fake profile</b> (stolen photos, fake name) to trick you into trusting them, dating them, or sending money.</p></div>' +
+    '<div class="card amber"><h3>2. Phishing</h3><p>A <b>fake text or email</b> pretending to be your bank, Canada Post, or Netflix so you click a bad link and type in your password.</p></div>' +
+    '<div class="card"><h3>How to spot both fast</h3><p>They rush you (<i>"Click right now!"</i>) or refuse a real live video call.</p></div>' +
+  '</div></div>' +
+  SVG_PHISH +
+  '</div></div>',
+
+  // 3 WORD 3: ENCRYPTION
+  '<div class="slide"><div class="slide-num">Word 3 &middot; How Your Messages Stay Private</div>' +
+  '<div class="split">' +
+  '<div><div class="big" style="font-size:2.4rem;">What Is Encryption?</div>' +
+  '<div class="cards">' +
+    '<div class="card teal"><h3>3. Encryption (Secret Scramble)</h3><p>Turning your message or password into <b>scrambled code</b> so only the person with the right key can read it. Look for the padlock on <code>https://</code> websites or iMessage/WhatsApp.</p></div>' +
+    '<div class="card"><h3>Why is AI in the news about it?</h3><p>Regular AI cannot crack strong locks today, <b>but</b> hackers use AI to guess weak passwords in seconds. Also, new quantum + AI tools may crack older locks later.</p></div>' +
+    '<div class="card amber"><h3>"Steal Now, Unlock Later"</h3><p>Hackers steal locked files today hoping future computers can open them.</p></div>' +
+  '</div></div>' +
+  '<img class="art" src="assets/o7_s4_encryption.jpg" alt="Message turning into scrambled lock symbols inside a protective tunnel">' +
+  '</div></div>',
+
+  // 4 WORDS 4 & 5: AI DEEPFAKE + AI VOICE CLONING
+  '<div class="slide"><div class="slide-num">Words 4 &amp; 5 &middot; AI Faking Faces and Voices</div>' +
+  '<div class="split">' +
+  '<div><div class="big" style="font-size:2.4rem;">AI Deepfakes &amp; Voice Cloning</div>' +
+  '<div class="cards">' +
+    '<div class="card"><h3>4. AI Deepfake</h3><p>A <b>fake photo or video</b> made by AI so a real person looks like they said or did something they never did.</p></div>' +
+    '<div class="card red"><h3>5. AI Voice Cloning</h3><p>AI copies someone&rsquo;s voice from a <b>short TikTok or voicemail</b>. Scammers use it to call grandparents pretending to be a grandkid in trouble.</p></div>' +
+    '<div class="card teal"><h3>Easy family rule</h3><p>Pick a <b>family code word</b>. If someone calls crying for money, hang up and call their real number back.</p></div>' +
+  '</div></div>' +
+  SVG_DEEPFAKE +
+  '</div></div>',
+
+  // 5 WORDS 6, 7 & 8: SEXTORTION, DATA BREACH, DOXXING
+  '<div class="slide"><div class="slide-num">Words 6, 7 &amp; 8 &middot; Privacy and Blackmail</div>' +
+  '<div class="split">' +
+  '<div><div class="big" style="font-size:2.35rem;">Sextortion, Data Breaches &amp; Doxxing</div>' +
+  '<div class="cards">' +
+    '<div class="card red"><h3>6. Sextortion</h3><p>Blackmailing someone by threatening to share <b>real or fake private photos</b> unless they pay money or send more pictures.</p></div>' +
+    '<div class="card amber"><h3>7. Data Breach</h3><p>Hackers break into a company or school computer system and steal private info (names, birthdates, emails, passwords).</p></div>' +
+    '<div class="card"><h3>8. Doxxing</h3><p>Posting someone&rsquo;s private info (home address, phone number, school) online without permission to scare or harass them.</p></div>' +
+  '</div></div>' +
+  SVG_PRIVACY +
+  '</div></div>',
+
+  // 6 REAL NEWS EXAMPLES (CBC + ZDNET)
+  '<div class="slide"><div class="slide-num">Real Stories Already in the News</div>' +
+  '<div class="big" style="font-size:2.35rem;">See How Real and Close These Tricks Look</div>' +
+  '<div class="two-grid">' +
+    '<div class="news-card">' +
+      '<div class="news-tag">CBC News (Canada) &middot; AI Deepfake Ads</div>' +
+      '<h3>AI Deepfakes Look Real and Are Scamming People</h3>' +
+      '<p>Scammers used AI video and voices of real CBC news anchors and celebrities in social media ads to trick Canadians into fake money sites. It worked because people trusted a familiar face.</p>' +
+      '<a class="news-link" href="https://www.cbc.ca/news/canada/deepfake-ai-scam-ads-1.7104225" target="_blank" rel="noopener">Open CBC News Story &rarr;</a>' +
+    '</div>' +
+    '<div class="news-card blue">' +
+      '<div class="news-tag">ZDNET Test &middot; Free AI Voice Cloning</div>' +
+      '<h3>I Cloned My Voice With Free AI and Called My Family</h3>' +
+      '<p>A writer recorded a short sample of his own voice, cloned it with free AI tools, and tested a fake scam call on relatives. You do not need a movie studio anymore; anyone can do this in minutes.</p>' +
+      '<a class="news-link" href="https://www.zdnet.com/innovation/ai-voice-cloning-scam-test-free/" target="_blank" rel="noopener">Open ZDNET Test Story &rarr;</a>' +
+    '</div>' +
+  '</div>' +
+  '<div class="warn-strip"><b>Your turn next:</b> First write all 8 words in your own simple words on Side A (no copy-paste!). Then grab a Chromebook for Side B.</div></div>',
+
+  // 7 CHROMEBOOK NEWS HUNT: PICK A TOPIC
+  '<div class="slide"><div class="slide-num">Side B &middot; Chromebook Research (Pairs / Pods)</div>' +
+  '<div class="split">' +
+  '<div><div class="big" style="font-size:2.25rem;">Pick 1 Topic &amp; Find a Real Canadian Story</div>' +
+  '<div class="topic-grid">' +
+    '<div class="topic-pill"><b>1. Voice Cloning</b><span>Grandparent / family scam</span></div>' +
+    '<div class="topic-pill"><b>2. AI Deepfakes</b><span>Fake ads or school photos</span></div>' +
+    '<div class="topic-pill"><b>3. Phishing Texts</b><span>Fake bank / Canada Post</span></div>' +
+    '<div class="topic-pill"><b>4. Catfishing</b><span>Fake online romance / money</span></div>' +
+    '<div class="topic-pill"><b>5. Sextortion</b><span>Online blackmail of teens</span></div>' +
+    '<div class="topic-pill"><b>6. Data Breach</b><span>School or store info leak</span></div>' +
+    '<div class="topic-pill"><b>7. Encryption / Passwords</b><span>AI cracking or quantum threat</span></div>' +
+    '<div class="topic-pill"><b>8. Doxxing / AirTags</b><span>Private location leaked</span></div>' +
+  '</div></div>' +
+  SVG_NEWS +
+  '</div>' +
+  '<div class="search-box"><h4>Copy one of these into Google to find a real Canadian article fast:</h4>' +
+    '<span class="search-chip">CBC News grandparent scam voice cloning</span>' +
+    '<span class="search-chip">CBC News phishing text Canada Post bank</span>' +
+    '<span class="search-chip">CBC News sextortion teen Canada RCMP</span>' +
+    '<span class="search-chip">CBC News AI deepfake high school Canada</span>' +
+    '<span class="search-chip">CBC News PowerSchool data breach Canada</span>' +
+    '<span class="search-chip">CBC News AI breaking encryption passwords</span>' +
+  '</div></div>',
+
+  // 8 WHAT TO WRITE ON SIDE B (OBVIOUS CHECKLIST)
+  '<div class="slide"><div class="slide-num">Side B &middot; Keep Your Answers Clear and Simple</div>' +
+  '<div class="big" style="font-size:2.4rem;">5 Easy Questions for Your News Story</div>' +
+  '<div class="cards">' +
+    '<div class="card"><h3>1. Topic + News Site + Year</h3><p>Use a real Canadian news site (CBC, CTV, Global, CityNews, or RCMP).</p></div>' +
+    '<div class="card teal"><h3>2. What happened?</h3><p>Tell the story in 2 or 3 plain sentences: who tricked whom, and how?</p></div>' +
+    '<div class="card amber"><h3>3. Why did the trick work?</h3><p>Circle the scammer&rsquo;s tricks on your sheet (panic, sounded real, shame, weak password) and explain why.</p></div>' +
+    '<div class="card red"><h3>4. Who was hurt, and how? + 5. How to stop it?</h3><p>Think past money: stress, fear, broken trust, stolen info. Then name 1 real habit a teen can use.</p></div>' +
+  '</div></div>',
+
+  // 9 SHARE-OUT + THE 3 TRICKS WRAP-UP
+  '<div class="slide"><div class="slide-num">Wrap-Up &middot; After Groups Share</div>' +
+  '<div class="big" style="font-size:2.4rem;">Notice the Pattern? Almost Every Scam Uses These 3 Tricks</div>' +
+  '<div class="three-grid">' +
+    '<div class="q-card"><div class="qk">Trick 1</div><div class="qt">Panic &amp; Rushing</div><p class="qd"><i>"Pay in 10 minutes or else!"</i> They want you scared so you stop thinking and do not check.</p></div>' +
+    '<div class="q-card"><div class="qk">Trick 2</div><div class="qt">Fake Trust</div><p class="qd">Acting like your bank, a news anchor, a friend, or your grandkid&rsquo;s voice.</p></div>' +
+    '<div class="q-card"><div class="qk">Trick 3</div><div class="qt">Shame &amp; Secrecy</div><p class="qd"><i>"Don&rsquo;t tell your parents."</i> Scammers win when you feel too embarrassed to ask for help.</p></div>' +
+  '</div>' +
+  '<div class="warn-strip" style="background:#eff6ff;border-color:#2563eb;color:#1e3a8a;"><b>Next class:</b> Your Canadian safety and law playbook (how to stop sextortion, AI deepfakes, and AI chatbot traps).</div></div>'
+
+];
+
+var cur = 0;
+function render() { document.getElementById('deck').innerHTML = DECK.join(''); }
+function show(i) {
+  var s = document.querySelectorAll('.slide');
+  if (i < 0) i = 0;
+  if (i >= s.length) i = s.length - 1;
+  for (var k = 0; k < s.length; k++) s[k].classList.remove('active');
+  s[i].classList.add('active');
+  cur = i;
+  document.getElementById('prog').style.width = ((i + 1) / s.length * 100) + '%';
+  document.getElementById('count').textContent = (i + 1) + ' / ' + s.length;
+  document.getElementById('prev').disabled = (i === 0);
+  document.getElementById('next').disabled = (i === s.length - 1);
+}
+function step(d) { show(cur + d); }
+document.getElementById('prev').onclick = function() { step(-1); };
+document.getElementById('next').onclick = function() { step(1); };
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+});
+render();
+show(0);
+</script>
+</body>
+</html>
