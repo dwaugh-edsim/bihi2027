@@ -1256,7 +1256,12 @@ window.Game = (function () {
   }
 
   function customerAvatar(ord) {
+    if (ord.custId && CUSTOMERS && CUSTOMERS[ord.custId]) return ord.custId;
     const s = ((ord.customer || '') + ' ' + (ord.title || '')).toLowerCase();
+    if (/andrew|903|soy|edamame/.test(s)) return 'cust_17';
+    if (/spice|curry|jordan/.test(s)) return 'cust_18';
+    if (/nadia|802|breakfast/.test(s)) return 'cust_19';
+    if (/waugh|room 8/.test(s)) return 'cust_20';
     if (/soccer|football/.test(s)) return 'cust_01';
     if (/track|runner|sprint|cross-country|athlete/.test(s)) return 'cust_02';
     if (/band|music|drum|choir/.test(s)) return 'cust_03';
@@ -1272,9 +1277,10 @@ window.Game = (function () {
     if (/global|world|cultural|intl|international|flavour/.test(s)) return 'cust_13';
     if (/basket|volley|gym|hoop/.test(s)) return 'cust_14';
     if (/audit|inspector|dietitian|trap|boss|master/.test(s)) return 'cust_15';
+    const keys = CUSTOMERS ? Object.keys(CUSTOMERS) : [];
     let h = 0;
-    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 14;
-    return 'cust_' + String(h + 1).padStart(2, '0');
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % (keys.length || 14);
+    return keys.length ? keys[h] : ('cust_' + String((h % 14) + 1).padStart(2, '0'));
   }
 
   function showTierToast(t) {
@@ -1766,7 +1772,7 @@ window.Game = (function () {
 
   function buildProgressiveQueue() {
     const t1 = shuffle(ORDERS.filter(o => ['ord_01','ord_02','ord_14','ord_25','ord_29'].includes(o.id)));
-    const t2 = shuffle(ORDERS.filter(o => ['ord_03','ord_05','ord_06','ord_08','ord_09','ord_10','ord_13','ord_20','ord_27','ord_32','ord_37','ord_38','ord_42','ord_43','ord_44'].includes(o.id)));
+    const t2 = shuffle(ORDERS.filter(o => ['ord_03','ord_05','ord_06','ord_08','ord_09','ord_10','ord_13','ord_20','ord_27','ord_32','ord_37','ord_38','ord_42','ord_43','ord_44','ord_49','ord_50'].includes(o.id)));
     const t3 = shuffle(ORDERS.filter(o => (o.preloaded && !['ord_37','ord_38','ord_42'].includes(o.id)) || ['ord_15','ord_16','ord_19','ord_23','ord_30','ord_31','ord_34'].includes(o.id)));
     const t4 = shuffle(ORDERS.filter(o => ['ord_12','ord_18','ord_22','ord_24','ord_35','ord_36','ord_47','ord_48'].includes(o.id)));
     return [].concat(t1.slice(0, 2), t2.slice(0, 3), t3.slice(0, 3), t4, t2.slice(3), t3.slice(3), t1.slice(2));
@@ -2218,7 +2224,8 @@ window.Game = (function () {
     const avId = customerAvatar(ord);
     currentCust = (CUSTOMERS && CUSTOMERS[avId]) || null;
     const av = document.getElementById('tAvatar');
-    if (av) { av.src = 'assets/customers/' + avId + '.jpg?v=20261127a'; av.alt = currentCust ? currentCust.name : ord.customer; }
+    const avFile = (currentCust && currentCust.avatar) || avId;
+    if (av) { av.src = 'assets/customers/' + avFile + '.jpg?v=20261127a'; av.alt = currentCust ? currentCust.name : ord.customer; }
     document.getElementById('tNum').textContent = (t === 4 ? 'BOSS TICKET (2x) ' : (ord.swap ? 'ONE-SWAP FIX ' : '')) + (mode === 'sprint' ? ('#' + (orderIdx + 1) + '/' + queue.length) : ('#' + (served + 1)));
     document.getElementById('tCust').textContent = currentCust ? (currentCust.name + ' \u00B7 ' + currentCust.role + ' (' + ord.customer + ')') : ord.customer;
     const prefs = document.getElementById('custPrefs');

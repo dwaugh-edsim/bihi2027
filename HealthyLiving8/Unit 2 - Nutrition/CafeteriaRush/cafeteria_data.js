@@ -700,6 +700,16 @@ window.CAFETERIA_DATA = (function () {
       id: 'ord_48', title: 'Triple-Safe Allergy Boss', customer: 'Nurse Office Lunch Table',
       brief: 'Top-tier allergy challenge! Nut-free, dairy-free, AND gluten-free with 22g+ protein, 7g+ fibre, and zero label traps.',
       rules: { minVeg: 1, minPro: 1, minGrain: 1, needWaterDrink: true, minProG: 22, minFibG: 7, maxSodDv: 25, maxSugDv: 20, reqTags: ['nut-free','dairy-free','gluten-free'], maxCaf: 0, noTraps: true }
+    },
+    {
+      id: 'ord_49', title: '903 Soy & Edamame Special', customer: 'Andrew from 903', custId: 'cust_17',
+      brief: 'Andrew from 903 wants NO meat - just soy, edamame, or plant protein! Hit 16g+ protein on a balanced vegetarian tray.',
+      rules: { minVeg: 1, minPro: 1, minGrain: 1, needWaterDrink: true, reqTags: ['vegetarian'], minProG: 16, maxSodDv: 30, maxSugDv: 25, maxCaf: 0 }
+    },
+    {
+      id: 'ord_50', title: 'Breakfast-for-Lunch Rush', customer: 'Nadia from 802', custId: 'cust_19',
+      brief: 'Breakfast-for-lunch! Build a balanced tray with 15g+ protein and 5g+ fibre (eggs, oats, yogurt, or fruit) under 20% DV sugar.',
+      rules: { minVeg: 1, minPro: 1, minGrain: 1, needWaterDrink: true, minProG: 15, minFibG: 5, maxSodDv: 25, maxSugDv: 20, maxCaf: 0 }
     }
   ];
 
@@ -823,6 +833,26 @@ window.CAFETERIA_DATA = (function () {
       name: 'Fournier', role: 'School Dietitian',
       like: { re: 'spinach|broccoli|brussels|kale', txt: 'dark greens', line: 'Dark leafy and cruciferous greens! Textbook micronutrient game!' },
       dislike: { re: 'popcorn|pretzel|seaweed', txt: 'snack food as lunch', line: 'Snack packs on a dietitian inspection tray? Come on, Chef!' }
+    },
+    cust_17: {
+      name: 'Andrew', role: '903 Soy & Edamame Fan', avatar: 'cust_04',
+      like: { re: 'soy|edamame|tofu', txt: 'soy and edamame', line: 'YES! Soy and edamame! Zero meat, pure 903 plant power!' },
+      dislike: { re: 'beef|chicken|turkey|salmon|tuna|sardine|pork|bacon|meat', txt: 'meat', line: 'Whoa, I am Andrew from 903 - no meat, just soy and edamame!' }
+    },
+    cust_18: {
+      name: 'Jordan', role: 'Spice & Curry Fan', avatar: 'cust_06',
+      like: { re: 'curry|chili|bibimbap|shawarma|salsa', txt: 'bold spices', line: 'Now THAT has some kick! Bold flavour wakes up Period 4!' },
+      dislike: { re: 'oats|rice_cake|cottage', txt: 'bland foods', line: 'Zero spice, Chef? My taste buds just fell asleep!' }
+    },
+    cust_19: {
+      name: 'Nadia', role: '802 Breakfast-for-Lunch', avatar: 'cust_07',
+      like: { re: 'egg|oats|chia|yog|berr|banana', txt: 'breakfast-for-lunch', line: 'Eggs, oats, and berries at lunch? Best meal of the day!' },
+      dislike: { re: 'tuna|sardine|smoked_salm', txt: 'tinned fish', line: 'Fish at noon when I wanted breakfast-for-lunch? Hard pass!' }
+    },
+    cust_20: {
+      name: 'Mr. Waugh', role: 'Room 8 Teacher', avatar: 'cust_10',
+      like: { re: 'salmon|avocado|edamame|diet_coke_fish', txt: 'brain fuel', line: 'Solid nutrition! Ready to teach five more periods without a crash!' },
+      dislike: { re: 'donut|soda|energy|icedcoffee|d_diet_coke', txt: 'sugar & caffeine traps', line: 'Nice try! Room 8 teachers read the Nutrition Facts label first!' }
     }
   };
 
