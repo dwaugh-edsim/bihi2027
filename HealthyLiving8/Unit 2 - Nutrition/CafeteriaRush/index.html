@@ -342,6 +342,19 @@
     border:2px solid var(--bad); background:#fff; flex-shrink:0;
   }
   .curveball-bar b { font-family:'JetBrains Mono',monospace; font-size:.73rem; text-transform:uppercase; display:block; margin-bottom:2px; }
+  .allergy-bar {
+    display:none; background:linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
+    border:2px solid #d97706; border-radius:12px;
+    padding:7px 12px; font-size:.81rem; font-weight:700; color:#78350f;
+    box-shadow:0 3px 10px rgba(217,119,6,0.18); align-items:center; gap:10px;
+  }
+  .allergy-bar.show { display:flex; }
+  .allergy-ico {
+    width:38px; height:38px; border-radius:10px; background:#d97706; color:#fff;
+    font-family:'JetBrains Mono',monospace; font-weight:900; font-size:.95rem;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .allergy-bar b { font-family:'JetBrains Mono',monospace; font-size:.73rem; text-transform:uppercase; display:block; margin-bottom:2px; }
 
   .ticket {
     background:#fffdf0; border:2px solid #18181b; border-top:6px solid #f59e0b; border-radius:12px;
@@ -788,7 +801,7 @@
         <button class="mode-btn practice" onclick="Game.start('practice')">
           <div class="m-tag">No Timer &middot; All 42 Orders</div>
           <h3>Practice Kitchen</h3>
-          <p>Read labels and test swaps at your own pace with zero clock pressure and no restock locks.</p>
+          <p>Read labels and test swaps at your own pace with zero clock pressure. Saves skills &amp; Audit, not timed leaderboard score.</p>
           <span class="mode-go">Open Kitchen &rarr;</span>
         </button>
       </div>
@@ -822,6 +835,7 @@
     <button class="hud-btn" id="muteBtn" onclick="Game.toggleMute()">SFX: ON</button>
     <button class="hud-btn" onclick="Game.openGuide()">? Guide</button>
     <button class="hud-btn" onclick="Game.skipOrder()">Skip (-50)</button>
+    <button class="hud-btn" id="bootBtn" style="background:#fee2e2;color:#991b1b;border:1.5px solid #ef4444;font-weight:900;" onclick="Game.bootCustomer()" title="Kick this customer out of the cafeteria (-150 PTS, max 2 per shift)">Boot (-150 | 2 left)</button>
     <button class="hud-btn" onclick="Game.confirmEnd()">End Shift</button>
   </div>
 
@@ -830,6 +844,7 @@
     <div class="left-col">
       <div class="coach-bar" id="coachBar"></div>
       <div class="curveball-bar" id="cbBar"></div>
+      <div class="allergy-bar" id="allergyBar"></div>
 
       <div class="ticket" id="ticketCard">
         <div class="ticket-row">
@@ -1052,7 +1067,7 @@ window.Game = (function () {
   const VAULT_URL    = 'https://script.google.com/macros/s/AKfycbzhCVthh1eWPNo2apOZPTJPhMDVcyL7Q7PrSxIlhiEbauTbXnEJBJcUCSAnPg2X4cZi/exec';
   const TASK_NAME    = 'HL8-Cafeteria-Rush';
 
-  const { FOODS, ORDERS, CURVEBALLS, INSPECTOR_QUIZ, NUTRITION_TIPS, CUSTOMERS } = window.CAFETERIA_DATA;
+  const { FOODS, ORDERS, CURVEBALLS, ALLERGIES, INSPECTOR_QUIZ, NUTRITION_TIPS, CUSTOMERS } = window.CAFETERIA_DATA;
   const foodById = {};
   FOODS.forEach(f => { foodById[f.id] = f; });
   const orderById = {};
@@ -1061,6 +1076,7 @@ window.Game = (function () {
   const CP_KEY = 'r8_caf_rush_cp';
   const BEST_KEY = 'r8_caf_rush_best';
   const CAREER_KEY = 'r8_caf_rush_career';
+  const GUEST_PROF_KEY = 'r8_caf_rush_guest_profile';
   const CHECKPOINT_MAX_AGE_MS = 3 * 60 * 60 * 1000;
 
   // Purge any legacy shared-Chromebook localStorage keys
@@ -1076,12 +1092,19 @@ window.Game = (function () {
   let identity = null;
   let popupRef = null;
   let profile = { section:'', bestScore:0, bestRank:'Prep Cook', maxTier:1, totalServed:0, shifts:0, bestStreak:0, trapsCaught:0, quizRight:0, quizTotal:0, fails:0, checkpoint:null, career:defaultCareer() };
+  try {
+    const rawGp = sessionStorage.getItem(GUEST_PROF_KEY);
+    if (rawGp) {
+      const gp = JSON.parse(rawGp);
+      if (gp && typeof gp === 'object') profile = Object.assign(profile, gp);
+    }
+  } catch (e) {}
 
   let mode = 'rush', chefName = 'Chef';
   let queue = [], orderIdx = 0, tray = [], lastTrayIds = new Set();
   let score = 0, streak = 0, bestStreak = 0, served = 0, fails = 0, trapsCaught = 0;
   let quizRight = 0, quizTotal = 0, quizPool = [];
-  let activeCurveball = null, secLeft = 300, timerInt = null, orderStartMs = 0, lastTierSeen = 1;
+  let activeCurveball = null, activeAllergy = null, secLeft = 300, timerInt = null, orderStartMs = 0, lastTierSeen = 1, bootsLeft = 2;
   let activeCat = 'all', activeTags = new Set();
   let uiBound = false;
   let serveLock = false;
@@ -1398,17 +1421,66 @@ window.Game = (function () {
     refreshInspectionUi();
   }
 
+  function mergeGuestIntoProfile(guest, remote) {
+    const g = guest || {}, r = remote || {};
+    const out = Object.assign({}, r, g);
+    out.bestScore = Math.max(g.bestScore || 0, r.bestScore || 0);
+    out.bestRank = getRank(out.bestScore);
+    out.maxTier = Math.max(g.maxTier || 1, r.maxTier || 1);
+    out.totalServed = Math.max(g.totalServed || 0, r.totalServed || 0);
+    out.shifts = Math.max(g.shifts || 0, r.shifts || 0);
+    out.bestStreak = Math.max(g.bestStreak || 0, r.bestStreak || 0);
+    out.trapsCaught = Math.max(g.trapsCaught || 0, r.trapsCaught || 0);
+    out.quizRight = Math.max(g.quizRight || 0, r.quizRight || 0);
+    out.quizTotal = Math.max(g.quizTotal || 0, r.quizTotal || 0);
+    out.fails = Math.max(g.fails || 0, r.fails || 0);
+    if (r.co2Inspection && r.co2Inspection.done && !(g.co2Inspection && g.co2Inspection.done)) {
+      out.co2Inspection = r.co2Inspection;
+    }
+    const gSk = g.co2Skills || {}, rSk = r.co2Skills || {};
+    const mergedSk = {};
+    ['foodGuide','dvRule','labelTraps','nutrientDense'].forEach(k => {
+      const a = gSk[k] || { r:0, t:0 }, b = rSk[k] || { r:0, t:0 };
+      mergedSk[k] = (a.t || 0) >= (b.t || 0) ? a : b;
+    });
+    out.co2Skills = mergedSk;
+    const gc = g.career || defaultCareer(), rc = r.career || defaultCareer();
+    out.career = {
+      xp: Math.max(gc.xp || 0, rc.xp || 0),
+      shifts: Math.max(gc.shifts || 0, rc.shifts || 0),
+      traps: Math.max(gc.traps || 0, rc.traps || 0),
+      detectives: Math.max(gc.detectives || 0, rc.detectives || 0),
+      showdowns: Math.max(gc.showdowns || 0, rc.showdowns || 0),
+      likes: Math.max(gc.likes || 0, rc.likes || 0),
+      foods: Array.from(new Set([].concat(rc.foods || [], gc.foods || []))),
+      globals: Array.from(new Set([].concat(rc.globals || [], gc.globals || []))),
+      trophies: Object.assign({}, rc.trophies || {}, gc.trophies || {})
+    };
+    return out;
+  }
+
   function setIdentity(idObj) {
     identity = idObj;
+    ensureCo2Skills();
+    ensureCareer();
+    const guestSnap = JSON.parse(JSON.stringify(profile));
+    if (mode !== 'practice') {
+      guestSnap.bestScore = Math.max(guestSnap.bestScore || 0, score || 0);
+      guestSnap.bestStreak = Math.max(guestSnap.bestStreak || 0, bestStreak || 0);
+    }
+    guestSnap.totalServed = Math.max(guestSnap.totalServed || 0, served || 0);
+    guestSnap.maxTier = Math.max(guestSnap.maxTier || 1, currentTier());
+    guestSnap.quizRight = Math.max(guestSnap.quizRight || 0, quizRight || 0);
+    guestSnap.quizTotal = Math.max(guestSnap.quizTotal || 0, quizTotal || 0);
+    const hasGuestProgress = (guestSnap.bestScore > 0 || guestSnap.totalServed > 0 || (guestSnap.co2Inspection && guestSnap.co2Inspection.done) || ((guestSnap.career && guestSnap.career.xp) || 0) > 0);
     document.getElementById('authStatus').textContent = 'Signed in: ' + idObj.email;
     document.getElementById('signInBtn').textContent = 'Signed In';
     fetch(VAULT_URL, {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'load_assignment', email: identity.email, ts: identity.ts, sig: identity.sig, task: TASK_NAME })
     }).then(r => r.json()).then(j => {
-      if (j && j.found && j.data) {
-        profile = Object.assign(profile, j.data);
-      }
+      const remoteData = (j && j.found && j.data) ? j.data : {};
+      profile = mergeGuestIntoProfile(guestSnap, remoteData);
       const autoSec = normalizeSection(profile.section || (j && (j.rosterSection || j.section)));
       if (autoSec) {
         profile.section = autoSec;
@@ -1416,13 +1488,20 @@ window.Game = (function () {
       }
       applyGradeBranding();
       ensureCareer();
+      if (hasGuestProgress) {
+        saveToVault();
+        try { sessionStorage.removeItem(GUEST_PROF_KEY); } catch (e) {}
+        document.getElementById('authStatus').textContent = 'Signed in: ' + idObj.email + ' (local scores synced!)';
+      }
       renderBestStrip();
       renderChefCard();
       showContinue();
       loadClassBoard('startClassLb');
     }).catch(() => {
+      profile = guestSnap;
       applyGradeBranding();
       ensureCareer();
+      if (hasGuestProgress) saveToVault();
       renderBestStrip();
       renderChefCard();
       showContinue();
@@ -1597,20 +1676,26 @@ window.Game = (function () {
   }
 
   function saveToVault() {
-    if (TRY_MODE || !identity) return;
+    if (TRY_MODE) return;
     const sec = normalizeSection(document.getElementById('secSel').value || profile.section || '');
     profile.section = sec;
-    profile.bestScore = Math.max(profile.bestScore || 0, score);
-    profile.bestRank = getRank(profile.bestScore);
+    if (mode !== 'practice') {
+      profile.bestScore = Math.max(profile.bestScore || 0, score);
+      profile.bestRank = getRank(profile.bestScore);
+      profile.bestStreak = Math.max(profile.bestStreak || 0, bestStreak);
+    }
     profile.maxTier = Math.max(profile.maxTier || 1, currentTier());
     profile.totalServed = Math.max(profile.totalServed || 0, served);
-    profile.bestStreak = Math.max(profile.bestStreak || 0, bestStreak);
     profile.trapsCaught = Math.max(profile.trapsCaught || 0, trapsCaught);
     profile.quizRight = Math.max(profile.quizRight || 0, quizRight);
     profile.quizTotal = Math.max(profile.quizTotal || 0, quizTotal);
     profile.fails = fails;
     ensureCo2Skills();
     ensureCareer();
+    if (!identity) {
+      try { sessionStorage.setItem(GUEST_PROF_KEY, JSON.stringify(profile)); } catch (e) {}
+      return;
+    }
     const syncEl = document.getElementById('hSync');
     syncEl.textContent = 'SAVING...'; syncEl.className = 'hud-chip sync';
     const auditTag = (profile.co2Inspection && profile.co2Inspection.done) ? (', ' + outcomeTag() + ' Audit DONE') : '';
@@ -1681,9 +1766,9 @@ window.Game = (function () {
 
   function buildProgressiveQueue() {
     const t1 = shuffle(ORDERS.filter(o => ['ord_01','ord_02','ord_14','ord_25','ord_29'].includes(o.id)));
-    const t2 = shuffle(ORDERS.filter(o => ['ord_03','ord_05','ord_06','ord_08','ord_09','ord_10','ord_13','ord_20','ord_27','ord_32','ord_37','ord_38','ord_42'].includes(o.id)));
+    const t2 = shuffle(ORDERS.filter(o => ['ord_03','ord_05','ord_06','ord_08','ord_09','ord_10','ord_13','ord_20','ord_27','ord_32','ord_37','ord_38','ord_42','ord_43','ord_44'].includes(o.id)));
     const t3 = shuffle(ORDERS.filter(o => (o.preloaded && !['ord_37','ord_38','ord_42'].includes(o.id)) || ['ord_15','ord_16','ord_19','ord_23','ord_30','ord_31','ord_34'].includes(o.id)));
-    const t4 = shuffle(ORDERS.filter(o => ['ord_12','ord_18','ord_22','ord_24','ord_35','ord_36'].includes(o.id)));
+    const t4 = shuffle(ORDERS.filter(o => ['ord_12','ord_18','ord_22','ord_24','ord_35','ord_36','ord_47','ord_48'].includes(o.id)));
     return [].concat(t1.slice(0, 2), t2.slice(0, 3), t3.slice(0, 3), t4, t2.slice(3), t3.slice(3), t1.slice(2));
   }
 
@@ -1866,7 +1951,7 @@ window.Game = (function () {
     if (mode === 'sprint') queue = queue.slice(0, 10);
     quizPool = shuffle(INSPECTOR_QUIZ);
     duelPool = shuffle(LABEL_DUELS.filter(d => foodById[d.a] && foodById[d.b]));
-    orderIdx = 0; score = 0; streak = 0; bestStreak = 0; served = 0; fails = 0; trapsCaught = 0; lastTierSeen = 1;
+    orderIdx = 0; score = 0; streak = 0; bestStreak = 0; served = 0; fails = 0; trapsCaught = 0; lastTierSeen = 1; bootsLeft = 2;
     quizRight = 0; quizTotal = 0; lastTrayIds = new Set(); complaints = 0; feverActive = false; patienceMax = 45; patienceSec = 45;
     serveLock = false; miniIdx = 0; shiftSwapEarned = false; shiftEarnedTrophies = [];
     shiftStartLevel = levelFromXp(ensureCareer().xp);
@@ -1879,6 +1964,7 @@ window.Game = (function () {
     document.getElementById('endScreen').style.display = 'none';
     document.getElementById('gameScreen').style.display = 'flex';
     document.getElementById('hSync').textContent = identity ? 'VAULT READY' : 'LOCAL';
+    updateBootBtn();
 
     secLeft = mode === 'rush' ? 300 : 0;
     beginClock();
@@ -1954,7 +2040,9 @@ window.Game = (function () {
         section: document.getElementById('secSel').value || '',
         trayIds: tray.map(f => f.id),
         lastTrayIds: Array.from(lastTrayIds),
-        curveballId: activeCurveball ? activeCurveball.id : null
+        bootsLeft,
+        curveballId: activeCurveball ? activeCurveball.id : null,
+        allergyId: activeAllergy ? activeAllergy.id : null
       };
       sessionStorage.setItem(CP_KEY, JSON.stringify(cp));
       if (identity) profile.checkpoint = cp;
@@ -2015,7 +2103,9 @@ window.Game = (function () {
     lastTierSeen = currentTier();
     tray = (cp.trayIds || []).map(id => foodById[id]).filter(Boolean);
     lastTrayIds = new Set(cp.lastTrayIds || []);
+    bootsLeft = cp.bootsLeft != null ? cp.bootsLeft : 2;
     activeCurveball = cp.curveballId ? (CURVEBALLS.find(c => c.id === cp.curveballId) || null) : null;
+    activeAllergy = cp.allergyId && ALLERGIES ? (ALLERGIES.find(a => a.id === cp.allergyId) || null) : null;
     secLeft = Math.max(1, cp.secLeft || 1);
 
     document.getElementById('startScreen').style.display = 'none';
@@ -2023,6 +2113,7 @@ window.Game = (function () {
     document.getElementById('gameScreen').style.display = 'flex';
     document.getElementById('gameScreen').classList.toggle('fever', feverActive);
     document.getElementById('hSync').textContent = identity ? 'VAULT READY' : 'LOCAL';
+    updateBootBtn();
 
     beginClock();
     if (!uiBound) {
@@ -2079,10 +2170,14 @@ window.Game = (function () {
     const t = currentTier();
 
     // Activate a Supply Shortage Curveball on Tier 3+ (every 2nd non-preloaded ticket)
+    // or a Live Allergy Alert on Tier 2+ when no curveball/reqTags is active
     if (!opts.keepCurveball) {
       activeCurveball = null;
+      activeAllergy = null;
       if (t >= 3 && !ord.preloaded && orderIdx % 2 === 1) {
         activeCurveball = CURVEBALLS[Math.floor(Math.random() * CURVEBALLS.length)];
+      } else if (t >= 2 && !ord.preloaded && !(ord.rules && (ord.rules.reqTags || ord.rules.reqTag)) && ALLERGIES && ALLERGIES.length && (orderIdx % 3 === 2 || Math.random() < 0.3)) {
+        activeAllergy = ALLERGIES[Math.floor(Math.random() * ALLERGIES.length)];
       }
     }
     const cbBar = document.getElementById('cbBar');
@@ -2092,6 +2187,16 @@ window.Game = (function () {
     } else {
       cbBar.className = 'curveball-bar';
       cbBar.innerHTML = '';
+    }
+    const alBar = document.getElementById('allergyBar');
+    if (alBar) {
+      if (activeAllergy) {
+        alBar.className = 'allergy-bar show';
+        alBar.innerHTML = '<div class="allergy-ico">!</div><div><b>ALLERGY CHALLENGE (+75 PTS): ' + activeAllergy.title + '</b>' + activeAllergy.msg + '</div>';
+      } else {
+        alBar.className = 'allergy-bar';
+        alBar.innerHTML = '';
+      }
     }
 
     if (!opts.keepTray) tray = (ord.preloaded || []).map(id => foodById[id]).filter(Boolean);
@@ -2238,7 +2343,8 @@ window.Game = (function () {
       checks.push({ lbl: r.needAnyTag.toUpperCase() + ' DISH', ok: hasAny, failMsg: 'Include at least 1 ' + r.needAnyTag + ' dish (use the Global filter!).' });
     }
 
-    const reqTags = r.reqTags ? r.reqTags : (r.reqTag ? [r.reqTag] : []);
+    const baseReq = r.reqTags ? r.reqTags : (r.reqTag ? [r.reqTag] : []);
+    const reqTags = activeAllergy && !baseReq.includes(activeAllergy.tag) ? baseReq.concat([activeAllergy.tag]) : baseReq;
     reqTags.forEach(tag => {
       const badItem = tray.find(f => !f.tags.includes(tag));
       checks.push({ lbl: tag.toUpperCase(), ok: tray.length > 0 && !badItem, failMsg: badItem ? (badItem.name + ' is NOT ' + tag + '!') : ('Tray must be ' + tag + '.') });
@@ -2398,8 +2504,9 @@ window.Game = (function () {
       const speedBonus = mode === 'practice' ? 0 : (patienceSec >= patienceMax / 2 ? 80 : patienceSec > 0 ? 40 : 0);
       const late = mode !== 'practice' && patienceSec === 0;
       const swapBonus = surgicalSwap ? 100 : 0;
+      const allergyBonus = activeAllergy ? (activeAllergy.bonus || 75) : 0;
       const tasteAdj = complained ? -75 : taste.bonus;
-      let pts = Math.max(50, Math.round((200 + speedBonus + swapBonus + tasteAdj) * mult * bossMult));
+      let pts = Math.max(50, Math.round((200 + speedBonus + swapBonus + allergyBonus + tasteAdj) * mult * bossMult));
       if (late) pts = Math.max(50, Math.round(pts * 0.85));
       score += pts;
       lastTrayIds = new Set(tray.map(f => f.id));
@@ -2421,6 +2528,7 @@ window.Game = (function () {
         fb.textContent = (taste.stars >= 5 ? '5-STAR CHEF\'S KISS! +' : (taste.stars === 4 ? '4-STAR TASTY! +' : '3 STARS! +')) + pts + ' PTS' +
           (taste.bonus ? ' (+' + taste.bonus + ' TASTE!)' : '') +
           (surgicalSwap ? ' (SURGICAL SWAP +100!)' : '') +
+          (allergyBonus ? ' (ALLERGY SAFE +' + allergyBonus + '!)' : '') +
           (late ? ' (Late -15%)' : '') +
           (streak === 3 && mode === 'rush' ? ' (FEVER +15s!)' : '') +
           (bossMult === 2 ? ' (BOSS 2x!)' : '') + ' | Streak x' + mult + tip;
@@ -2681,6 +2789,51 @@ window.Game = (function () {
     loadOrder();
   }
 
+  function updateBootBtn() {
+    const b = document.getElementById('bootBtn');
+    if (!b) return;
+    b.disabled = bootsLeft <= 0;
+    b.textContent = bootsLeft > 0 ? ('Boot (-150 | ' + bootsLeft + ' left)') : 'Boot (0 left)';
+    b.style.opacity = bootsLeft > 0 ? '1' : '0.45';
+  }
+
+  function bootCustomer() {
+    if (serveLock || modalOpen() || bootsLeft <= 0) return;
+    const ord = queue[orderIdx];
+    const who = currentCust ? currentCust.name : (ord ? ord.customer : 'Customer');
+    const whines = [
+      'WHAT?! You cannot kick ME out! I waited in line for 10 minutes! I am telling Principal MacLeod!',
+      'Seriously?! Fine, I will go eat in the hallway! Worst cafeteria service EVER!',
+      'Unbelievable! All I wanted was a balanced lunch and you BOUNCED me?!',
+      'Hey! That violates the Student Council Lunch Charter! Expect a formal complaint!'
+    ];
+    const line = whines[Math.floor(Math.random() * whines.length)];
+    bootsLeft--;
+    score = Math.max(0, score - 150);
+    streak = 0;
+    feverActive = false;
+    serveLock = true;
+    document.getElementById('gameScreen').classList.remove('fever');
+    sfx('fail');
+    updateHud();
+    updateBootBtn();
+    saveCheckpoint();
+    const cb = document.getElementById('custBubble'), cq = document.getElementById('custQuote');
+    if (cb && cq) {
+      cb.className = 'cust-bubble mad';
+      cq.textContent = who + ': "' + line + '"';
+    }
+    const fb = document.getElementById('fbBanner');
+    if (fb) {
+      fb.className = 'feedback-banner show fail';
+      fb.textContent = 'BOOTED OUT! ' + who + ': "' + line + '" (-150 PTS, streak reset, ' + bootsLeft + ' boot' + (bootsLeft === 1 ? '' : 's') + ' left)';
+    }
+    setTimeout(() => {
+      orderIdx++;
+      loadOrder();
+    }, 1350);
+  }
+
   function skipOrder() {
     if (serveLock || modalOpen()) return;
     score = Math.max(0, score - 50); streak = 0; orderIdx++; saveCheckpoint(); loadOrder();
@@ -2703,6 +2856,13 @@ window.Game = (function () {
     const f = foodById[id];
     if (!f) return;
     const dn = dietitianNote(f);
+    const contains = [];
+    if (!f.tags.includes('nut-free')) contains.push('Peanuts / Tree Nuts');
+    if (!f.tags.includes('dairy-free')) contains.push('Dairy');
+    if (!f.tags.includes('gluten-free')) contains.push('Wheat / Gluten');
+    const allergyHtml = contains.length
+      ? '<div class="nf-diet warn"><b>ALLERGEN ALERT:</b> Contains ' + contains.join(', ') + '.</div>'
+      : '<div class="nf-diet"><b>Allergen Check:</b> Nut-Free, Dairy-Free, and Gluten-Free.</div>';
     document.getElementById('nfBody').innerHTML =
       '<div class="nf-title-row"><img class="nf-ico" src="assets/foods/' + f.id + '.jpg" alt="' + f.name + '"><div class="nf-title">' + f.name + '</div></div>' +
       '<div class="nf-serv"><span>Serving: ' + f.serving + '</span><span>Cost: $' + f.cost.toFixed(2) + '</span></div>' +
@@ -2714,6 +2874,7 @@ window.Game = (function () {
       '<div class="nf-row"><span>Saturated Fat</span><span class="dv-tag ' + dvClass(f.satDv) + '">' + f.satDv + '% DV</span></div>' +
       (f.caf ? '<div class="nf-row"><span>Caffeine</span><span class="dv-tag dv-high">' + f.caf + ' mg</span></div>' : '') +
       '<div class="nf-ing"><b>Ingredients (by weight):</b> ' + f.ing + '</div>' +
+      allergyHtml +
       '<div class="nf-diet' + (dn.warn ? ' warn' : '') + '">' + dn.txt + '</div>' +
       '<div class="nf-tags">' + f.tags.filter(t => t !== 'trap').map(t => '<span class="nf-tag">' + t + '</span>').join('') + '</div>' +
       '<div class="nf-actions">' +
@@ -2810,7 +2971,7 @@ window.Game = (function () {
   renderChefCard();
   loadClassBoard('startClassLb');
 
-  const api = { signIn, start, resume, confirmEnd, cardTap, setCat, toggleTag, dragStart, addToTray, removeFromTray, clearTray, serve, skipOrder, openLabel, closeLabel, openGuide, closeGuide, openInspection, closeInspection, submitInspection, answerQuiz, closeQuiz, answerDuel, closeDuel, openLabelDetective, revealDetectiveHint, answerDetective, closeDetective, toggleMute, finish };
+  const api = { signIn, start, resume, confirmEnd, cardTap, setCat, toggleTag, dragStart, addToTray, removeFromTray, clearTray, serve, skipOrder, bootCustomer, openLabel, closeLabel, openGuide, closeGuide, openInspection, closeInspection, submitInspection, answerQuiz, closeQuiz, answerDuel, closeDuel, openLabelDetective, revealDetectiveHint, answerDetective, closeDetective, toggleMute, finish };
   if (new URLSearchParams(location.search).get('debug') === '1') {
     api._debug = {
       forceOrder(id) {

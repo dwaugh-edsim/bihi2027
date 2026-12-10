@@ -283,6 +283,10 @@ window.CAFETERIA_DATA = (function () {
       ['nut-free','vegetarian','dairy-free','gluten-free','trap'],
       'Carbonated water, glucose-fructose, caramel colour, phosphoric acid, caffeine.',
       '39% DV added sugar with zero nutrients.'),
+    F('d_diet_coke', 'Diet Coke (355 mL)', '🥤', 'drink', 'drink', 1.25, '355 mL', 0, 0, 0, 0, 0, 40, 2, 0, 46,
+      ['nut-free','vegetarian','dairy-free','gluten-free','trap'],
+      'Carbonated water, caramel colour, aspartame, phosphoric acid, potassium benzoate, natural flavour, citric acid, caffeine (46 mg).',
+      'Zero-sugar trap: 0 g sugar looks healthy, but it packs 46 mg caffeine (fails 0-caffeine tickets) and zero nutrients!'),
 
     // ================= SNACKS & SIDES (10) =================
     F('s_granola', 'Chewy "Oat & Honey" Granola Bar', '🍫', 'side', 'side', 1.00, '1 bar (35 g)', 160, 2, 1, 14, 14, 115, 5, 15, 0,
@@ -659,7 +663,47 @@ window.CAFETERIA_DATA = (function () {
       preloaded: ['v_carrots', 'm_salmon_poke', 'g_oats', 'd_water'],
       brief: 'This tray is ONE item away from perfect, but the $3.25 poke bowl pushes the total over the $4.00 budget! Yank it and swap in one affordable protein for +100 Surgical Swap!',
       rules: { minVeg: 1, minPro: 1, minGrain: 1, needWaterDrink: true, minProG: 15, maxBudget: 4.00, maxSodDv: 30, maxSugDv: 25, maxCaf: 0 }
+    },
+    {
+      id: 'ord_43', title: 'Dairy-Free Lunchbox', customer: 'Dairy Allergy Student',
+      brief: 'Strict dairy allergy! Build a balanced plate with 18g+ protein and zero milk, yogurt, cheese, kefir, or creamy sauces.',
+      rules: { minVeg: 1, minPro: 1, minGrain: 1, needWaterDrink: true, minProG: 18, maxSodDv: 30, maxSugDv: 25, reqTags: ['dairy-free'], maxCaf: 0 }
+    },
+    {
+      id: 'ord_44', title: 'Celiac-Safe Plate', customer: 'Gluten-Free Student',
+      brief: 'Celiac-safe ticket! Zero wheat, barley, rye, or breaded foods. Hit 18g+ protein and 6g+ fibre using gluten-free whole grains like brown rice, quinoa, or oats.',
+      rules: { minVeg: 1, minPro: 1, minGrain: 1, needWaterDrink: true, minProG: 18, minFibG: 6, maxSodDv: 30, maxSugDv: 25, reqTags: ['gluten-free'], maxCaf: 0 }
+    },
+    {
+      id: 'ord_45', title: 'One-Swap Fix: Hidden Dairy Alert', customer: 'Dairy Allergy Table',
+      swap: true,
+      preloaded: ['v_berries', 'p_greek', 'g_oats', 'd_water'],
+      brief: 'This tray is ONE item away from safe! Greek yogurt contains dairy. Yank it and swap in a dairy-free protein for +100 Surgical Swap!',
+      rules: { minVeg: 1, minPro: 1, minGrain: 1, needWaterDrink: true, minProG: 15, maxSodDv: 30, maxSugDv: 25, reqTags: ['dairy-free'], maxCaf: 0 }
+    },
+    {
+      id: 'ord_46', title: 'One-Swap Fix: Hidden Gluten Alert', customer: 'Celiac Allergy Table',
+      swap: true,
+      preloaded: ['v_broccoli', 'p_salmon', 'g_ww_pasta', 'd_water'],
+      brief: 'This tray is ONE item away from safe! Whole wheat pasta contains gluten. Yank it and swap in a gluten-free whole grain for +100 Surgical Swap!',
+      rules: { minVeg: 1, minPro: 1, minGrain: 1, needWaterDrink: true, minProG: 20, maxSodDv: 30, maxSugDv: 25, reqTags: ['gluten-free'], maxCaf: 0 }
+    },
+    {
+      id: 'ord_47', title: 'Double Allergy Boss: Nut & Dairy Free', customer: 'Allergy-Safe Athlete',
+      brief: 'Double allergy check! Must be BOTH nut-free AND dairy-free with 24g+ protein, 8g+ fibre, and zero label traps.',
+      rules: { minVeg: 1, minPro: 1, minGrain: 1, needWaterDrink: true, minProG: 24, minFibG: 8, maxSodDv: 25, maxSugDv: 20, reqTags: ['nut-free','dairy-free'], maxCaf: 0, noTraps: true }
+    },
+    {
+      id: 'ord_48', title: 'Triple-Safe Allergy Boss', customer: 'Nurse Office Lunch Table',
+      brief: 'Top-tier allergy challenge! Nut-free, dairy-free, AND gluten-free with 22g+ protein, 7g+ fibre, and zero label traps.',
+      rules: { minVeg: 1, minPro: 1, minGrain: 1, needWaterDrink: true, minProG: 22, minFibG: 7, maxSodDv: 25, maxSugDv: 20, reqTags: ['nut-free','dairy-free','gluten-free'], maxCaf: 0, noTraps: true }
     }
+  ];
+
+  const ALLERGIES = [
+    { id:'al_nut', tag:'nut-free', title:'Severe Peanut & Tree-Nut Allergy!', msg:'No peanuts, almonds, or nut-containing bars on this tray. Check ingredients!', bonus:75 },
+    { id:'al_dairy', tag:'dairy-free', title:'Dairy / Lactose Allergy!', msg:'Zero milk, cheese, yogurt, kefir, or butter/cream sauces on this tray!', bonus:75 },
+    { id:'al_gf', tag:'gluten-free', title:'Celiac / Gluten-Free Required!', msg:'Avoid wheat, barley, rye, regular wraps/pasta, and breaded items!', bonus:75 }
   ];
 
   const CURVEBALLS = [
@@ -779,5 +823,5 @@ window.CAFETERIA_DATA = (function () {
     }
   };
 
-  return { FOODS, ORDERS, CURVEBALLS, INSPECTOR_QUIZ, NUTRITION_TIPS, CUSTOMERS };
+  return { FOODS, ORDERS, CURVEBALLS, ALLERGIES, INSPECTOR_QUIZ, NUTRITION_TIPS, CUSTOMERS };
 })();
