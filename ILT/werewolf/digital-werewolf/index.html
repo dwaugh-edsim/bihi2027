@@ -644,7 +644,24 @@ body.night-theme .pill-mono.phase {
     function sGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
     function sSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
 
+    // Teacher PIN is saved LOCALLY (localStorage) by the host console, so every
+    // surface on the same device picks it up; sessionStorage is the fallback.
+    function pinGet_() { try { return localStorage.getItem('ww_teacher_pin') || sGet('ww_teacher_pin') || ''; } catch (e) { return sGet('ww_teacher_pin') || ''; } }
+    function pinSet_(p) { try { localStorage.setItem('ww_teacher_pin', p); } catch (e) { sSet('ww_teacher_pin', p); } }
+    function pinClear_() { try { localStorage.removeItem('ww_teacher_pin'); } catch (e) {} try { sessionStorage.removeItem('ww_teacher_pin'); } catch (e2) {} }
+
     var Q = new URLSearchParams(location.search);
+    if (Q.get('reset') === '1') {
+        ['ww_player_id', 'ww_server_url', 'ww_corner_side', 'r8id'].forEach(function (k) {
+            try { sessionStorage.removeItem(k); } catch (e) {}
+        });
+        pinClear_();
+        try {
+            Q.delete('reset');
+            var cleanIdx = location.pathname + (Q.toString() ? ('?' + Q.toString()) : '') + location.hash;
+            history.replaceState(null, '', cleanIdx);
+        } catch (e) {}
+    }
     var OFFPROD = location.hostname !== 'dwaugh-edsim.github.io';
     var SELFTEST = Q.has('selftest') && OFFPROD;
     var IS_GOD = Q.get('god') === '1';
@@ -1699,8 +1716,8 @@ body.night-theme .pill-mono.phase {
     // TEACHER GOD-VIEW CONSOLE (?god=1)
     window.godOverrideNight = function (roleKey, targetId) {
         if (serverUrl) {
-            var pin = sessionStorage.getItem('ww_teacher_pin') || prompt('Teacher PIN:') || '';
-            sessionStorage.setItem('ww_teacher_pin', pin);
+            var pin = pinGet_() || prompt('Teacher PIN:') || '';
+            pinSet_(pin);
             postServer({
                 action: 'god_override_night',
                 gameId: targetGameId || (currentView && currentView.gameId),
@@ -1779,8 +1796,8 @@ body.night-theme .pill-mono.phase {
     function boot() {
         if (IS_GOD) {
             if (serverUrl) {
-                var pin = sessionStorage.getItem('ww_teacher_pin') || prompt('Enter Room 8 Teacher PIN for God View:') || '';
-                sessionStorage.setItem('ww_teacher_pin', pin);
+                var pin = pinGet_() || prompt('Enter Room 8 Teacher PIN for God View:') || '';
+                pinSet_(pin);
                 var pollGod = function () {
                     postServer({ action: 'poll_state', gameId: targetGameId, viewerKind: 'god', teacherPin: pin })
                         .then(function (d) { if (d && d.view) { currentView = d.view; renderGodView(); } })
@@ -1904,6 +1921,12 @@ body.night-theme .pill-mono.phase {
                 ts: identity.ts,
                 sig: identity.sig
             }).then(function (d) {
+                if (d && (d.status === 'no_game' || (d.status === 'ok' && d.joined === false))) {
+                    // Teacher zeroed out the room or wiped seats -> return cleanly to the join screen.
+                    currentView = d.view || null;
+                    leaveMySeat();
+                    return;
+                }
                 if (d && d.status === 'ok' && d.view) {
                     currentView = d.view;
                     renderPlayerView();

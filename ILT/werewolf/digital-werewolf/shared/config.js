@@ -19,6 +19,7 @@
     ADD_TIME: 'add_time',
     GOD_OVERRIDE_NIGHT: 'god_override_night',
     RESET_LOBBY: 'reset_lobby',
+    ZERO_OUT: 'zero_out',
     NIGHT_DECISION: 'night_decision',
     REVEAL_CONTROL: 'reveal_control',
     KICK_PLAYER: 'kick_player',

@@ -480,11 +480,55 @@ function doPost(e) {
           gameId: pinnedGid || undefined
         });
         saveEmailMap_(created.gameId, {});
+        try { props_().deleteProperty(wolfHistKey_(created.gameId)); } catch (e) {}
         saveGame_(created);
         return jsonOut_({
           status: 'ok',
           gameId: created.gameId,
           view: WerewolfEngine.projectViewForViewer(created, { kind: body.god ? 'god' : 'lcd' })
+        });
+      }
+
+      if (action === 'zero_out') {
+        var zeroGid = String(body.gameId || props_().getProperty('WW_ACTIVE_GAME_ID') || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 16);
+        if (!zeroGid) return jsonOut_({ status: 'error', message: 'Room code required to zero out.' });
+        try {
+          var rawOld = cache_().get(gameKey_(zeroGid)) || props_().getProperty(gameKey_(zeroGid));
+          if (rawOld) {
+            var oldG = JSON.parse(rawOld);
+            if (oldG && oldG.epoch) {
+              purgeActionKeys_(oldG, oldG.epoch, oldG.round, oldG.phase);
+              cache_().remove('ww_aa_' + zeroGid + '_' + oldG.epoch + '_' + oldG.round + '_' + oldG.phase);
+            }
+          }
+        } catch (e) {}
+        try { cache_().remove(gameKey_(zeroGid)); } catch (e) {}
+        try { props_().deleteProperty(gameKey_(zeroGid)); } catch (e) {}
+        try { cache_().remove(emailMapKey_(zeroGid)); } catch (e) {}
+        try { props_().deleteProperty(emailMapKey_(zeroGid)); } catch (e) {}
+        try { props_().deleteProperty(wolfHistKey_(zeroGid)); } catch (e) {}
+        try { cache_().remove(lcdHeartbeatKey_(zeroGid)); } catch (e) {}
+
+        if (body.reopen === false) {
+          if (props_().getProperty('WW_ACTIVE_GAME_ID') === zeroGid) {
+            props_().deleteProperty('WW_ACTIVE_GAME_ID');
+          }
+          return jsonOut_({ status: 'ok', zeroed: true, reopened: false, gameId: zeroGid, view: null });
+        }
+        var zeroFresh = WerewolfEngine.createGame({
+          rules: body.rules || {},
+          populateDemo: false,
+          now: now,
+          gameId: zeroGid
+        });
+        saveEmailMap_(zeroFresh.gameId, {});
+        saveGame_(zeroFresh);
+        return jsonOut_({
+          status: 'ok',
+          zeroed: true,
+          reopened: true,
+          gameId: zeroFresh.gameId,
+          view: WerewolfEngine.projectViewForViewer(zeroFresh, { kind: body.god ? 'god' : 'lcd' })
         });
       }
 
@@ -600,7 +644,12 @@ function doPost(e) {
       } else if (action === 'reset_lobby') {
         // D2: purge the old epoch's consumed keys, then mint a fresh epoch
         purgeActionKeys_(gMod, gMod.epoch, gMod.round, gMod.phase);
-        gMod = WerewolfEngine.resetToLobby(gMod, body.keepPlayers !== false, now);
+        var keep = body.keepPlayers !== false;
+        gMod = WerewolfEngine.resetToLobby(gMod, keep, now);
+        if (!keep) {
+          saveEmailMap_(gMod.gameId, {});
+          try { props_().deleteProperty(wolfHistKey_(gMod.gameId)); } catch (e) {}
+        }
         saveGame_(gMod);
 
       } else {

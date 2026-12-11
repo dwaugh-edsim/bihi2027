@@ -232,10 +232,16 @@ body {
     <div class="pin-card">
         <div style="font-family:var(--font-mono); font-size:0.76rem; font-weight:800; color:var(--coral); margin-bottom:6px;">ROOM 8 TEACHER HOST CONTROL</div>
         <h2>Run Moonhollow Werewolf</h2>
-        <p>This controller is for the teacher only. Enter the Room 8 Teacher PIN to manage roles, advance phases, and view the secret God-View.</p>
+        <p>This controller is for the teacher only. Enter the Room 8 Teacher PIN to manage roles, <strong>start the game</strong>, boot students, and view the secret God-View. The PIN is required <strong>before the game can start</strong> - if it isn't in, the console locks the moment you try to boot a kid.</p>
         <input type="password" id="pinInput" class="pin-input" placeholder="Enter Teacher PIN" autofocus onkeydown="if(event.key==='Enter')unlockHostWithPin()">
+        <label style="display:flex; gap:7px; align-items:center; justify-content:center; font-size:0.78rem; color:#94a3b8; margin-bottom:12px; cursor:pointer;">
+            <input type="checkbox" id="rememberPinChk" checked> Remember this PIN on this device (saved locally)
+        </label>
         <button class="btn coral" style="width:100%; padding:10px; font-size:0.95rem;" onclick="unlockHostWithPin()">Unlock Host Console -&gt;</button>
         <div id="pinError" style="margin-top:10px; font-size:0.8rem; color:var(--red); display:none;">Incorrect Teacher PIN. Try again.</div>
+        <div id="forgetPinRow" style="margin-top:12px; font-size:0.75rem; display:none;">
+            <a href="#" onclick="forgetSavedPin();return false;" style="color:#60a5fa;">Forget the saved PIN on this device</a>
+        </div>
     </div>
 </div>
 
@@ -258,7 +264,7 @@ body {
 
         <button class="btn emerald" id="primaryPhaseBtn" onclick="onHostAdvancePhase()">Deal Roles &amp; Start Night 1 -&gt;</button>
         <button class="btn btn-xs" id="autoPlayBtn" onclick="toggleAutoPlay()">Auto-play: OFF</button>
-        <button class="btn amber btn-xs" onclick="onHostResetLobby()">Reset Game</button>
+        <button class="btn amber btn-xs" onclick="onHostResetLobby()">Reset / Zero Out</button>
         <a class="btn blue btn-xs" id="lcdLink" href="lcd.html" target="_blank" title="Open Class Projector LCD Display">Open Projector LCD</a>
         <a class="btn btn-xs" href="Digital_Werewolf_Intro_Deck.html" target="_blank" title="Student 2-Slide Instructions">How-To Slides</a>
     </div>
@@ -525,10 +531,44 @@ body {
     }
     var DEFAULT_SERVER_URL = 'https://script.google.com/macros/s/AKfycbz6RDat46u0UG6ATRiXIc8IGtRj19s1yUoByTvhm3lZg7o1Yf-8RpDYXaY9kDCIECY2ZA/exec';
     var Q = new URLSearchParams(location.search);
+    var LOCAL_STORAGE_KEYS = ['ww_teacher_pin', 'ww_lcd_pinned_room', 'ww_played_reveals'];
+    var SESSION_STORAGE_KEYS = ['ww_teacher_pin', 'ww_server_url', 'ww_player_id', 'ww_corner_side', 'ww_played_reveals', 'r8id'];
+    function clearAllBrowserState() {
+        LOCAL_STORAGE_KEYS.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+        SESSION_STORAGE_KEYS.forEach(function (k) { try { sessionStorage.removeItem(k); } catch (e) {} });
+    }
+    if (Q.get('reset') === '1') {
+        clearAllBrowserState();
+        try {
+            Q.delete('reset');
+            var cleanUrl = location.pathname + (Q.toString() ? ('?' + Q.toString()) : '') + location.hash;
+            history.replaceState(null, '', cleanUrl);
+        } catch (e) {}
+    }
     var targetClass = Q.get('class') || '703';
     var targetGameId = Q.get('game') || CLASS_ROOM_CODES[targetClass] || 'WOLF-E8SQ';
     var serverUrl = Q.get('server') || sessionStorage.getItem('ww_server_url') || DEFAULT_SERVER_URL;
-    var teacherPin = sessionStorage.getItem('ww_teacher_pin') || '';
+    var PIN_KEY = 'ww_teacher_pin';
+    // The Teacher PIN is saved LOCALLY (localStorage) so it survives browser
+    // restarts; sessionStorage is the fallback for "don't remember" sessions
+    // and for migrating PINs saved by older versions.
+    function loadSavedPin() {
+        try { return localStorage.getItem(PIN_KEY) || sessionStorage.getItem(PIN_KEY) || ''; } catch (e) { return ''; }
+    }
+    function savePin(pin, remember) {
+        try {
+            if (remember) { localStorage.setItem(PIN_KEY, pin); sessionStorage.removeItem(PIN_KEY); }
+            else { sessionStorage.setItem(PIN_KEY, pin); localStorage.removeItem(PIN_KEY); }
+        } catch (e) {}
+    }
+    function clearSavedPin() {
+        try { localStorage.removeItem(PIN_KEY); sessionStorage.removeItem(PIN_KEY); } catch (e) {}
+    }
+    function hasSavedPin() {
+        try { return Boolean(localStorage.getItem(PIN_KEY) || sessionStorage.getItem(PIN_KEY)); } catch (e) { return false; }
+    }
+    var teacherPin = loadSavedPin();
+    var pinAuthed = Boolean(teacherPin); // cleared the moment the server rejects the PIN
     var currentView = null;
     var roomOpen = false; // false until the server reports a live game for this room code
     var pollInterval = null;
@@ -537,38 +577,87 @@ body {
     function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
     // PIN Gate
+    function showPinGate(errMsg) {
+        el('pinGate').style.display = 'flex';
+        var fe = el('pinError');
+        if (errMsg) { fe.style.display = 'block'; fe.textContent = errMsg; }
+        else { fe.style.display = 'none'; }
+        var fr = el('forgetPinRow');
+        if (fr) fr.style.display = hasSavedPin() ? 'block' : 'none';
+        var inp = el('pinInput');
+        if (inp) { inp.value = ''; inp.focus(); }
+    }
+
     function verifyPinState() {
         if (!teacherPin) {
-            el('pinGate').style.display = 'flex';
+            showPinGate('');
         } else {
             el('pinGate').style.display = 'none';
             boot();
         }
     }
 
+    // Hard stop: a missing/rejected Teacher PIN locks the console again and
+    // halts polling - the game stops here (e.g. at the first kid booted).
+    function lockToPinGate(msg) {
+        teacherPin = '';
+        pinAuthed = false;
+        clearSavedPin();
+        if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+        showPinGate(msg || 'Teacher PIN required - re-enter it to continue.');
+    }
+
     window.unlockHostWithPin = function () {
         var val = (el('pinInput').value || '').trim();
         if (!val) return;
-        teacherPin = val;
-        try { sessionStorage.setItem('ww_teacher_pin', teacherPin); } catch (e) {}
-        el('pinGate').style.display = 'none';
-        boot();
+        var remember = el('rememberPinChk') ? el('rememberPinChk').checked : true;
+        // Verify against the server BEFORE hiding the gate (god-view poll is PIN-gated).
+        postServer({ action: ACT.POLL, viewerKind: 'god', teacherPin: val }).then(function (res) {
+            if (res && res.status === 'ok') {
+                teacherPin = val;
+                pinAuthed = true;
+                savePin(val, remember);
+                el('pinGate').style.display = 'none';
+                boot();
+            } else if (res && res.status === 'auth_failed') {
+                showPinGate('Incorrect Teacher PIN. Try again.');
+            } else if (res === null) {
+                // Server unreachable right now: accept optimistically (saved per the
+                // checkbox); the next poll will lock the gate if the PIN is wrong.
+                teacherPin = val;
+                pinAuthed = true;
+                savePin(val, remember);
+                el('pinGate').style.display = 'none';
+                boot();
+            } else {
+                showPinGate((res && res.message) || 'Could not verify the PIN right now.');
+            }
+        });
+    };
+
+    window.forgetSavedPin = function () {
+        clearSavedPin();
+        teacherPin = '';
+        pinAuthed = false;
+        showPinGate('Saved PIN forgotten - enter the Teacher PIN to continue.');
     };
 
     window.changeTeacherPin = function () {
-        showModal('Change Teacher PIN', 'Enter the new Room 8 Teacher PIN (stored only in this browser session).', [
+        showModal('Change Teacher PIN', 'Enter the new Room 8 Teacher PIN. If "Remember" is checked it is saved locally on this device; otherwise only for this browser session.', [
             { label: 'Cancel', cls: '' },
             {
                 label: 'Save PIN', cls: 'coral', fn: function () {
                     var inp = el('modalPinInput');
                     var p = inp ? inp.value.trim() : '';
                     if (!p) return;
+                    var remember = el('modalRememberChk') ? el('modalRememberChk').checked : true;
                     teacherPin = p;
-                    try { sessionStorage.setItem('ww_teacher_pin', teacherPin); } catch (e) {}
-                    pollState();
+                    savePin(p, remember);
+                    pollState(); // a wrong PIN is rejected here and locks the gate
                 }
             }
-        ], '<input type="password" id="modalPinInput" placeholder="New Teacher PIN">');
+        ], '<input type="password" id="modalPinInput" placeholder="New Teacher PIN" style="width:100%; padding:8px; margin-bottom:10px; font-family:var(--font-mono);">' +
+           '<label style="display:flex; gap:7px; align-items:center; font-size:0.78rem; color:#94a3b8; cursor:pointer;"><input type="checkbox" id="modalRememberChk" checked> Remember on this device (saved locally)</label>');
         var inp = el('modalPinInput');
         if (inp) inp.focus();
     };
@@ -627,7 +716,7 @@ body {
     }
 
     function postServer(payload) {
-        payload.teacherPin = teacherPin;
+        if (!payload.teacherPin) payload.teacherPin = teacherPin; // unlock flow passes a candidate PIN to verify
         payload.gameId = payload.gameId || targetGameId;
         payload.god = true; // teacher console: moderator responses project god views (night intel, night reports)
         return fetch(serverUrl, {
@@ -638,6 +727,15 @@ body {
             lastOkAt = Date.now();
             updateConnPill();
             showVersions(res);
+            if (res && res.status === 'auth_failed') {
+                // Hard stop: no valid Teacher PIN -> lock the console now (the game
+                // stops at the first attempted boot / start with the key not in).
+                lockToPinGate(res.message === 'Teacher PIN required for God View.'
+                    ? 'Teacher PIN required - re-enter it to continue.'
+                    : (res.message || 'Invalid or missing Teacher PIN.'));
+            } else if (res && res.status === 'ok') {
+                pinAuthed = Boolean(teacherPin);
+            }
             return res;
         }).catch(function (err) {
             lastErrAt = Date.now();
@@ -791,6 +889,12 @@ body {
         var testMode = Boolean(currentView.rules && currentView.rules.testMode);
         // F9 fix: drive labels from the engine's real PHASES (DAY_DISCUSSION / DAY_VOTE)
         var P = E.PHASES;
+        if (ph === P.LOBBY && !teacherPin) {
+            // The game must not start without the Teacher PIN on this console.
+            showPinGate('Enter the Teacher PIN before starting the game.');
+            toast('Teacher PIN required before the game can start.');
+            return;
+        }
         if (ph === P.NIGHT && !testMode && !force && currentView.god && currentView.god.wolfResolution && currentView.god.wolfResolution.mode === 'split' && !hasTeacherDecision(currentView, 'WEREWOLF')) {
             toast('Pack is split - decide it in the Pack Split panel first (or end the night for no kill).');
             return;
@@ -847,6 +951,12 @@ body {
     };
 
     window.kickStudent = function (pId) {
+        if (!teacherPin) {
+            // No key in: the game stops at the first kid booted - lock to the PIN gate.
+            showPinGate('Teacher PIN required before booting a student.');
+            toast('Enter the Teacher PIN before kicking a student.');
+            return;
+        }
         var p = currentView && (currentView.players || []).find(function (x) { return x.id === pId; });
         showModal('Kick from lobby', 'Remove <strong>' + esc(p ? ('#' + p.seat + ' ' + p.name) : pId) + '</strong> from the seating chart? The seat frees up immediately.', [
             { label: 'Cancel', cls: '' },
@@ -915,20 +1025,66 @@ body {
         }
     }
 
+    function zeroOutServerRoom(reopen, afterFn) {
+        var rulesPatch = (currentView && currentView.rules)
+            ? {
+                classSize: currentView.rules.classSize || CLASS_DEFAULT_SIZES[targetClass] || 24,
+                wolvesCount: currentView.rules.wolvesCount,
+                doctorsCount: currentView.rules.doctorsCount,
+                detectivesCount: currentView.rules.detectivesCount,
+                testMode: Boolean(currentView.rules.testMode)
+            }
+            : { classSize: CLASS_DEFAULT_SIZES[targetClass] || 24, preset: 'classic' };
+        autoPlayOn = false;
+        if (autoPlayTimer) { clearTimeout(autoPlayTimer); autoPlayTimer = null; }
+        revealReadyTicks = 0;
+        var apBtn = el('autoPlayBtn');
+        if (apBtn) { apBtn.textContent = 'Auto-play: OFF'; apBtn.className = 'btn btn-xs'; }
+
+        return postServer({ action: ACT.ZERO_OUT, reopen: reopen !== false, rules: rulesPatch }).then(function (res) {
+            if (res && res.status === 'ok') {
+                if (afterFn) afterFn(res);
+                else { toast('Room ' + targetGameId + ' zeroed out.'); pollState(); }
+                return res;
+            }
+            // Fallback for older deployed GAS versions that don't yet have zero_out:
+            // create_game with pinned gameId wipes emailMap and writes a fresh lobby.
+            if (res && /Unknown moderator action/i.test(res.message || '') && reopen !== false) {
+                return postServer({ action: ACT.CREATE, god: true, gameId: targetGameId, rules: rulesPatch }).then(function (cRes) {
+                    if (afterFn) afterFn(cRes);
+                    else { toast('Room ' + targetGameId + ' zeroed out (fresh lobby).'); pollState(); }
+                    return cRes;
+                });
+            }
+            toast('Zero out failed: ' + ((res && res.message) || 'check connection'));
+            if (afterFn) afterFn(res);
+            return res;
+        });
+    }
+
     window.onHostResetLobby = function () {
-        showModal('Reset the room', 'Choose what to reset. A reset mints a fresh game epoch, so old taps can never fold into the next game.', [
-            { label: 'Cancel', cls: '' },
-            {
+        var buttons = [{ label: 'Cancel', cls: '' }];
+        if (roomOpen) {
+            buttons.push({
                 label: 'Reset to Lobby (keep class seated)', cls: 'amber', fn: function () {
                     postServer({ action: ACT.RESET_LOBBY, keepPlayers: true }).then(function () { pollState(); });
                 }
-            },
-            {
-                label: 'Fresh clean room (wipe seats)', cls: '', fn: function () {
-                    postServer({ action: ACT.RESET_LOBBY, keepPlayers: false }).then(function () { pollState(); });
-                }
+            });
+        }
+        buttons.push({
+            label: 'Zero Out Room (fresh empty lobby)', cls: 'coral', fn: function () {
+                zeroOutServerRoom(true);
             }
-        ]);
+        });
+        buttons.push({
+            label: 'Zero Out Room + This Browser', cls: 'coral', fn: function () {
+                zeroOutServerRoom(true, function () {
+                    clearAllBrowserState();
+                    location.reload();
+                });
+            }
+        });
+        showModal('Reset / Zero Out', 'Choose how far to reset <strong>' + esc(targetGameId) + '</strong>. Zeroing out wipes all seats, email bindings, wolf history, and mints a fresh game epoch.', buttons);
     };
 
     window.togglePauseTimer = function () {
@@ -1081,13 +1237,14 @@ body {
 
         var rows = [];
         rows.push((serverOk ? '<span style="color:var(--emerald);">&#10003;</span>' : '<span style="color:var(--red);">&#10007;</span>') + ' Server reachable (' + (serverOk ? 'live' : 'check URL/PIN') + ')');
-        rows.push('<span style="color:var(--emerald);">&#10003;</span> Teacher PIN accepted');
+        rows.push((pinAuthed ? '<span style="color:var(--emerald);">&#10003;</span>' : '<span style="color:var(--red);">&#10007;</span>') + ' Teacher PIN ' + (pinAuthed ? 'accepted' : 'missing/rejected - game will NOT start or boot anyone') + (hasSavedPin() ? ' (saved on this device)' : ''));
         rows.push((seated >= 6 ? '<span style="color:var(--emerald);">&#10003;</span>' : '<span style="color:var(--red);">&#10007;</span>') + ' Seated: ' + seated + ' (min 6)');
         rows.push((placeholders === 0 || testMode ? '<span style="color:var(--emerald);">&#10003;</span>' : '<span style="color:var(--amber);">!</span>') + ' Unclaimed seats: ' + placeholders + ' (demo bots: ' + bots + ')' + (placeholders && !testMode ? ' - Test Mode plays them as bots, or remove them for humans-only' : (testMode && placeholders ? ' - Test Mode ON: they act as bots' : '')));
         rows.push((rolesOk ? '<span style="color:var(--emerald);">&#10003;</span>' : '<span style="color:var(--red);">&#10007;</span>') + ' Role counts: ' + r.wolvesCount + 'W/' + r.doctorsCount + 'D/' + r.detectivesCount + 'Det');
         el('preflightList').innerHTML = rows.map(function (x) { return '<div>' + x + '</div>'; }).join('');
-        el('preflightBadge').textContent = (serverOk && seated >= 6 && rolesOk) ? 'READY' : 'CHECK';
-        el('preflightBadge').style.color = (serverOk && seated >= 6 && rolesOk) ? 'var(--emerald)' : 'var(--amber)';
+        var ready = serverOk && pinAuthed && seated >= 6 && rolesOk;
+        el('preflightBadge').textContent = ready ? 'READY' : 'CHECK';
+        el('preflightBadge').style.color = ready ? 'var(--emerald)' : 'var(--amber)';
 
         var tBtn = el('testModeBtn');
         if (tBtn) { tBtn.textContent = 'Test Mode: ' + (testMode ? 'ON' : 'OFF'); tBtn.className = 'btn btn-xs' + (testMode ? ' emerald' : ''); }

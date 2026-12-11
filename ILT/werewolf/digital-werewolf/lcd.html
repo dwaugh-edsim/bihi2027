@@ -621,11 +621,49 @@ body.in-play.teacher-strip .ops-cluster { position: fixed; top: 54px; right: 10p
     opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 9500;
 }
 #toastBar.show { opacity: 1; }
+
+/* ROOM PIN OVERLAY (cloud dashboard follows ONE pinned room code, saved locally) */
+.ww-gate {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #0b1120; display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+}
+.ww-gate-card {
+    background: #1e293b; border: 2px solid #334155; border-radius: 14px;
+    width: min(440px, 92vw); padding: 24px; text-align: center;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+}
+.ww-gate-card h2 { font-family: var(--font-heading); font-size: 1.35rem; margin-bottom: 8px; color: #ffffff; }
+.ww-gate-card p { font-size: 0.88rem; color: #94a3b8; margin-bottom: 16px; }
+.ww-gate-input {
+    width: 100%; padding: 10px; font-family: var(--font-mono);
+    font-size: 1.1rem; text-align: center; border-radius: 8px;
+    border: 1.5px solid #475569; background: #0f172a; color: #ffffff;
+    margin-bottom: 12px; text-transform: uppercase;
+}
 </style>
 </head>
 <body>
 <div class="bg-watermark"></div>
 <div id="toastBar"></div>
+
+<!-- ROOM PIN OVERLAY: the dashboard follows exactly one pinned room code (saved locally on this device) -->
+<div class="ww-gate" id="roomPinGate" style="display:none;">
+    <div class="ww-gate-card">
+        <div style="font-family:var(--font-mono); font-size:0.76rem; font-weight:800; color:var(--coral, #fb7185); margin-bottom:6px;">ROOM 8 // ILT CLASS DISPLAY</div>
+        <h2>Pin This Screen to a Room</h2>
+        <p>Enter the room code shown on the Teacher Console (e.g. <strong>WOLF-E8SQ</strong>). The dashboard follows only this room - saved locally on this projector, so it stays pinned after a restart.</p>
+        <input type="text" id="roomPinInput" class="ww-gate-input" placeholder="WOLF-XXXX" maxlength="16" autofocus onkeydown="if(event.key==='Enter')pinRoomFromInput()">
+        <button class="btn coral" style="width:100%; padding:10px; font-size:0.95rem;" onclick="pinRoomFromInput()">Pin room &amp; connect -&gt;</button>
+        <div id="roomPinError" style="margin-top:10px; font-size:0.8rem; color:#f87171; display:none;"></div>
+        <div id="forgetRoomRow" style="margin-top:12px; font-size:0.75rem; display:none;">
+            <a href="#" onclick="forgetPinnedRoom();return false;" style="color:#60a5fa;">Forget the pinned room on this device</a>
+        </div>
+        <div style="margin-top:10px; font-size:0.75rem;">
+            <a href="#" onclick="zeroOutLcdScreen();return false;" style="color:#fca5a5;">Zero out this screen (clear room, PIN &amp; reveal cache)</a>
+        </div>
+    </div>
+</div>
 
 <div class="app-shell">
     <!-- TOP COMMAND BAR -->
@@ -646,6 +684,7 @@ body.in-play.teacher-strip .ops-cluster { position: fixed; top: 54px; right: 10p
         </div>
 
         <div class="ops-cluster">
+            <button class="btn btn-xs" id="pinRoomBtn" onclick="showRoomPinGate('')" title="Pin this screen to a room code (saved locally on this projector)">Pin room</button>
             <button class="btn btn-xs" id="voiceToggleBtn" onclick="toggleVoiceOfGod()" title="Toggle Voice of God Narration (T)">Voice: Off</button>
             <button class="btn btn-xs" onclick="openVoiceModal()" title="Xiaomi MiMo TTS Settings (Vincent Price Voice of God)">Voice &#9881;</button>
             <a class="btn" id="howToSlidesBtn" href="Digital_Werewolf_Intro_Deck.html" target="_blank" title="Open 2-Slide Student Instructions Deck" style="text-decoration:none;">How-To Slides</a>
@@ -772,11 +811,79 @@ body.in-play.teacher-strip .ops-cluster { position: fixed; top: 54px; right: 10p
     // default (auto-detects the server's active room); ?game=WOLF-XXXX pins a room,
     // ?demo=1 runs the local BroadcastChannel demo game.
     var params = new URLSearchParams(location.search);
+    function clearLcdLocalState_() {
+        try { localStorage.removeItem('ww_lcd_pinned_room'); } catch (e) {}
+        try { localStorage.removeItem('ww_teacher_pin'); } catch (e) {}
+        try { sessionStorage.removeItem('ww_teacher_pin'); } catch (e) {}
+        try { localStorage.removeItem('ww_played_reveals'); } catch (e) {}
+        try { sessionStorage.removeItem('ww_played_reveals'); } catch (e) {}
+        try { sessionStorage.removeItem('ww_server_url'); } catch (e) {}
+    }
+    if (params.get('reset') === '1') {
+        clearLcdLocalState_();
+        try {
+            params.delete('reset');
+            var cleanLcd = location.pathname + (params.toString() ? ('?' + params.toString()) : '') + location.hash;
+            history.replaceState(null, '', cleanLcd);
+        } catch (e) {}
+    }
     var isDemo = params.get('demo') === '1';
     var urlGameId = (params.get('game') || '').trim().toUpperCase();
     var urlClass = (params.get('class') || '').trim();
     var serverUrl = isDemo ? '' : (params.get('server') || DEFAULT_SERVER_URL);
-    var teacherPin = sessionStorage.getItem('ww_teacher_pin') || '';
+    // Teacher PIN is saved LOCALLY (localStorage) by the host console, so the
+    // projector picks it up too; sessionStorage is the fallback.
+    function pinGet_() { try { return localStorage.getItem('ww_teacher_pin') || sessionStorage.getItem('ww_teacher_pin') || ''; } catch (e) { return ''; } }
+    function pinSet_(p) { try { localStorage.setItem('ww_teacher_pin', p); } catch (e) { try { sessionStorage.setItem('ww_teacher_pin', p); } catch (e2) {} } }
+    function pinClear_() { try { localStorage.removeItem('ww_teacher_pin'); } catch (e) {} try { sessionStorage.removeItem('ww_teacher_pin'); } catch (e2) {} }
+    var teacherPin = pinGet_();
+
+    // ---- Room pin: the cloud dashboard follows exactly ONE pinned room code ----
+    // ?game= in the URL wins and is saved; otherwise the locally saved pin is
+    // reused; otherwise the teacher pins a room once (saved on this projector).
+    // We never follow the server's single WW_ACTIVE_GAME_ID - it flaps when
+    // several classes run games at the same time.
+    var PINNED_ROOM_KEY = 'ww_lcd_pinned_room';
+    function pinnedRoomGet_() { try { return (localStorage.getItem(PINNED_ROOM_KEY) || '').trim().toUpperCase(); } catch (e) { return ''; } }
+    function pinnedRoomSet_(gid) { try { localStorage.setItem(PINNED_ROOM_KEY, gid); } catch (e) {} }
+    function pinnedRoomClear_() { try { localStorage.removeItem(PINNED_ROOM_KEY); } catch (e) {} }
+    if (urlGameId) {
+        pinnedRoomSet_(urlGameId); // URL pin wins and becomes the saved pin
+    } else if (!isDemo && params.get('preview') !== 'night') {
+        urlGameId = pinnedRoomGet_(); // reuse the room pinned on this device
+    }
+
+    function showRoomPinGate(errMsg) {
+        el('roomPinGate').style.display = 'flex';
+        var fe = el('roomPinError');
+        if (errMsg) { fe.style.display = 'block'; fe.textContent = errMsg; }
+        else { fe.style.display = 'none'; }
+        var fr = el('forgetRoomRow');
+        if (fr) fr.style.display = pinnedRoomGet_() ? 'block' : 'none';
+        var inp = el('roomPinInput');
+        if (inp) { inp.value = ''; inp.focus(); }
+    }
+    window.showRoomPinGate = showRoomPinGate;
+    window.pinRoomFromInput = function () {
+        var v = (el('roomPinInput').value || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+        if (!v) { showRoomPinGate('Enter a room code like WOLF-E8SQ.'); return; }
+        urlGameId = v;
+        pinnedRoomSet_(v);
+        el('roomPinGate').style.display = 'none';
+        el('roomCodePill').textContent = v;
+        pollGameId(v);
+    };
+    window.forgetPinnedRoom = function () {
+        pinnedRoomClear_();
+        urlGameId = '';
+        showRoomPinGate('Pinned room forgotten - enter the room code to continue.');
+    };
+    window.zeroOutLcdScreen = function () {
+        clearLcdLocalState_();
+        teacherPin = '';
+        urlGameId = '';
+        showRoomPinGate('Screen zeroed out - enter a room code to reconnect.');
+    };
 
     var sfxEnabled = true;
     // Demo mode only: Auto-Bots drive the local game when a student demo tab steps it.
@@ -1012,7 +1119,7 @@ body.in-play.teacher-strip .ops-cluster { position: fixed; top: 54px; right: 10p
             var entered = prompt('Teacher PIN (drives the Story Theatre from this screen; the Teacher Console needs it too):');
             if (!entered) return Promise.resolve(null);
             teacherPin = entered.trim();
-            try { sessionStorage.setItem('ww_teacher_pin', teacherPin); } catch (e) {}
+            pinSet_(teacherPin);
         }
         payload.teacherPin = teacherPin;
         if (currentView && currentView.gameId && !payload.gameId && payload.action !== 'create_game') {
@@ -1035,7 +1142,7 @@ body.in-play.teacher-strip .ops-cluster { position: fixed; top: 54px; right: 10p
             } else if (data && data.message) {
                 if (/PIN/i.test(data.message)) {
                     teacherPin = '';
-                    try { sessionStorage.removeItem('ww_teacher_pin'); } catch (e) {}
+                    pinClear_();
                 }
                 toast('Server: ' + data.message);
             }
@@ -1756,19 +1863,16 @@ body.in-play.teacher-strip .ops-cluster { position: fixed; top: 54px; right: 10p
     if (urlClass === '902' && el('howToSlidesBtn')) {
         el('howToSlidesBtn').href = 'Digital_Werewolf_Intro_Deck_902.html';
     }
+    // Cloud mode: the dashboard follows the PINNED room only (?game= or the
+    // locally saved pin). If no room is pinned on this device, ask once.
+    // Demo mode (?demo=1, no server) needs no room. Never creates a game -
+    // that is the Teacher Console's job.
     if (serverUrl) {
-        // Display-only cloud mode: follow the pinned room (?game=) or the server's
-        // active room. Never creates a game - that is the Teacher Console's job.
         if (urlGameId) {
+            el('roomCodePill').textContent = urlGameId;
             pollGameId(urlGameId);
         } else {
-            fetch(serverUrl + '?action=get_health')
-                .then(function (r) { return r.json(); })
-                .then(function (h) {
-                    if (h && h.activeGameId) return pollGameId(h.activeGameId);
-                    waitingForRoom = true;
-                })
-                .catch(function () { waitingForRoom = true; });
+            showRoomPinGate('');
         }
     } else {
         waitingForRoom = false;
