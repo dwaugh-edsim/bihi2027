@@ -528,7 +528,7 @@ body.night-theme .pill-mono.phase {
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
             <span id="whoLabel" style="font-family:var(--font-mono); font-size:0.78rem; color:var(--text-muted);"></span>
-            <button class="btn btn-xs" id="leaveSeatBtn" style="display:none;" onclick="leaveMySeat()" title="Leave current seat and return to name select">Switch Seat</button>
+            <button class="btn btn-xs" id="leaveSeatBtn" style="display:none;" onclick="leaveMySeat()" title="Leave current seat or switch to a different class/room">Switch Seat / Room</button>
             <button class="btn btn-xs" id="logoutBtn" style="display:none;" onclick="signOutGoogle()" title="Sign out of your school account on this Chromebook">Log Out</button>
         </div>
     </header>
@@ -817,20 +817,43 @@ body.night-theme .pill-mono.phase {
         applyCornerSide();
     }
 
-    window.leaveMySeat = function () {
-        if (confirm('Leave your seat and return to the name selection screen?')) {
-            try { sessionStorage.removeItem('ww_player_id'); } catch (e) {}
-            joinedPlayerId = '';
-            el('playerView').style.display = 'none';
-            el('cornerPocket').style.display = 'none';
-            if (el('leaveSeatBtn')) el('leaveSeatBtn').style.display = 'none';
-            el('gateView').style.display = 'flex';
-            boot();
+    function resetToGateLocal_() {
+        try { sessionStorage.removeItem('ww_player_id'); } catch (e) {}
+        joinedPlayerId = '';
+        currentView = null;
+        el('playerView').style.display = 'none';
+        el('cornerPocket').style.display = 'none';
+        if (el('leaveSeatBtn')) el('leaveSeatBtn').style.display = 'none';
+        el('gateView').style.display = 'flex';
+        boot();
+    }
+
+    window.leaveMySeat = function (skipConfirm) {
+        if (!skipConfirm && !confirm('Leave your seat and return to class & name selection?')) return;
+        if (serverUrl && !isDemo && identity && targetGameId) {
+            postServer({
+                action: 'leave_game',
+                gameId: targetGameId,
+                email: identity.email,
+                ts: identity.ts,
+                sig: identity.sig
+            }).finally(resetToGateLocal_);
+        } else {
+            resetToGateLocal_();
         }
     };
 
     window.signOutGoogle = function () {
         if (confirm('Sign out of your school account on this Chromebook?')) {
+            if (serverUrl && !isDemo && identity && targetGameId) {
+                postServer({
+                    action: 'leave_game',
+                    gameId: targetGameId,
+                    email: identity.email,
+                    ts: identity.ts,
+                    sig: identity.sig
+                }).catch(function () {});
+            }
             try {
                 sessionStorage.removeItem(ID_SESSION_KEY);
                 sessionStorage.removeItem('ww_player_id');
@@ -983,10 +1006,18 @@ body.night-theme .pill-mono.phase {
         var fi = el('nameFilterInput');
         if (fi) fi.value = '';
         renderNameList('');
-        if (!keepRoomCode && !Q.get('game') && el('roomCodeInput')) {
+        if (!keepRoomCode && el('roomCodeInput')) {
             targetGameId = CLASS_ROOM_CODES[cls] || targetGameId;
             el('roomCodeInput').value = targetGameId;
+            lobbyMarked = false;
         }
+    };
+
+    window.onStudentRoomCodeChange = function (val) {
+        targetGameId = String(val || '').trim().toUpperCase();
+        var matched = classForRoomCode(targetGameId);
+        if (matched) switchQuickClass(matched, true);
+        lobbyMarked = false;
     };
 
     window.joinLiveServerSeat = function () {
@@ -1855,7 +1886,7 @@ body.night-theme .pill-mono.phase {
                 + '<div style="text-align:center;"><button type="button" class="manual-toggle" onclick="toggleManualName()">Can\'t find your name? Type it instead</button>'
                 + '<div id="manualNameWrap" style="display:none; margin-top:6px;"><input class="input-clean" id="displayNameInput" placeholder="First La. (only if truly not listed)" maxlength="22"></div></div>'
                 + '<div><label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">Room Code (auto-detected or from the front LCD):</label>'
-                + '<input class="input-clean" id="roomCodeInput" value="' + esc(targetGameId) + '" placeholder="WOLF-XXXX"></div>'
+                + '<input class="input-clean" id="roomCodeInput" value="' + esc(targetGameId) + '" placeholder="WOLF-XXXX" onchange="onStudentRoomCodeChange(this.value)"></div>'
                 + '<button class="btn emerald join-big" id="joinBtn" disabled onclick="joinLiveServerSeat()">Join Town Council -&gt;</button>'
                 + (Q.get('demo') === '1' ? '<button class="btn btn-xs" style="margin-top:6px;" onclick="enterInteractiveDemo()">Offline Demo Mode</button>' : '');
             renderNameList(guess.filter);
@@ -1901,6 +1932,9 @@ body.night-theme .pill-mono.phase {
                                     pRes.view.players.forEach(function (p) { if (p && p.name) seatedNames[p.name] = true; });
                                     if (el('nameList')) renderNameList(el('nameFilterInput') ? el('nameFilterInput').value : '');
                                 }
+                            } else if (pRes && pRes.status === 'no_game' && sb) {
+                                sb.style.color = 'var(--amber)';
+                                sb.textContent = 'Room ' + targetGameId + ' is not open right now — pick your class or enter today\'s room code below.';
                             } else if (pRes && pRes.status === 'auth_failed' && sb) {
                                 sb.style.color = 'var(--red)';
                                 sb.textContent = 'Server Identity Check FAILED: ' + (pRes.reason || 'bad_sig') + ' (check R8_IDENTITY_KEY)';
@@ -1924,7 +1958,7 @@ body.night-theme .pill-mono.phase {
                 if (d && (d.status === 'no_game' || (d.status === 'ok' && d.joined === false))) {
                     // Teacher zeroed out the room or wiped seats -> return cleanly to the join screen.
                     currentView = d.view || null;
-                    leaveMySeat();
+                    resetToGateLocal_();
                     return;
                 }
                 if (d && d.status === 'ok' && d.view) {

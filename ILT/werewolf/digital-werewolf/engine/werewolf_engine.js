@@ -30,11 +30,11 @@
   };
 
   var DEFAULT_RULES = {
-    classSize: 28,
+    classSize: 30,
     preset: 'classic',          // 'classic' | 'student_pitch' | 'custom'
     wolvesCount: 3,
     doctorsCount: 1,
-    detectivesCount: 1,
+    detectivesCount: 0,
     peacefulNight1: false,      // Live kill right from Night 1! Werewolves hunt immediately
     doctorSelfSave: false,      // Can a doctor protect themselves?
     doctorRepeatSave: false,    // Can doctors protect the exact same player two nights running?
@@ -114,15 +114,15 @@
     var wolves, doctors, detectives;
 
     if (mode === 'student_pitch') {
-      // Student pitch allows multiple doctors and multiple detectives acting unanimously
+      // Student pitch allows multiple doctors acting unanimously (Detective retired by class vote)
       wolves = n >= 25 ? 3 : (n >= 15 ? 2 : 1);
       doctors = n >= 20 ? 2 : 1;
-      detectives = n >= 20 ? 2 : 1;
+      detectives = 0;
     } else {
-      // Classic classroom balance: 1 wolf per ~10 players (2 at 20-24, 3 at 25-30), 1 doc, 1 detective
+      // Classic classroom balance: 1 wolf per ~10 players (2 at 20-24, 3 at 25-30), 1 doc, 0 detectives
       wolves = n >= 25 ? 3 : (n >= 16 ? 2 : 1);
       doctors = 1;
-      detectives = 1;
+      detectives = 0;
     }
 
     // Ensure wolves never start at parity and at least 1 villager exists
@@ -388,8 +388,41 @@
       return { ok: true, player: existing, rejoined: true };
     }
 
+    if (game.phase === PHASES.GAME_OVER) {
+      return { ok: false, error: 'Game is already over.' };
+    }
+
     if (game.phase !== PHASES.LOBBY) {
-      return { ok: false, error: 'Game has already started. Ask the teacher to join as a spectator.' };
+      var lateCap = Math.max(game.rules.classSize || 30, 30);
+      if (game.players.length >= lateCap) {
+        return { ok: false, error: 'Game is full (' + lateCap + ' players max).' };
+      }
+      var lateSeat = game.players.length + 1;
+      var lateP = {
+        id: pid,
+        seat: lateSeat,
+        name: cleanName,
+        isBot: Boolean(playerSpec.isBot),
+        joinedAt: now,
+        alive: true,
+        eliminatedRound: null,
+        eliminatedHow: null,
+        role: ROLES.VILLAGER,
+        readyConfirmed: true
+      };
+      game.players.push(lateP);
+      if (game.players.length > game.rules.classSize) {
+        game.rules.classSize = game.players.length;
+      }
+      if (Array.isArray(game.publicLog)) {
+        game.publicLog.push({
+          round: game.round,
+          phase: game.phase,
+          text: cleanName + ' (Seat #' + lateSeat + ') arrived late and joined the Village.'
+        });
+      }
+      game.updatedAt = now;
+      return { ok: true, player: lateP, joinedLate: true };
     }
 
     // Replace first bot placeholder if lobby is full of demo bots
@@ -2208,7 +2241,7 @@
     // 1. 28-student setup & role deal
     var g = createGame({ seed: 20261106, populateDemo: true, rules: { classSize: 28, preset: 'classic' } });
     check(g.players.length === 28, '28 demo players created');
-    check(g.rules.wolvesCount === 3 && g.rules.doctorsCount === 1 && g.rules.detectivesCount === 1, 'Classic 28-player counts = 3W/1Doc/1Det');
+    check(g.rules.wolvesCount === 3 && g.rules.doctorsCount === 1 && g.rules.detectivesCount === 0, 'Classic 28-player counts = 3W/1Doc/0Det');
 
     startGame(g, 1000);
     check(g.phase === PHASES.ROLE_REVEAL, 'Transitions to ROLE_REVEAL');

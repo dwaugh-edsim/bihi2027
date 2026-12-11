@@ -297,10 +297,20 @@ body {
             </div>
         </div>
 
+        <div class="card">
+            <div class="card-title">
+                <span>Active Rooms</span>
+                <button type="button" class="btn btn-xs" onclick="refreshActiveRooms()">Refresh</button>
+            </div>
+            <div id="activeRoomsList" style="display:flex; flex-direction:column; gap:6px; font-size:0.78rem; color:var(--text-muted);">
+                Loading rooms...
+            </div>
+        </div>
+
         <div class="card" id="classCard" style="display:none;">
             <div class="card-title">
                 <span>Class &amp; Roles</span>
-                <span id="seatCountBadge" class="pill-mono" style="font-size:0.72rem;">24 Seats</span>
+                <span id="seatCountBadge" class="pill-mono" style="font-size:0.72rem;">30 Seats</span>
             </div>
 
             <div style="display:flex; gap:5px; flex-wrap:wrap;" id="classPresetBtns">
@@ -339,7 +349,7 @@ body {
                 <span>Detective</span>
                 <div class="role-controls">
                     <button class="btn btn-xs" onclick="adjustRole('detectivesCount', -1)">-</button>
-                    <span id="cntDetectives" style="font-family:var(--font-mono); font-weight:800; min-width:20px; text-align:center;">1</span>
+                    <span id="cntDetectives" style="font-family:var(--font-mono); font-weight:800; min-width:20px; text-align:center;">0</span>
                     <button class="btn btn-xs" onclick="adjustRole('detectivesCount', 1)">+</button>
                 </div>
             </div>
@@ -798,8 +808,8 @@ body {
         if (CLASS_ROOM_CODES[cls]) {
             switchRoomCode(CLASS_ROOM_CODES[cls]);
         }
-        var sz = CLASS_DEFAULT_SIZES[cls] || 28;
-        updatePresetRules(sz, 3, 1, 1);
+        var sz = CLASS_DEFAULT_SIZES[cls] || 30;
+        updatePresetRules(sz, 3, 1, 0);
     };
 
     function updatePresetRules(size, w, doc, det) {
@@ -862,7 +872,7 @@ body {
     var revealReadyTicks = 0; // how many auto-play ticks a 'ready' (not yet started) reveal has survived
 
     window.openRoomOnServer = function () {
-        postServer({ action: ACT.CREATE, god: true, gameId: targetGameId, rules: { classSize: 24, preset: 'classic' } }).then(function (res) {
+        postServer({ action: ACT.CREATE, god: true, gameId: targetGameId, rules: { classSize: 30, preset: 'classic' } }).then(function (res) {
             if (res && res.status === 'ok') {
                 // Bind the console to the room that was actually opened (the server
                 // honours the pinned code, or mints one and reports it back).
@@ -874,6 +884,7 @@ body {
                 var orb = el('openRoomBtn');
                 if (orb) orb.style.display = 'none';
                 if (res.view) { currentView = res.view; renderView(); }
+                refreshActiveRooms();
                 toast('Room ' + targetGameId + ' opened on the server - seats are live.');
             } else {
                 toast('Could not open room: ' + ((res && res.message) || 'check connection'));
@@ -1034,7 +1045,7 @@ body {
                 detectivesCount: currentView.rules.detectivesCount,
                 testMode: Boolean(currentView.rules.testMode)
             }
-            : { classSize: CLASS_DEFAULT_SIZES[targetClass] || 24, preset: 'classic' };
+            : { classSize: CLASS_DEFAULT_SIZES[targetClass] || 30, preset: 'classic' };
         autoPlayOn = false;
         if (autoPlayTimer) { clearTimeout(autoPlayTimer); autoPlayTimer = null; }
         revealReadyTicks = 0;
@@ -1044,7 +1055,7 @@ body {
         return postServer({ action: ACT.ZERO_OUT, reopen: reopen !== false, rules: rulesPatch }).then(function (res) {
             if (res && res.status === 'ok') {
                 if (afterFn) afterFn(res);
-                else { toast('Room ' + targetGameId + ' zeroed out.'); pollState(); }
+                else { toast('Room ' + targetGameId + ' zeroed out.'); pollState(); refreshActiveRooms(); }
                 return res;
             }
             // Fallback for older deployed GAS versions that don't yet have zero_out:
@@ -1052,7 +1063,7 @@ body {
             if (res && /Unknown moderator action/i.test(res.message || '') && reopen !== false) {
                 return postServer({ action: ACT.CREATE, god: true, gameId: targetGameId, rules: rulesPatch }).then(function (cRes) {
                     if (afterFn) afterFn(cRes);
-                    else { toast('Room ' + targetGameId + ' zeroed out (fresh lobby).'); pollState(); }
+                    else { toast('Room ' + targetGameId + ' zeroed out (fresh lobby).'); pollState(); refreshActiveRooms(); }
                     return cRes;
                 });
             }
@@ -1578,6 +1589,94 @@ body {
         if (pb) pb.textContent = r.control.paused ? 'Resume' : 'Pause';
     }
 
+    function renderActiveRooms(rooms) {
+        var box = el('activeRoomsList');
+        if (!box) return;
+        if (!rooms || !rooms.length) {
+            box.innerHTML = '<div>No rooms reported yet.</div>';
+            return;
+        }
+        var openRooms = rooms.filter(function (r) { return r.open; });
+        var closedRooms = rooms.filter(function (r) { return !r.open; });
+        var html = '';
+        if (openRooms.length) {
+            html += openRooms.map(function (r) {
+                var isCur = r.gameId === targetGameId;
+                return '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:6px 8px; border-radius:8px; background:' + (isCur ? 'rgba(56,189,248,0.12)' : 'rgba(15,23,42,0.55)') + '; border:1px solid ' + (isCur ? 'var(--sky)' : '#334155') + ';">'
+                    + '<div><strong style="font-family:var(--font-mono); color:#fff;">' + esc(r.gameId) + '</strong> '
+                    + '<span class="pill-mono" style="font-size:0.66rem;">' + esc(r.phase || 'LOBBY') + (r.round ? (' R' + r.round) : '') + '</span> '
+                    + '<span style="color:#94a3b8;">(' + (r.playerCount || 0) + ' seated)</span></div>'
+                    + '<div style="display:flex; gap:4px; flex-wrap:wrap;">'
+                    + (isCur ? '' : '<button type="button" class="btn btn-xs blue" onclick="switchRoomCode(\'' + esc(r.gameId) + '\')">Switch</button>')
+                    + '<button type="button" class="btn btn-xs amber" onclick="zeroOutRoomById(\'' + esc(r.gameId) + '\', true)">Zero</button>'
+                    + '<button type="button" class="btn btn-xs coral" onclick="closeRoomById(\'' + esc(r.gameId) + '\')">Close</button>'
+                    + '</div></div>';
+            }).join('');
+        } else {
+            html += '<div style="color:#94a3b8;">No rooms are currently open on the server.</div>';
+        }
+        if (closedRooms.length) {
+            html += '<div style="margin-top:4px; display:flex; gap:4px; flex-wrap:wrap; align-items:center;">'
+                + '<span style="color:#64748b; font-size:0.72rem;">Closed:</span>'
+                + closedRooms.map(function (r) {
+                    return '<button type="button" class="btn btn-xs" onclick="openRoomById(\'' + esc(r.gameId) + '\')" title="Open ' + esc(r.gameId) + '">+ ' + esc(r.gameId) + '</button>';
+                }).join('')
+                + '</div>';
+        }
+        box.innerHTML = html;
+    }
+
+    window.refreshActiveRooms = function () {
+        if (!serverUrl || !teacherPin) return;
+        postServer({ action: ACT.LIST_ROOMS || 'list_rooms', gameId: targetGameId }).then(function (res) {
+            if (res && res.status === 'ok' && Array.isArray(res.rooms)) {
+                renderActiveRooms(res.rooms);
+            } else if (res && /Unknown moderator action/i.test(res.message || '')) {
+                // Fallback for older GAS deployments: probe known class codes via poll_state
+                var gids = Object.keys(CLASS_ROOM_CODES).map(function (k) { return CLASS_ROOM_CODES[k]; });
+                Promise.all(gids.map(function (gid) {
+                    return postServer({ action: ACT.POLL, viewerKind: 'god', gameId: gid }).then(function (p) {
+                        if (p && p.status === 'ok' && p.view) {
+                            return { gameId: gid, open: true, phase: p.view.phase, round: p.view.round || 0, playerCount: (p.view.players || []).length };
+                        }
+                        return { gameId: gid, open: false };
+                    });
+                })).then(renderActiveRooms);
+            }
+        });
+    };
+
+    window.openRoomById = function (gid) {
+        switchRoomCode(gid);
+        openRoomOnServer();
+    };
+
+    window.zeroOutRoomById = function (gid, reopen) {
+        postServer({ action: ACT.ZERO_OUT, gameId: gid, reopen: reopen !== false, rules: { classSize: 30, preset: 'classic' } }).then(function (res) {
+            if (res && /Unknown moderator action/i.test(res.message || '')) {
+                if (reopen === false) {
+                    toast('Redeploy Code.gs to close rooms without reopening.');
+                } else {
+                    postServer({ action: ACT.CREATE, god: true, gameId: gid, rules: { classSize: 30, preset: 'classic' } }).then(function () {
+                        refreshActiveRooms();
+                        if (gid === targetGameId) pollState();
+                    });
+                }
+                return;
+            }
+            toast('Room ' + gid + (reopen === false ? ' closed.' : ' zeroed out.'));
+            refreshActiveRooms();
+            if (gid === targetGameId) pollState();
+        });
+    };
+
+    window.closeRoomById = function (gid) {
+        showModal('Close room ' + esc(gid), 'Close <strong>' + esc(gid) + '</strong> and kick any lingering clients back to the room picker?', [
+            { label: 'Cancel', cls: '' },
+            { label: 'Close Room', cls: 'coral', fn: function () { zeroOutRoomById(gid, false); } }
+        ]);
+    };
+
     function boot() {
         el('serverUrlLabel').textContent = serverUrl || '(no server URL - demo/offline)';
         updateConnPill();
@@ -1586,6 +1685,7 @@ body {
         el('lcdLink').href = 'lcd.html?game=' + encodeURIComponent(targetGameId);
         updateStudentGameUrl(targetGameId);
         pollState();
+        refreshActiveRooms();
         if (pollInterval) clearInterval(pollInterval);
         pollInterval = setInterval(pollState, 3500);
     }

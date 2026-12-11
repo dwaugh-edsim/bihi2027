@@ -158,6 +158,37 @@ function wolfHistKey_(gameId) {
   return 'ww_wolf_hist_' + String(gameId || '').toUpperCase();
 }
 
+var DEFAULT_KNOWN_ROOMS_ = ['WOLF-E8SQ', 'WOLF-0801', 'WOLF-0802', 'WOLF-0803', 'WOLF-0804', 'WOLF-0901', 'WOLF-BFJJ', 'WOLF-0903'];
+
+function knownRoomsList_() {
+  var out = DEFAULT_KNOWN_ROOMS_.slice();
+  try {
+    var raw = props_().getProperty('WW_KNOWN_ROOMS');
+    if (raw) {
+      var arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        arr.forEach(function (g) {
+          var code = String(g || '').trim().toUpperCase();
+          if (code && out.indexOf(code) === -1) out.push(code);
+        });
+      }
+    }
+  } catch (e) {}
+  var act = String(props_().getProperty('WW_ACTIVE_GAME_ID') || '').trim().toUpperCase();
+  if (act && out.indexOf(act) === -1) out.push(act);
+  return out;
+}
+
+function rememberKnownRoom_(gameId) {
+  var code = String(gameId || '').trim().toUpperCase();
+  if (!code) return;
+  try {
+    var cur = knownRoomsList_();
+    if (cur.indexOf(code) === -1) cur.push(code);
+    props_().setProperty('WW_KNOWN_ROOMS', JSON.stringify(cur.slice(-30)));
+  } catch (e) {}
+}
+
 function loadWolfHist_(gameId) {
   var raw = props_().getProperty(wolfHistKey_(gameId));
   if (!raw) return [];
@@ -456,6 +487,36 @@ function doPost(e) {
     }
 
     // ------------------------------------------------------------------
+    // 3b. STUDENT LEAVE ROOM (unlinks email + frees Lobby seat)
+    // ------------------------------------------------------------------
+    if (action === 'leave_game') {
+      var vLeave = verifyIdentityToken_(body.email, body.ts, body.sig);
+      if (!vLeave.ok) {
+        return jsonOut_({ status: 'auth_failed', message: 'Sign-in verification failed (' + vLeave.reason + ').' });
+      }
+      if (!acquireModLock_()) {
+        return jsonOut_({ status: 'busy', message: 'Server busy - retry in a moment.' });
+      }
+      try {
+        var gLeave = loadGame_(body.gameId);
+        if (!gLeave) return jsonOut_({ status: 'ok', left: true });
+        var emapL = loadEmailMap_(gLeave.gameId);
+        var leavePid = emapL[vLeave.email];
+        if (leavePid) {
+          delete emapL[vLeave.email];
+          saveEmailMap_(gLeave.gameId, emapL);
+        }
+        if (leavePid && gLeave.phase === WerewolfEngine.PHASES.LOBBY) {
+          WerewolfEngine.kickPlayer(gLeave, leavePid, Date.now());
+          saveGameCacheOnly_(gLeave);
+        }
+        return jsonOut_({ status: 'ok', left: true });
+      } finally {
+        releaseModLock_();
+      }
+    }
+
+    // ------------------------------------------------------------------
     // 4. TEACHER / MODERATOR COMMANDS (PIN-gated + soft lock)
     // ------------------------------------------------------------------
     if (!verifyTeacherPin_(body.teacherPin)) {
@@ -467,6 +528,27 @@ function doPost(e) {
     }
     try {
       var now = Date.now();
+
+      if (action === 'list_rooms') {
+        var activeId = String(props_().getProperty('WW_ACTIVE_GAME_ID') || '').trim().toUpperCase();
+        var rooms = knownRoomsList_().map(function (gid) {
+          var gItem = loadGame_(gid);
+          if (!gItem) {
+            return { gameId: gid, open: false, active: gid === activeId };
+          }
+          return {
+            gameId: gid,
+            open: true,
+            active: gid === activeId,
+            phase: gItem.phase,
+            round: gItem.round || 0,
+            playerCount: (gItem.players || []).length,
+            classSize: (gItem.rules && gItem.rules.classSize) || 30,
+            updatedAt: gItem.updatedAt || 0
+          };
+        });
+        return jsonOut_({ status: 'ok', activeGameId: activeId || null, rooms: rooms });
+      }
 
       if (action === 'create_game') {
         // Teacher may pin the room code (Class 703 -> WOLF-E8SQ etc.); otherwise
@@ -481,6 +563,7 @@ function doPost(e) {
         });
         saveEmailMap_(created.gameId, {});
         try { props_().deleteProperty(wolfHistKey_(created.gameId)); } catch (e) {}
+        rememberKnownRoom_(created.gameId);
         saveGame_(created);
         return jsonOut_({
           status: 'ok',
@@ -522,6 +605,7 @@ function doPost(e) {
           gameId: zeroGid
         });
         saveEmailMap_(zeroFresh.gameId, {});
+        rememberKnownRoom_(zeroFresh.gameId);
         saveGame_(zeroFresh);
         return jsonOut_({
           status: 'ok',
@@ -673,7 +757,7 @@ function doPost(e) {
 // by hand; edit the public files under bihi2027/ILT/werewolf/digital-werewolf/)
 // ============================================================================
 // @@WEREWOLF_BUNDLE_BEGIN@@
-/// ---- bundled file: engine/story_content.js (byte-identical, do not edit here) ----
+// ---- bundled file: engine/story_content.js (byte-identical, do not edit here) ----
 /**
  * Digital Werewolf - Story Content (data only, no logic)
  * Moonhollow Harbour setting. Grade 7-9, spooky but never gory:
@@ -1187,11 +1271,11 @@ function doPost(e) {
   };
 
   var DEFAULT_RULES = {
-    classSize: 28,
+    classSize: 30,
     preset: 'classic',          // 'classic' | 'student_pitch' | 'custom'
     wolvesCount: 3,
     doctorsCount: 1,
-    detectivesCount: 1,
+    detectivesCount: 0,
     peacefulNight1: false,      // Live kill right from Night 1! Werewolves hunt immediately
     doctorSelfSave: false,      // Can a doctor protect themselves?
     doctorRepeatSave: false,    // Can doctors protect the exact same player two nights running?
@@ -1271,15 +1355,15 @@ function doPost(e) {
     var wolves, doctors, detectives;
 
     if (mode === 'student_pitch') {
-      // Student pitch allows multiple doctors and multiple detectives acting unanimously
+      // Student pitch allows multiple doctors acting unanimously (Detective retired by class vote)
       wolves = n >= 25 ? 3 : (n >= 15 ? 2 : 1);
       doctors = n >= 20 ? 2 : 1;
-      detectives = n >= 20 ? 2 : 1;
+      detectives = 0;
     } else {
-      // Classic classroom balance: 1 wolf per ~10 players (2 at 20-24, 3 at 25-30), 1 doc, 1 detective
+      // Classic classroom balance: 1 wolf per ~10 players (2 at 20-24, 3 at 25-30), 1 doc, 0 detectives
       wolves = n >= 25 ? 3 : (n >= 16 ? 2 : 1);
       doctors = 1;
-      detectives = 1;
+      detectives = 0;
     }
 
     // Ensure wolves never start at parity and at least 1 villager exists
@@ -1545,8 +1629,41 @@ function doPost(e) {
       return { ok: true, player: existing, rejoined: true };
     }
 
+    if (game.phase === PHASES.GAME_OVER) {
+      return { ok: false, error: 'Game is already over.' };
+    }
+
     if (game.phase !== PHASES.LOBBY) {
-      return { ok: false, error: 'Game has already started. Ask the teacher to join as a spectator.' };
+      var lateCap = Math.max(game.rules.classSize || 30, 30);
+      if (game.players.length >= lateCap) {
+        return { ok: false, error: 'Game is full (' + lateCap + ' players max).' };
+      }
+      var lateSeat = game.players.length + 1;
+      var lateP = {
+        id: pid,
+        seat: lateSeat,
+        name: cleanName,
+        isBot: Boolean(playerSpec.isBot),
+        joinedAt: now,
+        alive: true,
+        eliminatedRound: null,
+        eliminatedHow: null,
+        role: ROLES.VILLAGER,
+        readyConfirmed: true
+      };
+      game.players.push(lateP);
+      if (game.players.length > game.rules.classSize) {
+        game.rules.classSize = game.players.length;
+      }
+      if (Array.isArray(game.publicLog)) {
+        game.publicLog.push({
+          round: game.round,
+          phase: game.phase,
+          text: cleanName + ' (Seat #' + lateSeat + ') arrived late and joined the Village.'
+        });
+      }
+      game.updatedAt = now;
+      return { ok: true, player: lateP, joinedLate: true };
     }
 
     // Replace first bot placeholder if lobby is full of demo bots
@@ -3365,7 +3482,7 @@ function doPost(e) {
     // 1. 28-student setup & role deal
     var g = createGame({ seed: 20261106, populateDemo: true, rules: { classSize: 28, preset: 'classic' } });
     check(g.players.length === 28, '28 demo players created');
-    check(g.rules.wolvesCount === 3 && g.rules.doctorsCount === 1 && g.rules.detectivesCount === 1, 'Classic 28-player counts = 3W/1Doc/1Det');
+    check(g.rules.wolvesCount === 3 && g.rules.doctorsCount === 1 && g.rules.detectivesCount === 0, 'Classic 28-player counts = 3W/1Doc/0Det');
 
     startGame(g, 1000);
     check(g.phase === PHASES.ROLE_REVEAL, 'Transitions to ROLE_REVEAL');
@@ -3795,5 +3912,4 @@ function doPost(e) {
     module.exports = api;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);
-
 // @@WEREWOLF_BUNDLE_END@@
