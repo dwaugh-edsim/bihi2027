@@ -490,7 +490,7 @@ function doPost(e) {
     // 3b. STUDENT LEAVE ROOM (unlinks email + frees Lobby seat)
     // ------------------------------------------------------------------
     if (action === 'leave_game') {
-      var vLeave = verifyIdentityToken_(body.email, body.ts, body.sig);
+      var vLeave = verifyIdentity_(body.email, body.ts, body.sig);
       if (!vLeave.ok) {
         return jsonOut_({ status: 'auth_failed', message: 'Sign-in verification failed (' + vLeave.reason + ').' });
       }
