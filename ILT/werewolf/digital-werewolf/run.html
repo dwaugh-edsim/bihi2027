@@ -346,15 +346,6 @@ body {
             </div>
 
             <div class="role-row">
-                <span>Detective</span>
-                <div class="role-controls">
-                    <button class="btn btn-xs" onclick="adjustRole('detectivesCount', -1)">-</button>
-                    <span id="cntDetectives" style="font-family:var(--font-mono); font-weight:800; min-width:20px; text-align:center;">0</span>
-                    <button class="btn btn-xs" onclick="adjustRole('detectivesCount', 1)">+</button>
-                </div>
-            </div>
-
-            <div class="role-row">
                 <span>Villagers</span>
                 <span id="cntVillagers" style="font-family:var(--font-mono); font-weight:800; color:var(--text-muted);">19</span>
             </div>
@@ -841,7 +832,7 @@ body {
             rules: {
                 wolvesCount: Number(el('cntWolves').textContent) || 0,
                 doctorsCount: Number(el('cntDoctors').textContent) || 0,
-                detectivesCount: Number(el('cntDetectives').textContent) || 0,
+                detectivesCount: 0,
                 preset: 'custom'
             }
         }).then(function (res) {
@@ -1242,7 +1233,7 @@ body {
         var placeholders = players.filter(function (p) { return !p.isBot && /^Seat \d+$/.test(p.name); }).length;
         var bots = players.filter(function (p) { return p.isBot; }).length;
         var r = v.rules || {};
-        var rolesOk = (r.wolvesCount || 0) >= 1 && (r.wolvesCount + r.doctorsCount + r.detectivesCount) < seated;
+        var rolesOk = (r.wolvesCount || 0) >= 1 && (r.wolvesCount + r.doctorsCount) < seated;
         var serverOk = Boolean(serverUrl) && lastOkAt > lastErrAt;
         var testMode = Boolean(r.testMode);
 
@@ -1251,7 +1242,7 @@ body {
         rows.push((pinAuthed ? '<span style="color:var(--emerald);">&#10003;</span>' : '<span style="color:var(--red);">&#10007;</span>') + ' Teacher PIN ' + (pinAuthed ? 'accepted' : 'missing/rejected - game will NOT start or boot anyone') + (hasSavedPin() ? ' (saved on this device)' : ''));
         rows.push((seated >= 6 ? '<span style="color:var(--emerald);">&#10003;</span>' : '<span style="color:var(--red);">&#10007;</span>') + ' Seated: ' + seated + ' (min 6)');
         rows.push((placeholders === 0 || testMode ? '<span style="color:var(--emerald);">&#10003;</span>' : '<span style="color:var(--amber);">!</span>') + ' Unclaimed seats: ' + placeholders + ' (demo bots: ' + bots + ')' + (placeholders && !testMode ? ' - Test Mode plays them as bots, or remove them for humans-only' : (testMode && placeholders ? ' - Test Mode ON: they act as bots' : '')));
-        rows.push((rolesOk ? '<span style="color:var(--emerald);">&#10003;</span>' : '<span style="color:var(--red);">&#10007;</span>') + ' Role counts: ' + r.wolvesCount + 'W/' + r.doctorsCount + 'D/' + r.detectivesCount + 'Det');
+        rows.push((rolesOk ? '<span style="color:var(--emerald);">&#10003;</span>' : '<span style="color:var(--red);">&#10007;</span>') + ' Role counts: ' + r.wolvesCount + 'W/' + r.doctorsCount + 'D');
         el('preflightList').innerHTML = rows.map(function (x) { return '<div>' + x + '</div>'; }).join('');
         var ready = serverOk && pinAuthed && seated >= 6 && rolesOk;
         el('preflightBadge').textContent = ready ? 'READY' : 'CHECK';
@@ -1360,8 +1351,7 @@ body {
             el('seatCountBadge').textContent = v.rules.classSize + ' Seats';
             el('cntWolves').textContent = v.rules.wolvesCount;
             el('cntDoctors').textContent = v.rules.doctorsCount;
-            el('cntDetectives').textContent = v.rules.detectivesCount;
-            var vill = Math.max(0, v.rules.classSize - (v.rules.wolvesCount + v.rules.doctorsCount + v.rules.detectivesCount));
+            var vill = Math.max(0, v.rules.classSize - (v.rules.wolvesCount + v.rules.doctorsCount + (v.rules.detectivesCount || 0)));
             el('cntVillagers').textContent = vill;
         }
 
