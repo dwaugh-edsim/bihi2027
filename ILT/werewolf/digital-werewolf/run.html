@@ -548,6 +548,8 @@ body {
     }
     var targetClass = Q.get('class') || '703';
     var targetGameId = Q.get('game') || CLASS_ROOM_CODES[targetClass] || 'WOLF-E8SQ';
+    // Pin the room's art-variant set (?wwseed= overrides for previews).
+    if (window.WWConfig) WWConfig.ASSETS.setSeed(Q.get('wwseed') || targetGameId);
     var serverUrl = Q.get('server') || sessionStorage.getItem('ww_server_url') || DEFAULT_SERVER_URL;
     var PIN_KEY = 'ww_teacher_pin';
     // The Teacher PIN is saved LOCALLY (localStorage) so it survives browser
@@ -783,6 +785,7 @@ body {
 
     window.switchRoomCode = function (val) {
         targetGameId = (val || '').trim().toUpperCase();
+        if (window.WWConfig) WWConfig.ASSETS.setSeed(targetGameId);
         el('roomCodeBadge').textContent = targetGameId;
         el('roomCodeInput').value = targetGameId;
         el('lcdLink').href = 'lcd.html?game=' + encodeURIComponent(targetGameId);

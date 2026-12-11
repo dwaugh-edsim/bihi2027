@@ -680,6 +680,9 @@ body.night-theme .pill-mono.phase {
     var urlClass = (Q.get('class') || '').trim();
     var targetGameId = Q.get('game') || CLASS_ROOM_CODES[urlClass] || '';
     var isDemo = Q.get('demo') === '1' || (!serverUrl && !IS_GOD);
+    // Pin the room's art-variant set; ?wwseed= overrides for previews.
+    function pinArtSeed(id) { if (window.WWConfig) WWConfig.ASSETS.setSeed(Q.get('wwseed') || id || ''); }
+    pinArtSeed(targetGameId);
 
     var bc = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel(CHANNEL_NAME) : null;
     var identity = null;
@@ -1008,6 +1011,7 @@ body.night-theme .pill-mono.phase {
         renderNameList('');
         if (!keepRoomCode && el('roomCodeInput')) {
             targetGameId = CLASS_ROOM_CODES[cls] || targetGameId;
+            pinArtSeed(targetGameId);
             el('roomCodeInput').value = targetGameId;
             lobbyMarked = false;
         }
@@ -1015,6 +1019,7 @@ body.night-theme .pill-mono.phase {
 
     window.onStudentRoomCodeChange = function (val) {
         targetGameId = String(val || '').trim().toUpperCase();
+        pinArtSeed(targetGameId);
         var matched = classForRoomCode(targetGameId);
         if (matched) switchQuickClass(matched, true);
         lobbyMarked = false;
@@ -1039,6 +1044,7 @@ body.night-theme .pill-mono.phase {
             if (res && res.status === 'ok' && res.view) {
                 joinedPlayerId = res.playerId;
                 targetGameId = res.view.gameId;
+                pinArtSeed(targetGameId);
                 try { sessionStorage.setItem('ww_player_id', joinedPlayerId); } catch (e) {}
                 currentView = res.view;
                 showSeatedWorkspace();
@@ -1897,6 +1903,7 @@ body.night-theme .pill-mono.phase {
                 .then(function (h) {
                     if (h && h.activeGameId && !targetGameId) {
                         targetGameId = h.activeGameId;
+                        pinArtSeed(targetGameId);
                         if (el('roomCodeInput') && !el('roomCodeInput').value) {
                             el('roomCodeInput').value = h.activeGameId;
                         }
