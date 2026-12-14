@@ -849,9 +849,31 @@ const Clinic = (function(){
   function loadLeaderboard(){
     const box = el('lbList');
     if(SKIPNET){
-      box.innerHTML = TRY_MODE
-        ? '<div style="color:var(--muted);font-size:.82rem">Teacher Preview mode — class leaderboard and student names are hidden.</div>'
-        : '<div style="color:var(--muted);font-size:.82rem">Preview Mode active. Deploy <code>oncall_vault.gs</code> and paste its /exec URL to enable live class leaderboards!</div>';
+      if(TRY_MODE){
+        el('lbTitle').textContent = 'Sample Class Leaderboard';
+        const demoEntries = [
+          { label:'Nadia R.',  section:'903-HL', score:2650 },
+          { label:'Marcus L.', section:'902-HL', score:2410 },
+          { label:'Chloe D.',  section:'901-HL', score:2180 },
+          { label:'Samira K.', section:'902-HL', score:1920 },
+          { label:'Jordan P.', section:'901-HL', score:1740 }
+        ];
+        if(profile && profile.bestScore > 0){
+          demoEntries.push({ label:'Guest Teacher (You)', section:'Preview', score:profile.bestScore, me:true });
+          demoEntries.sort((a,b)=>b.score-a.score);
+        }
+        const demoNote = '<div style="font-family:var(--f-mono);font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--amber);background:rgba(217,164,65,.12);border:1px solid rgba(217,164,65,.35);border-radius:8px;padding:6px 9px;margin-bottom:8px">Sample Data &middot; Fictional Demo Names</div>';
+        box.innerHTML = demoNote + demoEntries.map((e, i)=>(
+          '<div class="lb-row'+(e.me?' me':'')+'">' +
+          '<span class="lb-rank">#'+(i+1)+'</span>' +
+          '<span class="lb-name">'+esc(e.label)+'</span>' +
+          '<span class="lb-sec">'+esc(e.section)+'</span>' +
+          '<span class="lb-pts">'+esc(e.score)+' pts</span>' +
+          '</div>'
+        )).join('');
+      } else {
+        box.innerHTML = '<div style="color:var(--muted);font-size:.82rem">Preview Mode active. Deploy <code>oncall_vault.gs</code> and paste its /exec URL to enable live class leaderboards!</div>';
+      }
       return;
     }
     el('lbTitle').textContent = 'Class Leaderboard' + (profile.section ? ' · ' + profile.section : '');

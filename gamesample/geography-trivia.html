@@ -3457,12 +3457,6 @@
         if (!box) return;
 
         if (el('boardControls')) el('boardControls').style.display = (boardTab === 'class' && !TRY_MODE) ? 'flex' : 'none';
-
-        if (TRY_MODE) {
-          if (el('boardCount')) el('boardCount').textContent = 'Preview';
-          box.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);padding:8px 4px">Teacher Preview mode — class leaderboard and student names are hidden.</div>';
-          return;
-        }
         if (el('boardScoreLegend')) el('boardScoreLegend').style.display = boardTab === 'class' ? 'block' : 'none';
         if (el('boardPrivacyRow')) el('boardPrivacyRow').style.display = boardTab === 'class' ? 'flex' : 'none';
 
@@ -3486,11 +3480,30 @@
           return;
         }
 
-        if (el('boardControls')) el('boardControls').style.display = (boardTab === 'class' && !TRY_MODE) ? 'flex' : 'none';
-
         if (TRY_MODE) {
-          if (el('boardCount')) el('boardCount').textContent = 'Preview';
-          box.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);padding:8px 4px">Teacher Preview mode — class leaderboard and student names are hidden.</div>';
+          if (el('boardCount')) el('boardCount').textContent = 'Demo Data';
+          var demoRows = [
+            { name: 'Samira K.', section: '902-CIT', score: 4820 },
+            { name: 'Alex M.',   section: '901-CIT', score: 4390 },
+            { name: 'Devon R.',  section: '903-CIT', score: 3940 },
+            { name: 'Priya T.',  section: '902-CIT', score: 3510 },
+            { name: 'Owen B.',   section: '901-CIT', score: 3180 },
+            { name: 'Chloe D.',  section: '903-CIT', score: 2740 }
+          ];
+          var myBest = (state.best && state.best.overall) ? Number(state.best.overall) : 0;
+          if (myBest > 0 && !state.hideFromLeaderboard) {
+            demoRows.push({ name: 'Guest Teacher', section: 'Preview', score: myBest, me: true });
+            demoRows.sort(function (a, b) { return b.score - a.score; });
+          }
+          var demoBanner = '<div style="font-size:0.72rem;font-family:var(--f-mono);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#fbbf24;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.32);border-radius:8px;padding:6px 10px;margin-bottom:8px">Sample Leaderboard &middot; Fictional Demo Names (Not Real Students)</div>';
+          box.innerHTML = demoBanner + demoRows.map(function (row, idx) {
+            return '<div class="board-row' + (row.me ? ' me' : '') + '">' +
+              '<span class="br-rank">#' + (idx + 1) + '</span>' +
+              '<span class="br-name">' + esc(row.name) + (row.me ? ' (You)' : '') + '</span>' +
+              '<span class="br-meta">' + esc(row.section) + '</span>' +
+              '<span class="br-score">' + Number(row.score).toLocaleString() + ' pts</span>' +
+              '</div>';
+          }).join('');
           return;
         }
 

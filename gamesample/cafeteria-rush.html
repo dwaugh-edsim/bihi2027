@@ -1633,7 +1633,25 @@ window.Game = (function () {
     const box = document.getElementById(targetElId);
     if (!box) return;
     if (TRY_MODE) {
-      box.innerHTML = '<div style="font-size:.82rem;color:var(--muted);font-weight:600;">Teacher Preview mode — class leaderboard and student names are hidden.</div>';
+      const demoChefs = [
+        { label: 'Priya T. (802-HE)',  score: 5420 },
+        { label: 'Owen B. (804-HE)',   score: 4960 },
+        { label: 'Hannah W. (801-HE)', score: 4510 },
+        { label: 'Liam C. (803-HE)',   score: 3890 },
+        { label: 'Maya G. (802-HE)',   score: 3470 }
+      ];
+      const myBest = (profile && profile.bestScore) ? Number(profile.bestScore) : 0;
+      if (myBest > 0) {
+        demoChefs.push({ label: 'Guest Teacher (You)', score: myBest, me: true });
+        demoChefs.sort((a, b) => b.score - a.score);
+      }
+      const demoBanner = '<div style="font-family:\'JetBrains Mono\',monospace;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#92400e;background:#fef3c7;border:1.5px solid #f59e0b;border-radius:8px;padding:5px 9px;margin-bottom:7px;">Sample Leaderboard &middot; Fictional Demo Names (Not Real Students)</div>';
+      box.innerHTML = demoBanner + demoChefs.map((e, i) =>
+        '<div class="lb-row' + (e.me ? ' me' : '') + '">' +
+          '<span>#' + (i + 1) + ' ' + e.label + '</span>' +
+          '<span>' + e.score.toLocaleString() + ' pts</span>' +
+        '</div>'
+      ).join('');
       return;
     }
     if (!identity) {
