@@ -539,6 +539,10 @@
 
         <aside class="lb-box">
           <div class="sec-title" id="lbTitle">Class Leaderboard</div>
+          <label style="display:flex;align-items:center;gap:7px;font-size:.76rem;color:var(--muted);margin-bottom:10px;cursor:pointer;">
+            <input type="checkbox" id="hideLbChk" onchange="Clinic.toggleHideBoard(this.checked)">
+            <span>Hide my score from leaderboard</span>
+          </label>
           <div id="lbList"><div style="color:var(--muted);font-size:.84rem">Complete a shift to post your best score!</div></div>
           <button class="btn-sec" style="width:100%;margin-top:8px" type="button" onclick="Clinic.loadLeaderboard()">Refresh Leaderboard</button>
         </aside>
@@ -792,6 +796,7 @@ const Clinic = (function(){
         if(j && j.found && j.data){
           profile = Object.assign(profile, j.data);
         }
+        if(el('hideLbChk')) el('hideLbChk').checked = !!profile.hideFromLeaderboard;
         const autoSec = normalizeSection(profile.section || (j && (j.rosterSection || j.section)));
         if(autoSec){ profile.section = autoSec; sel.value = autoSec; }
         syncSecUi();
@@ -1829,7 +1834,12 @@ const Clinic = (function(){
   }
 
   boot();
-  return { signIn, switchAccount, goLobby, startShift, startRapid, replay, pick, nextPatient, endShift, loadLeaderboard, toggleSize, toggleRead, closeStrike, toggleRx, pickTriage, pickOrder, resetOrder, moveDial, submitChallenge, pickEsc, pickEscReason, pickMatchLeft, pickMatchRight, pickMyth, toggleCafe, submitCafe, cafeDragStart, cafeDragOver, cafeDragLeave, cafeDrop, cafeRemove, cafeClear };
+  function toggleHideBoard(checked){
+    profile.hideFromLeaderboard = !!checked;
+    saveProfile();
+  }
+
+  return { signIn, switchAccount, goLobby, startShift, startRapid, replay, pick, nextPatient, endShift, loadLeaderboard, toggleHideBoard, toggleSize, toggleRead, closeStrike, toggleRx, pickTriage, pickOrder, resetOrder, moveDial, submitChallenge, pickEsc, pickEscReason, pickMatchLeft, pickMatchRight, pickMyth, toggleCafe, submitCafe, cafeDragStart, cafeDragOver, cafeDragLeave, cafeDrop, cafeRemove, cafeClear };
 })();
 </script>
 </body>

@@ -784,7 +784,13 @@
       </div>
 
       <div class="lb-box" style="margin-top:14px;">
-        <div style="font-family:'JetBrains Mono',monospace;font-size:.74rem;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Class Leaderboard (Top 10)</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:.74rem;font-weight:800;text-transform:uppercase;color:var(--muted);">Class Leaderboard (Top 10)</div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;color:var(--muted);cursor:pointer;">
+            <input type="checkbox" id="hideLbChk" onchange="Game.toggleHideBoard(this.checked)">
+            <span>Hide my score from leaderboard</span>
+          </label>
+        </div>
         <div id="startClassLb"><div style="font-size:.82rem;color:var(--muted);font-weight:600;">Sign in with @gnspes.ca to join your class leaderboard.</div></div>
       </div>
 
@@ -1394,6 +1400,8 @@ window.Game = (function () {
       if (j && j.found && j.data) {
         profile = Object.assign(profile, j.data);
       }
+      const hideChk = document.getElementById('hideLbChk');
+      if (hideChk) hideChk.checked = !!profile.hideFromLeaderboard;
       const autoSec = normalizeSection(profile.section || (j && (j.rosterSection || j.section)));
       if (autoSec) {
         profile.section = autoSec;
@@ -2813,7 +2821,13 @@ window.Game = (function () {
   renderChefCard();
   loadClassBoard('startClassLb');
 
-  const api = { signIn, start, resume, confirmEnd, cardTap, setCat, toggleTag, dragStart, addToTray, removeFromTray, clearTray, serve, skipOrder, openLabel, closeLabel, openGuide, closeGuide, openInspection, closeInspection, submitInspection, answerQuiz, closeQuiz, answerDuel, closeDuel, openLabelDetective, revealDetectiveHint, answerDetective, closeDetective, toggleMute, finish };
+  function toggleHideBoard(checked) {
+    profile.hideFromLeaderboard = !!checked;
+    saveToVault();
+    setTimeout(() => loadClassBoard('startClassLb'), 1100);
+  }
+
+  const api = { signIn, start, resume, confirmEnd, cardTap, setCat, toggleTag, dragStart, addToTray, removeFromTray, clearTray, serve, skipOrder, openLabel, closeLabel, openGuide, closeGuide, openInspection, closeInspection, submitInspection, answerQuiz, closeQuiz, answerDuel, closeDuel, openLabelDetective, revealDetectiveHint, answerDetective, closeDetective, toggleMute, toggleHideBoard, finish };
   if (new URLSearchParams(location.search).get('debug') === '1') {
     api._debug = {
       forceOrder(id) {
