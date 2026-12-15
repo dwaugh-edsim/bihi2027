@@ -358,13 +358,13 @@ function doPost(e) {
     // 1. LOCK-FREE POLLING (28 Chromebooks + LCD every 1.2-5s with jitter)
     // ------------------------------------------------------------------
     if (action === 'poll_state') {
+      if (body.viewerKind === 'god' && !verifyTeacherPin_(body.teacherPin)) {
+        return jsonOut_({ status: 'auth_failed', message: 'Teacher PIN required for God View.' });
+      }
       var game = loadGame_(body.gameId);
       if (!game) return jsonOut_({ status: 'no_game' });
 
       if (body.viewerKind === 'god') {
-        if (!verifyTeacherPin_(body.teacherPin)) {
-          return jsonOut_({ status: 'auth_failed', message: 'Teacher PIN required for God View.' });
-        }
         return jsonOut_({ status: 'ok', view: WerewolfEngine.projectViewForViewer(game, { kind: 'god' }) });
       }
 

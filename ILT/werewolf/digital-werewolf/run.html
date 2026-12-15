@@ -614,9 +614,15 @@ body {
         var val = (el('pinInput').value || '').trim();
         if (!val) return;
         var remember = el('rememberPinChk') ? el('rememberPinChk').checked : true;
-        // Verify against the server BEFORE hiding the gate (god-view poll is PIN-gated).
-        postServer({ action: ACT.POLL, viewerKind: 'god', teacherPin: val }).then(function (res) {
-            if (res && res.status === 'ok') {
+        // Verify against the server BEFORE hiding the gate. Use list_rooms (PIN-gated
+        // even when no room is open yet, avoiding the poll_state no_game Catch-22).
+        postServer({ action: ACT.LIST_ROOMS || 'list_rooms', teacherPin: val }).then(function (res) {
+            if (res && /Unknown moderator action/i.test(res.message || '')) {
+                return postServer({ action: ACT.POLL, viewerKind: 'god', teacherPin: val });
+            }
+            return res;
+        }).then(function (res) {
+            if (res && (res.status === 'ok' || res.status === 'no_game')) {
                 teacherPin = val;
                 pinAuthed = true;
                 savePin(val, remember);
