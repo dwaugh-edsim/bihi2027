@@ -223,6 +223,35 @@ body {
 .report-history { font-size: 0.78rem; color: #94a3b8; }
 .report-history details { margin-top: 6px; }
 .report-history summary { cursor: pointer; font-weight: 700; color: #cbd5e1; }
+
+.command-deck {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap;
+    padding: 14px 20px;
+    background: linear-gradient(90deg, #0f172a 0%, #111c33 60%, #0f172a 100%);
+    border-bottom: 2px solid #334155;
+}
+.command-deck-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; min-width: 260px; }
+.btn-hero {
+    font-size: 1.06rem !important; padding: 13px 26px !important; border-radius: 10px !important;
+    letter-spacing: 0.01em; box-shadow: 0 0 0 1px rgba(16,185,129,0.4), 0 8px 20px rgba(16,185,129,0.22);
+}
+.btn-hero-alt {
+    font-size: 0.9rem !important; padding: 11px 16px !important; border-radius: 10px !important;
+}
+details.drawer {
+    background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+}
+details.drawer > summary {
+    cursor: pointer; font-family: var(--font-heading); font-size: 0.92rem; font-weight: 800;
+    color: var(--text-muted); list-style: none; display: flex; align-items: center; justify-content: space-between;
+    user-select: none;
+}
+details.drawer > summary::-webkit-details-marker { display: none; }
+details.drawer > summary::after { content: "+"; font-family: var(--font-mono); font-size: 1rem; color: #64748b; }
+details.drawer[open] > summary { color: #f8fafc; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #334155; }
+details.drawer[open] > summary::after { content: "-"; }
+.drawer-stack { display: flex; flex-direction: column; gap: 12px; }
 </style>
 </head>
 <body>
@@ -248,12 +277,24 @@ body {
 <div class="topbar">
     <div class="brand-cluster">
         <span class="badge-room">ROOM 8</span>
-        <span class="top-title">Werewolf Host Controller</span>
+        <span class="top-title">Werewolf Host</span>
         <span class="pill-mono" id="roomCodeBadge">WOLF-E8SQ</span>
         <span class="pill-mono phase" id="phaseBadge">LOBBY</span>
         <span class="conn-pill demo" id="connPill">Offline (demo)</span>
     </div>
 
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <a class="btn blue btn-xs" id="lcdLink" href="lcd.html" target="_blank" title="Open Class Projector LCD Display">Open Projector LCD</a>
+        <button class="btn amber btn-xs" onclick="onHostResetLobby()">Reset / Zero Out</button>
+    </div>
+</div>
+
+<!-- HERO COMMAND DECK: the one green button that runs the whole game -->
+<div class="command-deck">
+    <div class="command-deck-main">
+        <button class="btn emerald btn-hero" id="primaryPhaseBtn" onclick="onHostAdvancePhase()">Deal Roles &amp; Start Night 1 -&gt;</button>
+        <button class="btn blue btn-hero-alt" id="skipDebateBtn" style="display:none;" onclick="skipDebateToVote()" title="Skip the discussion phase and open the secret ballot immediately">Skip Debate -&gt; Open Ballot</button>
+    </div>
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <div class="timer-box">
             <span style="font-family:var(--font-mono); font-size:0.74rem; color:var(--text-muted);">TIMER</span>
@@ -261,42 +302,13 @@ body {
             <button class="btn btn-xs" onclick="togglePauseTimer()" id="pauseBtn">Pause</button>
             <button class="btn btn-xs" onclick="addSeconds(30)">+30s</button>
         </div>
-
-        <button class="btn emerald" id="primaryPhaseBtn" onclick="onHostAdvancePhase()">Deal Roles &amp; Start Night 1 -&gt;</button>
-        <button class="btn btn-xs" id="autoPlayBtn" onclick="toggleAutoPlay()">Auto-play: OFF</button>
-        <button class="btn amber btn-xs" onclick="onHostResetLobby()">Reset / Zero Out</button>
-        <a class="btn blue btn-xs" id="lcdLink" href="lcd.html" target="_blank" title="Open Class Projector LCD Display">Open Projector LCD</a>
-        <a class="btn btn-xs" href="Digital_Werewolf_Intro_Deck.html" target="_blank" title="Student 2-Slide Instructions">How-To Slides</a>
+        <button type="button" class="btn btn-xs" id="copyStudentUrlRunBtn" onclick="copyRunStudentLink()" title="Copy student join link for Google Classroom">Copy Student Link</button>
     </div>
 </div>
 
 <div class="main-grid">
-    <!-- LEFT COLUMN: THE ONE TEACHER CONSOLE -->
-    <div style="display:flex; flex-direction:column; gap:16px;">
-        <div class="card">
-            <div class="card-title">
-                <span>Room &amp; Server</span>
-                <span id="serverHealthBadge" style="font-family:var(--font-mono); font-size:0.72rem; color:var(--emerald);">CONNECTED</span>
-            </div>
-            <div class="field">
-                <label for="roomCodeInput">Active Cloud Room Code:</label>
-                <input id="roomCodeInput" value="WOLF-E8SQ" onchange="switchRoomCode(this.value)">
-            </div>
-            <div class="field">
-                <label>Student Game URL:</label>
-                <div style="display:flex; gap:6px; align-items:center;">
-                    <input id="studentUrlRunDisplay" readonly onclick="this.select(); copyRunStudentLink();" title="Click to copy student game URL" style="flex:1; font-family:var(--font-mono); font-size:0.74rem; cursor:pointer;">
-                    <button type="button" class="btn btn-xs" id="copyStudentUrlRunBtn" onclick="copyRunStudentLink()">Copy</button>
-                </div>
-            </div>
-            <div style="font-size:0.8rem; color:var(--text-muted); word-break:break-all;" id="serverUrlLabel"></div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn btn-xs" onclick="checkServerHealth()">Ping Server</button>
-                <button class="btn btn-xs" onclick="changeTeacherPin()">Change PIN</button>
-                <button class="btn btn-xs emerald" id="openRoomBtn" style="display:none;" onclick="openRoomOnServer()">Open Room on Server</button>
-            </div>
-        </div>
-
+    <!-- LEFT COLUMN: ACTIVE ROOMS, ROLES & COLLAPSIBLE ADVANCED TOOLS -->
+    <div style="display:flex; flex-direction:column; gap:14px;">
         <div class="card">
             <div class="card-title">
                 <span>Active Rooms</span>
@@ -352,34 +364,62 @@ body {
 
             <button class="btn coral" style="width:100%;" onclick="applyRoleSettings()">Update Room Rules</button>
 
-            <div class="card-title" style="margin-top:6px;">Testing &amp; Bots</div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn btn-xs" id="testModeBtn" onclick="toggleTestMode()">Test Mode: OFF</button>
-                <button class="btn btn-xs blue" onclick="fillDemoBots()">Fill demo bots</button>
-                <button class="btn btn-xs" onclick="removeEmpty()">Remove empty seats</button>
-            </div>
-            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:6px;">
-                Test Mode = bot seats AND unclaimed Seat placeholders confirm roles, pick at night and vote by day on every phase advance, so a 100% bot class plays the whole game: <strong>Test Mode ON, then Deal Roles</strong> - that is all. Fill/remove are only for a humans-only roster or named bots. Test Mode can only be toggled in the Lobby.
-            </div>
+            <details style="margin-top:4px; border-top:1px solid #334155; padding-top:8px;">
+                <summary style="cursor:pointer; font-size:0.78rem; font-weight:700; color:var(--text-muted);">Testing &amp; Bots</summary>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+                    <button class="btn btn-xs" id="testModeBtn" onclick="toggleTestMode()">Test Mode: OFF</button>
+                    <button class="btn btn-xs blue" onclick="fillDemoBots()">Fill demo bots</button>
+                    <button class="btn btn-xs" onclick="removeEmpty()">Remove empty seats</button>
+                </div>
+            </details>
         </div>
 
-        <!-- PREFLIGHT (Lobby only) -->
-        <div class="card" id="demoCard" style="display:none; border-left:4px solid var(--blue);">
-            <div class="card-title">
-                <span>Preflight checklist</span>
-                <span class="pill-mono" id="preflightBadge">-</span>
-            </div>
-            <div id="preflightList" style="font-size:0.84rem; display:flex; flex-direction:column; gap:5px;"></div>
-        </div>
+        <!-- COLLAPSIBLE ADVANCED / TROUBLESHOOTING DRAWER -->
+        <details class="drawer" id="advancedDrawer">
+            <summary>Advanced &amp; Troubleshooting</summary>
+            <div class="drawer-stack">
+                <div class="card" style="background:#0f172a;">
+                    <div class="card-title">
+                        <span>Room &amp; Server</span>
+                        <span id="serverHealthBadge" style="font-family:var(--font-mono); font-size:0.72rem; color:var(--emerald);">CONNECTED</span>
+                    </div>
+                    <div class="field">
+                        <label for="roomCodeInput">Manual Room Code:</label>
+                        <input id="roomCodeInput" value="WOLF-E8SQ" onchange="switchRoomCode(this.value)">
+                    </div>
+                    <div class="field">
+                        <label>Student Game URL:</label>
+                        <input id="studentUrlRunDisplay" readonly onclick="this.select(); copyRunStudentLink();" title="Click to copy student game URL" style="width:100%; font-family:var(--font-mono); font-size:0.74rem; cursor:pointer;">
+                    </div>
+                    <div style="font-size:0.74rem; color:var(--text-muted); word-break:break-all;" id="serverUrlLabel"></div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button class="btn btn-xs" onclick="checkServerHealth()">Ping Server</button>
+                        <button class="btn btn-xs" onclick="changeTeacherPin()">Change PIN</button>
+                        <button class="btn btn-xs" id="autoPlayBtn" onclick="toggleAutoPlay()">Auto-play: OFF</button>
+                        <a class="btn btn-xs" href="Digital_Werewolf_Intro_Deck.html" target="_blank" title="Student 2-Slide Instructions">How-To Slides</a>
+                        <button class="btn btn-xs emerald" id="openRoomBtn" style="display:none;" onclick="openRoomOnServer()">Open Room on Server</button>
+                    </div>
+                </div>
 
-        <!-- TEACHER COACH: what to do and say at every phase -->
-        <div class="card" id="coachCard" style="display:none; border-left:4px solid var(--emerald);">
-            <div class="card-title">
-                <span>Teacher Coach</span>
-                <span class="pill-mono" id="coachPhase" style="color:var(--emerald);">-</span>
+                <!-- PREFLIGHT (Lobby only) -->
+                <div class="card" id="demoCard" style="display:none; border-left:4px solid var(--blue); background:#0f172a;">
+                    <div class="card-title">
+                        <span>Preflight checklist</span>
+                        <span class="pill-mono" id="preflightBadge">-</span>
+                    </div>
+                    <div id="preflightList" style="font-size:0.84rem; display:flex; flex-direction:column; gap:5px;"></div>
+                </div>
+
+                <!-- TEACHER COACH -->
+                <div class="card" id="coachCard" style="display:none; border-left:4px solid var(--emerald); background:#0f172a;">
+                    <div class="card-title">
+                        <span>Teacher Coach</span>
+                        <span class="pill-mono" id="coachPhase" style="color:var(--emerald);">-</span>
+                    </div>
+                    <div id="coachBody" style="font-size:0.86rem; color:var(--text-main); display:flex; flex-direction:column; gap:7px; line-height:1.45;"></div>
+                </div>
             </div>
-            <div id="coachBody" style="font-size:0.86rem; color:var(--text-main); display:flex; flex-direction:column; gap:7px; line-height:1.45;"></div>
-        </div>
+        </details>
     </div>
 
     <!-- RIGHT COLUMN: LIVE ROSTER & SECRET GOD-VIEW -->
@@ -464,18 +504,18 @@ body {
             </div>
         </div>
 
-        <!-- SECRET NIGHT & AUDIT LOG -->
-        <div class="card">
-            <div class="card-title">
-                <span>Secret Audit &amp; Detective Findings (Teacher Eyes Only)</span>
+        <!-- SECRET NIGHT & AUDIT LOG (collapsible) -->
+        <details class="drawer">
+            <summary>Secret Audit Log (Teacher Eyes Only)</summary>
+            <div class="drawer-stack">
+                <div id="findingsBox" style="font-size:0.84rem; display:flex; flex-direction:column; gap:4px;">
+                    <span style="color:var(--text-muted);">No night notes yet.</span>
+                </div>
+                <div id="auditLogBox" style="font-size:0.78rem; color:var(--text-muted); border-top:1px solid #334155; padding-top:8px; display:flex; flex-direction:column; gap:3px;">
+                    <span>Audit log initialized.</span>
+                </div>
             </div>
-            <div id="findingsBox" style="font-size:0.84rem; display:flex; flex-direction:column; gap:4px;">
-                <span style="color:var(--text-muted);">No night investigations yet.</span>
-            </div>
-            <div id="auditLogBox" style="font-size:0.78rem; color:var(--text-muted); border-top:1px solid #334155; padding-top:8px; display:flex; flex-direction:column; gap:3px;">
-                <span>Audit log initialized.</span>
-            </div>
-        </div>
+        </details>
     </div>
 </div>
 
@@ -1077,6 +1117,16 @@ body {
         });
     }
 
+    window.skipDebateToVote = function () {
+        if (!roomOpen || !currentView || currentView.phase !== E.PHASES.DAWN) return;
+        postServer({ action: ACT.ADVANCE }).then(function (r1) {
+            if (r1 && r1.status === 'ok') {
+                return postServer({ action: ACT.ADVANCE }).then(handleAdvance);
+            }
+            handleAdvance(r1);
+        });
+    };
+
     window.onHostResetLobby = function () {
         var buttons = [{ label: 'Cancel', cls: '' }];
         if (roomOpen) {
@@ -1349,15 +1399,17 @@ body {
 
         // Primary Phase Button - labels keyed off the engine's real PHASES (F9 fix)
         var btn = el('primaryPhaseBtn');
+        var skipBtn = el('skipDebateBtn');
         var P = E.PHASES;
         if (v.phase === P.LOBBY) btn.textContent = 'Deal Roles & Start Night 1 ->';
         else if (v.phase === P.ROLE_REVEAL) btn.textContent = 'Begin Night 1 ->';
         else if (v.phase === P.NIGHT) btn.textContent = nightGateLabel(v) + ' ->';
-        else if (v.phase === P.DAWN) btn.textContent = 'Start Day Debate ->';
+        else if (v.phase === P.DAWN) btn.textContent = 'Start Day Debate (30s) ->';
         else if (v.phase === P.DAY_DISCUSSION) btn.textContent = 'Open Secret Ballot ->';
         else if (v.phase === P.DAY_VOTE || v.phase === P.DAY_REVOTE) btn.textContent = 'Close & Tally Votes ->';
         else if (v.phase === P.DUSK) btn.textContent = 'Begin Next Night ->';
         else if (v.phase === P.GAME_OVER) btn.textContent = 'New Game / Reset Lobby';
+        if (skipBtn) skipBtn.style.display = (v.phase === P.DAWN) ? 'inline-flex' : 'none';
 
         // Rules
         if (v.rules) {

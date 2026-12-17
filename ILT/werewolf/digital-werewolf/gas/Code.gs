@@ -1290,7 +1290,7 @@ function doPost(e) {
     wolfConfirmStrike: false,   // Pack must tap Confirm inside the peek before the kill locks
     testMode: false,            // Cloud: allows simulateBotActions only when explicitly ON
     nightTimerSec: 45,
-    discussionTimerSec: 150,
+    discussionTimerSec: 30,
     voteTimerSec: 45,
     revoteTimerSec: 30
   };
