@@ -684,6 +684,7 @@ body.in-play.teacher-strip .ops-cluster { position: fixed; top: 54px; right: 10p
         </div>
 
         <div class="ops-cluster">
+            <button class="btn btn-xs coral" id="audioUnlockBtn" onclick="unlockAllAudio()" title="Click once anywhere (or press F) so Chrome allows Round 1 audio &amp; voice">Click to Arm Audio</button>
             <button class="btn btn-xs" id="pinRoomBtn" onclick="showRoomPinGate('')" title="Pin this screen to a room code (saved locally on this projector)">Pin room</button>
             <button class="btn btn-xs" id="voiceToggleBtn" onclick="toggleVoiceOfGod()" title="Toggle Voice of God Narration (T)">Voice: Off</button>
             <button class="btn btn-xs" onclick="openVoiceModal()" title="Xiaomi MiMo TTS Settings (Vincent Price Voice of God)">Voice &#9881;</button>
@@ -966,11 +967,30 @@ body.in-play.teacher-strip .ops-cluster { position: fixed; top: 54px; right: 10p
     var bgmTargetVol = 0;
     var ttsIsSpeaking = false;
 
+    var audioArmed = false;
+    function setAudioArmedUi(armed) {
+        audioArmed = Boolean(armed);
+        var btn = el('audioUnlockBtn');
+        if (btn) btn.style.display = audioArmed ? 'none' : 'inline-flex';
+    }
+    window.unlockAllAudio = function () {
+        if (window.WWSfx && typeof window.WWSfx.unlock === 'function') window.WWSfx.unlock();
+        if (window.WWTts && typeof window.WWTts.unlock === 'function') window.WWTts.unlock();
+        setAudioArmedUi(true);
+        if (currentView && currentView.phase === 'NIGHT') {
+            syncNightMusic('NIGHT');
+        }
+    };
+
     function syncNightMusic(phase) {
         var shouldPlay = sfxEnabled && phase === 'NIGHT';
         bgmTargetVol = shouldPlay ? (ttsIsSpeaking ? 0.08 : 0.26) : 0;
         if (shouldPlay && nightBgm.paused) {
-            nightBgm.play().catch(function () {});
+            nightBgm.play().then(function () {
+                setAudioArmedUi(true);
+            }).catch(function () {
+                setAudioArmedUi(false);
+            });
         }
     }
 
@@ -991,11 +1011,13 @@ body.in-play.teacher-strip .ops-cluster { position: fixed; top: 54px; right: 10p
             syncNightMusic(currentView && currentView.phase);
         });
     }
-    document.addEventListener('pointerdown', function () {
-        if (currentView && currentView.phase === 'NIGHT') {
-            syncNightMusic('NIGHT');
-        }
-    }, { passive: true });
+    if (window.WWTts && typeof window.WWTts.onAutoplayBlocked === 'function') {
+        window.WWTts.onAutoplayBlocked(function () {
+            setAudioArmedUi(false);
+        });
+    }
+    document.addEventListener('pointerdown', unlockAllAudio, { passive: true });
+    document.addEventListener('keydown', unlockAllAudio, { passive: true });
 
     // Gentle synthesized classroom sound effects (shared WebAudio cues; zero external audio files)
     function playCue(kind) {

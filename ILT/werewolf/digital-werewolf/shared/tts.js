@@ -29,13 +29,31 @@
   var audioCache = {};
   var storyCache = {};
   var currentAudio = null;
+  var pendingUrl = null;
+  var pendingText = null;
   var speakSeq = 0;
   var speakingListeners = [];
+  var blockedListeners = [];
 
   function notifySpeaking(flag) {
     for (var i = 0; i < speakingListeners.length; i++) {
       try { speakingListeners[i](Boolean(flag)); } catch (e) {}
     }
+  }
+
+  function notifyBlocked() {
+    for (var i = 0; i < blockedListeners.length; i++) {
+      try { blockedListeners[i](); } catch (e) {}
+    }
+  }
+
+  function sanitizeForSpeech(text) {
+    return String(text || '')
+      .replace(/Seat\s*#(\d+)/gi, 'Seat $1')
+      .replace(/#(\d+)/g, 'number $1')
+      .replace(/#+/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
   function store() {
@@ -135,12 +153,22 @@
 
   function playUrl(url) {
     stopAudio();
+    pendingUrl = null;
     var a = new root.Audio(url);
     currentAudio = a;
     notifySpeaking(true);
     a.onended = function () { if (currentAudio === a) notifySpeaking(false); };
     a.onerror = function () { if (currentAudio === a) notifySpeaking(false); };
-    a.play().catch(function () { if (currentAudio === a) notifySpeaking(false); });
+    var p = a.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(function (err) {
+        if (currentAudio === a) notifySpeaking(false);
+        if (err && err.name === 'NotAllowedError') {
+          pendingUrl = url;
+          notifyBlocked();
+        }
+      });
+    }
     return a;
   }
 
@@ -188,22 +216,25 @@
   }
 
   function speakText(text, force) {
-    if ((!enabled && !force) || !text) return Promise.resolve();
+    var clean = sanitizeForSpeech(text);
+    if ((!enabled && !force) || !clean) return Promise.resolve();
     var seq = ++speakSeq;
     stopAudio();
+    pendingUrl = null;
+    pendingText = null;
     var cfg = getConfig();
     if (cfg.apiKey && root.fetch) {
-      return fetchXiaomiTts(String(text), cfg).then(function (url) {
+      return fetchXiaomiTts(clean, cfg).then(function (url) {
         if (seq !== speakSeq) return;
         playUrl(url);
       }).catch(function (err) {
         if (seq !== speakSeq) return;
         if (root.console && root.console.warn) root.console.warn('MiMo TTS fallback:', err);
-        speakBrowser(text);
+        speakBrowser(clean);
         if (force) throw err;
       });
     }
-    speakBrowser(text);
+    speakBrowser(clean);
     return Promise.resolve();
   }
 
@@ -262,6 +293,21 @@
     speakStage: speakStage,
     generateStageNarration: generateStageNarration,
     onSpeakingChange: function (fn) { if (typeof fn === 'function') speakingListeners.push(fn); },
+    onAutoplayBlocked: function (fn) { if (typeof fn === 'function') blockedListeners.push(fn); },
+    unlock: function () {
+      if (pendingUrl) {
+        var u = pendingUrl;
+        pendingUrl = null;
+        playUrl(u);
+      } else if (pendingText) {
+        var t = pendingText;
+        pendingText = null;
+        speakBrowser(t);
+      }
+      try {
+        if (root.speechSynthesis && root.speechSynthesis.paused) root.speechSynthesis.resume();
+      } catch (e) {}
+    },
     testVoice: function (text) {
       return speakText(text || 'Night falls over Moonhollow Harbour. Lock your doors, and pray the pack passes you by.', true);
     },

@@ -1965,7 +1965,7 @@
     var annIdx = -1;
     for (var i = 0; i < rev.beats.length; i++) {
       var t = rev.beats[i].type;
-      if (t === 'card_reveal' || t === 'verdict') { annIdx = i; break; }
+      if (t === 'card_reveal' || t === 'verdict' || (rev.kind === 'exile' && t === 'tally')) { annIdx = i; break; }
     }
     var ctl = rev.control || {};
     var announced = annIdx === -1 || ctl.status === 'done' ||

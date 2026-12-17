@@ -77,6 +77,14 @@
       if (!enabled) return;
       try { if (CUES[kind]) CUES[kind](); } catch (e) {}
     },
+    unlock: function () {
+      var ac = ctx();
+      if (ac && ac.state === 'suspended') {
+        try { ac.resume(); } catch (e) {}
+      }
+      return Boolean(ac && ac.state === 'running');
+    },
+    isUnlocked: function () { return Boolean(audioCtx && audioCtx.state === 'running'); },
     setEnabled: function (v) { enabled = Boolean(v); },
     isEnabled: function () { return enabled; }
   };
