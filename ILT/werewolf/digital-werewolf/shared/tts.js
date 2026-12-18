@@ -34,6 +34,31 @@
   var speakSeq = 0;
   var speakingListeners = [];
   var blockedListeners = [];
+  var statusListeners = [];
+  var STATUS_KEY = 'ww_lcd_tts_status';
+  var STATUS_BC = null;
+  try { if (typeof root.BroadcastChannel === 'function') STATUS_BC = new root.BroadcastChannel('ww_lcd_status'); } catch (e) {}
+  var runtimeStatus = {
+    mode: 'off',
+    lastTts: 'none',
+    lastStory: 'none',
+    lastError: '',
+    ts: 0
+  };
+
+  function publishStatus(patch) {
+    if (patch) {
+      Object.keys(patch).forEach(function (k) { runtimeStatus[k] = patch[k]; });
+    }
+    var hasKey = Boolean(lsGet(MIMO_KEY_STORAGE, ''));
+    runtimeStatus.mode = enabled ? (hasKey ? 'mimo' : 'browser') : 'off';
+    runtimeStatus.ts = Date.now();
+    lsSet(STATUS_KEY, JSON.stringify(runtimeStatus));
+    try { if (STATUS_BC) STATUS_BC.postMessage(runtimeStatus); } catch (e) {}
+    for (var i = 0; i < statusListeners.length; i++) {
+      try { statusListeners[i](runtimeStatus); } catch (e) {}
+    }
+  }
 
   function notifySpeaking(flag) {
     for (var i = 0; i < speakingListeners.length; i++) {
@@ -95,6 +120,7 @@
       enabled = true;
       lsSet(ENABLED_KEY, '1');
     }
+    publishStatus({ lastError: '' });
   }
 
   function stopAudio() {
@@ -226,14 +252,17 @@
     if (cfg.apiKey && root.fetch) {
       return fetchXiaomiTts(clean, cfg).then(function (url) {
         if (seq !== speakSeq) return;
+        publishStatus({ lastTts: 'mimo_ok', lastError: '' });
         playUrl(url);
       }).catch(function (err) {
         if (seq !== speakSeq) return;
+        publishStatus({ lastTts: 'mimo_err', lastError: String(err && err.message ? err.message : err).slice(0, 140) });
         if (root.console && root.console.warn) root.console.warn('MiMo TTS fallback:', err);
         speakBrowser(clean);
         if (force) throw err;
       });
     }
+    publishStatus({ lastTts: 'browser' });
     speakBrowser(clean);
     return Promise.resolve();
   }
@@ -241,6 +270,7 @@
   function generateStageNarration(promptFact, fallbackText) {
     var cfg = getConfig();
     if (!cfg.apiKey || !root.fetch || !promptFact) {
+      publishStatus({ lastStory: 'fallback' });
       return Promise.resolve(fallbackText || '');
     }
     if (storyCache[promptFact]) {
@@ -271,10 +301,15 @@
     }).then(function (data) {
       var txt = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
       txt = String(txt || '').trim().replace(/^["']|["']$/g, '');
-      if (!txt) return fallbackText || '';
+      if (!txt) {
+        publishStatus({ lastStory: 'fallback' });
+        return fallbackText || '';
+      }
       storyCache[promptFact] = txt;
+      publishStatus({ lastStory: 'mimo_ok', lastError: '' });
       return txt;
-    }).catch(function () {
+    }).catch(function (err) {
+      publishStatus({ lastStory: 'mimo_err', lastError: String(err && err.message ? err.message : err).slice(0, 140) });
       return fallbackText || '';
     });
   }
@@ -294,6 +329,9 @@
     generateStageNarration: generateStageNarration,
     onSpeakingChange: function (fn) { if (typeof fn === 'function') speakingListeners.push(fn); },
     onAutoplayBlocked: function (fn) { if (typeof fn === 'function') blockedListeners.push(fn); },
+    onStatusChange: function (fn) { if (typeof fn === 'function') statusListeners.push(fn); },
+    publishStatus: function () { publishStatus(); },
+    getStatus: function () { return runtimeStatus; },
     unlock: function () {
       if (pendingUrl) {
         var u = pendingUrl;
@@ -316,6 +354,7 @@
       enabled = Boolean(v);
       lsSet(ENABLED_KEY, enabled ? '1' : '0');
       if (!enabled) root.WWTts.cancel();
+      publishStatus();
     },
     isEnabled: function () { return enabled; },
     hasXiaomiKey: function () { return Boolean(getConfig().apiKey); },

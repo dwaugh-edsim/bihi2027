@@ -284,6 +284,7 @@ details.drawer[open] > summary::after { content: "-"; }
     </div>
 
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="pill-mono" id="mimoStatusPill" onclick="openRunLlmModal()" title="Click to configure Xiaomi MiMo LLM &amp; Voice" style="cursor:pointer; border:1px solid #475569; background:#1e293b; color:#cbd5e1;">Voice: -</button>
         <a class="btn blue btn-xs" id="lcdLink" href="lcd.html" target="_blank" title="Open Class Projector LCD Display">Open Projector LCD</a>
         <button class="btn amber btn-xs" onclick="onHostResetLobby()">Reset / Zero Out</button>
     </div>
@@ -1778,9 +1779,63 @@ details.drawer[open] > summary::after { content: "-"; }
         ]);
     };
 
+    function renderMimoStatusPill(st) {
+        var pill = el('mimoStatusPill');
+        if (!pill) return;
+        var hasKey = false;
+        try { hasKey = Boolean(localStorage.getItem('ww_xiaomi_tts_key')); } catch (e) {}
+        if (!st) {
+            try { var raw = localStorage.getItem('ww_lcd_tts_status'); if (raw) st = JSON.parse(raw); } catch (e) {}
+        }
+        if (st && (st.lastTts === 'mimo_err' || st.lastStory === 'mimo_err')) {
+            pill.textContent = 'MiMo: ERROR';
+            pill.style.borderColor = '#ef4444';
+            pill.style.background = '#450a0a';
+            pill.style.color = '#fca5a5';
+            pill.title = 'MiMo failed and fell back: ' + (st.lastError || 'unknown error') + ' (click to configure)';
+        } else if (st && (st.lastTts === 'mimo_ok' || st.lastStory === 'mimo_ok')) {
+            pill.textContent = 'MiMo: LIVE';
+            pill.style.borderColor = '#10b981';
+            pill.style.background = '#064e3b';
+            pill.style.color = '#6ee7b7';
+            pill.title = 'LCD confirmed MiMo is active (voice: ' + (st.lastTts || '-') + ', story: ' + (st.lastStory || '-') + '). Click to edit.';
+        } else if (hasKey || (st && st.mode === 'mimo')) {
+            pill.textContent = 'MiMo: READY';
+            pill.style.borderColor = '#f59e0b';
+            pill.style.background = '#451a03';
+            pill.style.color = '#fde68a';
+            pill.title = 'Xiaomi MiMo key saved; waiting for first call or Test Voice on LCD. Click to edit.';
+        } else if (st && st.mode === 'off') {
+            pill.textContent = 'Voice: Off';
+            pill.style.borderColor = '#475569';
+            pill.style.background = '#1e293b';
+            pill.style.color = '#94a3b8';
+            pill.title = 'Voice is muted on LCD. Click to configure MiMo.';
+        } else {
+            pill.textContent = 'Voice: Browser';
+            pill.style.borderColor = '#475569';
+            pill.style.background = '#1e293b';
+            pill.style.color = '#cbd5e1';
+            pill.title = 'No MiMo key saved in this browser — using browser fallback voice. Click to add key.';
+        }
+    }
+    try {
+        if (typeof BroadcastChannel === 'function') {
+            new BroadcastChannel('ww_lcd_status').onmessage = function (ev) {
+                if (ev && ev.data) renderMimoStatusPill(ev.data);
+            };
+        }
+    } catch (e) {}
+    window.addEventListener('storage', function (ev) {
+        if (ev && (ev.key === 'ww_lcd_tts_status' || ev.key === 'ww_xiaomi_tts_key')) {
+            renderMimoStatusPill(null);
+        }
+    });
+
     function boot() {
         el('serverUrlLabel').textContent = serverUrl || '(no server URL - demo/offline)';
         updateConnPill();
+        renderMimoStatusPill(null);
         el('roomCodeBadge').textContent = targetGameId;
         el('roomCodeInput').value = targetGameId;
         el('lcdLink').href = 'lcd.html?game=' + encodeURIComponent(targetGameId);
