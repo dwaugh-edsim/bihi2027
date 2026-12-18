@@ -395,6 +395,7 @@ details.drawer[open] > summary::after { content: "-"; }
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
                         <button class="btn btn-xs" onclick="checkServerHealth()">Ping Server</button>
                         <button class="btn btn-xs" onclick="changeTeacherPin()">Change PIN</button>
+                        <button class="btn btn-xs" onclick="openRunLlmModal()" title="Xiaomi MiMo LLM &amp; Voice key (shared localStorage with lcd.html)">LLM / Voice &#9881;</button>
                         <button class="btn btn-xs" id="autoPlayBtn" onclick="toggleAutoPlay()">Auto-play: OFF</button>
                         <a class="btn btn-xs" href="Digital_Werewolf_Intro_Deck.html" target="_blank" title="Student 2-Slide Instructions">How-To Slides</a>
                         <button class="btn btn-xs emerald" id="openRoomBtn" style="display:none;" onclick="openRoomOnServer()">Open Room on Server</button>
@@ -693,6 +694,51 @@ details.drawer[open] > summary::after { content: "-"; }
         teacherPin = '';
         pinAuthed = false;
         showPinGate('Saved PIN forgotten - enter the Teacher PIN to continue.');
+    };
+
+    window.openRunLlmModal = function () {
+        var curKey = '';
+        var curModel = 'mimo-v2.5-tts';
+        var curVoice = 'Dean';
+        try {
+            curKey = localStorage.getItem('ww_xiaomi_tts_key') || '';
+            curModel = localStorage.getItem('ww_xiaomi_tts_model') || curModel;
+            curVoice = localStorage.getItem('ww_xiaomi_tts_voice') || curVoice;
+        } catch (e) {}
+        var status = curKey ? ('Saved locally (' + (curKey.indexOf('tp-') === 0 ? 'Token Plan endpoint' : 'Standard API endpoint') + ').') : 'No Xiaomi MiMo key saved in this browser yet.';
+        showModal(
+            'LLM / Voice Settings (Xiaomi MiMo)',
+            'Shared with <code>lcd.html</code> in this browser\'s localStorage (never uploaded to GitHub).<br><span style="color:#94a3b8;">' + status + '</span>',
+            [
+                { label: 'Cancel', cls: '' },
+                {
+                    label: 'Clear Key', cls: 'amber', fn: function () {
+                        try { localStorage.removeItem('ww_xiaomi_tts_key'); } catch (e) {}
+                        toast('Xiaomi MiMo key cleared from this browser.');
+                    }
+                },
+                {
+                    label: 'Save', cls: 'emerald', fn: function () {
+                        var k = (el('runMimoKey').value || '').trim();
+                        var m = (el('runMimoModel').value || '').trim() || 'mimo-v2.5-tts';
+                        var v = (el('runMimoVoice').value || '').trim() || 'Dean';
+                        try {
+                            if (k) { localStorage.setItem('ww_xiaomi_tts_key', k); localStorage.setItem('ww_tts_enabled', '1'); }
+                            else localStorage.removeItem('ww_xiaomi_tts_key');
+                            localStorage.setItem('ww_xiaomi_tts_model', m);
+                            localStorage.setItem('ww_xiaomi_tts_voice', v);
+                        } catch (e) {}
+                        toast(k ? 'Xiaomi MiMo key saved locally!' : 'Key cleared (browser fallback active).');
+                    }
+                }
+            ],
+            '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;">'
+            + '<input type="password" id="runMimoKey" placeholder="Xiaomi MiMo API key (tp-... or sk-...)" value="' + esc(curKey) + '" style="width:100%;padding:8px;font-family:var(--font-mono);background:#0f172a;color:#fff;border:1px solid #475569;border-radius:6px;">'
+            + '<div style="display:flex;gap:8px;">'
+            + '<input id="runMimoModel" placeholder="mimo-v2.5-tts" value="' + esc(curModel) + '" style="flex:1;padding:7px;font-family:var(--font-mono);background:#0f172a;color:#fff;border:1px solid #475569;border-radius:6px;">'
+            + '<input id="runMimoVoice" placeholder="Dean" value="' + esc(curVoice) + '" style="width:110px;padding:7px;font-family:var(--font-mono);background:#0f172a;color:#fff;border:1px solid #475569;border-radius:6px;">'
+            + '</div></div>'
+        );
     };
 
     window.changeTeacherPin = function () {
